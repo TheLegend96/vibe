@@ -1,0 +1,443 @@
+import { Innertube, Platform, type Types, UniversalCache } from 'youtubei.js';
+import { detectLyricsChorusBestPart, lookupLyrics } from './lyricsService.js';
+import {
+  extractHeatmapBestPart,
+  mapAlbumDetail,
+  mapArtistDetail,
+  mapExploreFeed,
+  mapHomeFeed,
+  mapPlaylistDetail,
+  mapRawItem,
+  mapSearchResponse,
+  upgradeArtworkUrl,
+} from './innertubeMappers.js';
+import type {
+  AlbumDetail,
+  ArtistDetail,
+  AuthState,
+  AutoBestPart,
+  ExploreResponse,
+  HomeResponse,
+  LyricsResult,
+  MediaItem,
+  PlaylistDetail,
+  ResolvedStream,
+  SearchResponse,
+} from './types.js';
+import {
+  buildSapisidAuthHeader,
+  clearLocalCookie,
+  getActiveCookie,
+  getAuthState,
+  saveLocalCookie,
+  updateStoredProfile,
+} from './ytAuth.js';
+
+export type PoTokenProvider = (binding: string) => Promise<string | undefined>;
+
+export interface CoreHooks {
+  /** Custom Chromium/desktop fetch override to preserve TLS & header size limits. */
+  fetch?: typeof globalThis.fetch;
+  /** Optional WebPO BotGuard token minter provided by Electron's youtube.com sandbox. */
+  poTokenProvider?: PoTokenProvider;
+}
+
+let customHooks: CoreHooks = {};
+let evalInstalled = false;
+let anonInstance: Promise<Innertube> | null = null;
+let signedInstance: Promise<Innertube> | null = null;
+
+export function configureCoreHooks(hooks: CoreHooks): void {
+  customHooks = hooks;
+  anonInstance = null;
+  signedInstance = null;
+}
+
+function ensureEvalShim(): void {
+  if (evalInstalled) return;
+  evalInstalled = true;
+  Platform.shim.eval = async (data: Types.BuildScriptResult, env: Record<string, Types.VMPrimative>) => {
+    const props: string[] = [];
+    if (env.n) props.push(`n: exportedVars.nFunction(${JSON.stringify(env.n)})`);
+    if (env.sig) props.push(`sig: exportedVars.sigFunction(${JSON.stringify(env.sig)})`);
+    return new Function(`${data.output}\nreturn { ${props.join(', ')} }`)();
+  };
+}
+
+function upstreamFetch(): typeof globalThis.fetch {
+  return customHooks.fetch ?? globalThis.fetch;
+}
+
+function createSignedFetch(cookie: string): typeof globalThis.fetch {
+  return async (input, init) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const req = input instanceof Request ? input : null;
+    const headers = new Headers(init?.headers ?? req?.headers);
+
+    if (/\.youtube\.com$/i.test(new URL(url).hostname)) {
+      const origin = new URL(url).hostname === 'music.youtube.com' ? 'https://music.youtube.com' : 'https://www.youtube.com';
+      headers.set('Cookie', cookie);
+      const auth = buildSapisidAuthHeader(cookie, origin);
+      if (auth) headers.set('Authorization', auth);
+      headers.set('X-Origin', origin);
+      headers.set('Origin', origin);
+      headers.set('Referer', `${origin}/`);
+      if (!headers.has('X-Goog-AuthUser')) headers.set('X-Goog-AuthUser', '0');
+    }
+
+    return upstreamFetch()(url, {
+      method: init?.method ?? req?.method ?? 'GET',
+      headers,
+      body: init?.body ?? (req && req.method !== 'GET' && req.method !== 'HEAD' ? await req.arrayBuffer() : undefined),
+    });
+  };
+}
+
+function getAnonClient(): Promise<Innertube> {
+  ensureEvalShim();
+  anonInstance ??= Innertube.create({
+    retrieve_player: true,
+    fetch: upstreamFetch(),
+    cache: new UniversalCache(false),
+  }).catch((err: unknown) => {
+    anonInstance = null;
+    throw err;
+  });
+  return anonInstance;
+}
+
+async function getActiveClient(): Promise<{ yt: Innertube; signed: boolean }> {
+  ensureEvalShim();
+  const cookie = getActiveCookie();
+  if (!cookie) {
+    return { yt: await getAnonClient(), signed: false };
+  }
+  signedInstance ??= Innertube.create({
+    retrieve_player: true,
+    fetch: createSignedFetch(cookie),
+    cache: new UniversalCache(false),
+  })
+    .then((yt) => {
+      yt.session.logged_in = true;
+      return yt;
+    })
+    .catch((err: unknown) => {
+      signedInstance = null;
+      throw err;
+    });
+  return { yt: await signedInstance, signed: true };
+}
+
+export function resetAuthClients(): void {
+  signedInstance = null;
+}
+
+export async function connectCookieAndSyncProfile(rawCookie: string): Promise<AuthState> {
+  const initial = saveLocalCookie(rawCookie);
+  resetAuthClients();
+  try {
+    const { yt } = await getActiveClient();
+    const res = await yt.actions.execute('/account/account_menu', { client: 'YTMUSIC' });
+    const raw = JSON.stringify(res.data ?? {});
+    const nameMatch = raw.match(/"accountName":\{"runs":\[\{"text":"([^"]+)"/);
+    const handleMatch = raw.match(/"channelHandle":\{"runs":\[\{"text":"([^"]+)"/);
+    const thumbMatch = raw.match(/"accountPhoto":\{"thumbnails":\[\{"url":"([^"]+)"/);
+    if (nameMatch?.[1] || handleMatch?.[1] || thumbMatch?.[1]) {
+      updateStoredProfile({
+        ...(nameMatch?.[1] && { name: nameMatch[1] }),
+        ...(handleMatch?.[1] && { handle: handleMatch[1] }),
+        ...(thumbMatch?.[1] && { avatarUrl: upgradeArtworkUrl(thumbMatch[1], 128) }),
+      });
+    }
+  } catch {
+    // Keep session valid even if profile decoration call fails.
+  }
+  return getAuthState() ?? initial;
+}
+
+export function disconnectAuth(): AuthState {
+  resetAuthClients();
+  return clearLocalCookie();
+}
+
+export async function fetchHome(): Promise<HomeResponse> {
+  const { yt } = await getActiveClient();
+  const raw = await yt.music.getHomeFeed();
+  return mapHomeFeed(raw as unknown as { sections?: unknown[] });
+}
+
+export async function fetchExplore(): Promise<ExploreResponse> {
+  const { yt } = await getActiveClient();
+  const raw = await yt.music.getExplore();
+  return mapExploreFeed(raw as unknown as { sections?: unknown[] });
+}
+
+export async function fetchSearch(query: string): Promise<SearchResponse> {
+  const { yt } = await getActiveClient();
+  const raw = await yt.music.search(query);
+  return mapSearchResponse(query, raw as unknown as { contents?: unknown[] });
+}
+
+export async function fetchSearchSuggestions(query: string): Promise<string[]> {
+  if (!query.trim()) return [];
+  const { yt } = await getActiveClient();
+  const groups = (await yt.music.getSearchSuggestions(query)) as Array<{ contents?: Array<{ suggestion?: { text?: string }; title?: { text?: string } }> }>;
+  const suggestions: string[] = [];
+  for (const g of groups ?? []) {
+    for (const item of g.contents ?? []) {
+      const txt = item.suggestion?.text ?? item.title?.text;
+      if (txt && !suggestions.includes(txt)) suggestions.push(txt);
+    }
+  }
+  return suggestions.slice(0, 8);
+}
+
+export async function fetchArtist(id: string): Promise<ArtistDetail> {
+  const { yt } = await getActiveClient();
+  const raw = await yt.music.getArtist(id);
+  return mapArtistDetail(id, raw as unknown as Record<string, unknown>);
+}
+
+export async function fetchAlbum(id: string): Promise<AlbumDetail> {
+  const { yt } = await getActiveClient();
+  const raw = await yt.music.getAlbum(id);
+  return mapAlbumDetail(id, raw as unknown as Record<string, unknown>);
+}
+
+export async function fetchPlaylist(id: string): Promise<PlaylistDetail> {
+  const { yt } = await getActiveClient();
+  const raw = await yt.music.getPlaylist(id);
+  return mapPlaylistDetail(id, raw as unknown as Record<string, unknown>);
+}
+
+export async function fetchUpNext(videoId: string): Promise<MediaItem[]> {
+  const { yt } = await getActiveClient();
+  const raw = (await yt.music.getUpNext(videoId)) as { contents?: unknown[] };
+  return (raw.contents ?? [])
+    .map((c) => mapRawItem(c))
+    .filter((i): i is MediaItem => i !== null && i.id !== videoId);
+}
+
+export async function fetchLibrarySection(section: 'liked' | 'history' | 'playlists'): Promise<MediaItem[]> {
+  const { yt, signed } = await getActiveClient();
+  if (!signed) return [];
+  const browseMap = {
+    liked: 'FEmusic_liked_videos',
+    history: 'FEmusic_history',
+    playlists: 'FEmusic_liked_playlists',
+  } as const;
+
+  const res = await yt.actions.execute('/browse', {
+    client: 'YTMUSIC',
+    browseId: browseMap[section],
+    parse: true,
+  });
+
+  const collected: MediaItem[] = [];
+  const visit = (node: unknown): void => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    const obj = node as Record<string, unknown>;
+    if (obj.type === 'MusicResponsiveListItem' || obj.type === 'MusicTwoRowItem') {
+      const mapped = mapRawItem(obj);
+      if (mapped) collected.push(mapped);
+    }
+    for (const v of Object.values(obj)) visit(v);
+  };
+  visit(res);
+  return collected;
+}
+
+export async function setTrackLiked(videoId: string, liked: boolean): Promise<void> {
+  const { yt, signed } = await getActiveClient();
+  if (!signed) throw new Error('Sign in with YouTube Music to sync liked songs');
+  await yt.actions.execute(liked ? '/like/like' : '/like/removelike', {
+    client: 'YTMUSIC',
+    target: { videoId },
+  });
+}
+
+export async function fetchLyrics(params: {
+  videoId: string;
+  title: string;
+  artist: string;
+  durationSec?: number;
+}): Promise<LyricsResult> {
+  return lookupLyrics(params, async () => {
+    const { yt } = await getActiveClient();
+    const raw = (await yt.music.getLyrics(params.videoId).catch(() => null)) as { description?: { text?: string } } | null;
+    return raw?.description?.text ?? null;
+  });
+}
+
+export async function fetchAutoBestPart(params: {
+  videoId: string;
+  title: string;
+  artist: string;
+  durationSec?: number;
+}): Promise<AutoBestPart | null> {
+  try {
+    const { yt } = await getActiveClient();
+    const nextRes = await yt.actions.execute('/next', { videoId: params.videoId, client: 'WEB' }).catch(() => null);
+    if (nextRes?.data) {
+      const heatmap = extractHeatmapBestPart(nextRes.data);
+      if (heatmap) return heatmap;
+    }
+  } catch {
+    // Non-fatal; fall back to lyrics chorus detection below.
+  }
+
+  if (params.title) {
+    const lyrics = await fetchLyrics(params).catch(() => null);
+    if (lyrics?.lines?.length) {
+      return detectLyricsChorusBestPart(lyrics.lines, params.durationSec);
+    }
+  }
+  return null;
+}
+
+interface RawAdaptiveFormat {
+  itag?: number;
+  url?: string;
+  signatureCipher?: string;
+  cipher?: string;
+  mimeType?: string;
+  bitrate?: number;
+  height?: number;
+}
+
+async function resolveFormatUrl(yt: Innertube, fmt: RawAdaptiveFormat, poToken?: string): Promise<string | undefined> {
+  let finalUrl: string | undefined;
+  if (yt.session.player) {
+    finalUrl = await yt.session.player.decipher(fmt.url, fmt.signatureCipher, fmt.cipher);
+  } else {
+    finalUrl = fmt.url;
+  }
+  if (!finalUrl) return undefined;
+  if (poToken && !finalUrl.includes('pot=')) {
+    const parsed = new URL(finalUrl);
+    if (!parsed.searchParams.has('pot')) parsed.searchParams.set('pot', poToken);
+    finalUrl = parsed.toString();
+  }
+  return finalUrl;
+}
+
+export class StreamResolutionError extends Error {
+  constructor(
+    message: string,
+    public readonly code: 'bot_gate' | 'age_gate' | 'unavailable',
+  ) {
+    super(message);
+  }
+}
+
+export async function resolveTrackStream(videoId: string, includeVideo: boolean): Promise<ResolvedStream> {
+  const { yt, signed } = await getActiveClient();
+  const clients: Array<'YTMUSIC' | 'WEB' | 'VISIONOS'> = signed ? ['YTMUSIC', 'WEB', 'VISIONOS'] : ['VISIONOS', 'YTMUSIC', 'WEB'];
+
+  const vd = yt.session.context.client.visitorData;
+  const poToken = customHooks.poTokenProvider && vd ? await customHooks.poTokenProvider(decodeURIComponent(vd)).catch(() => undefined) : undefined;
+
+  let lastReason = 'No playable stream returned';
+  let sawBotGate = false;
+  let sawAgeGate = false;
+
+  for (const client of clients) {
+    try {
+      const resp = await yt.actions.execute('/player', {
+        videoId,
+        client,
+        contentCheckOk: true,
+        racyCheckOk: true,
+        ...(poToken && client !== 'VISIONOS' && { serviceIntegrityDimensions: { poToken } }),
+        playbackContext: {
+          contentPlaybackContext: {
+            signatureTimestamp: yt.session.player?.signature_timestamp,
+          },
+        },
+      });
+
+      const data = resp.data as {
+        playabilityStatus?: { status?: string; reason?: string };
+        videoDetails?: { title?: string; author?: string; lengthSeconds?: string };
+        streamingData?: { adaptiveFormats?: RawAdaptiveFormat[] };
+      };
+      const status = data.playabilityStatus?.status;
+      const reason = data.playabilityStatus?.reason ?? status ?? 'Unavailable';
+      const formats = data.streamingData?.adaptiveFormats ?? [];
+
+      if (status !== 'OK' || !formats.length) {
+        lastReason = reason;
+        if (/not a bot/i.test(reason)) sawBotGate = true;
+        if (/age|confirm your age/i.test(reason)) sawAgeGate = true;
+        continue;
+      }
+
+      const audioCandidates = formats
+        .filter((f) => f.mimeType?.startsWith('audio/') && (f.url || f.signatureCipher || f.cipher))
+        .sort((a, b) => {
+          const aOpus = a.mimeType?.includes('opus') ? 1 : 0;
+          const bOpus = b.mimeType?.includes('opus') ? 1 : 0;
+          if (aOpus !== bOpus) return bOpus - aOpus;
+          return (b.bitrate ?? 0) - (a.bitrate ?? 0);
+        });
+
+      const pickedAudio = audioCandidates[0];
+      const audioUrl = pickedAudio
+        ? await resolveFormatUrl(yt, pickedAudio, client !== 'VISIONOS' ? poToken : undefined)
+        : undefined;
+      if (!audioUrl) continue;
+
+      let videoUrl: string | undefined;
+      let videoMime: string | undefined;
+      let videoHeight: number | undefined;
+      if (includeVideo) {
+        const videoCandidates = formats
+          .filter((f) => f.mimeType?.startsWith('video/') && (f.height ?? 0) <= 1080 && (f.url || f.signatureCipher || f.cipher))
+          .sort((a, b) => {
+            const ah = a.height ?? 0;
+            const bh = b.height ?? 0;
+            if (ah !== bh) return bh - ah;
+            const aAvc = a.mimeType?.includes('avc1') ? 1 : 0;
+            const bAvc = b.mimeType?.includes('avc1') ? 1 : 0;
+            return bAvc - aAvc;
+          });
+        const pickedVideo = videoCandidates[0];
+        if (pickedVideo) {
+          videoUrl = await resolveFormatUrl(yt, pickedVideo, client !== 'VISIONOS' ? poToken : undefined);
+          videoMime = pickedVideo.mimeType;
+          videoHeight = pickedVideo.height;
+        }
+      }
+
+      return {
+        videoId,
+        title: data.videoDetails?.title,
+        artist: data.videoDetails?.author,
+        durationSec: data.videoDetails?.lengthSeconds ? Number(data.videoDetails.lengthSeconds) : undefined,
+        client,
+        audioUrl: `/proxy/stream?url=${encodeURIComponent(audioUrl)}`,
+        audioMime: pickedAudio.mimeType ?? 'audio/webm',
+        audioBitrate: pickedAudio.bitrate,
+        ...(videoUrl && {
+          videoUrl: `/proxy/stream?url=${encodeURIComponent(videoUrl)}`,
+          videoMime,
+          videoHeight,
+        }),
+      };
+    } catch (err) {
+      lastReason = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  if (sawAgeGate && !signed) {
+    throw new StreamResolutionError('This track is age-restricted. Sign in with YouTube Music to play it.', 'age_gate');
+  }
+  if (sawBotGate) {
+    throw new StreamResolutionError('YouTube asked for verification on this IP. Sign in with YouTube Music to continue playing.', 'bot_gate');
+  }
+  throw new StreamResolutionError(lastReason, 'unavailable');
+}

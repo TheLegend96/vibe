@@ -1,0 +1,19 @@
+{
+  "name": "vibe-mac",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": [
+    "packages/core",
+    "packages/web"
+  ],
+  "scripts": {
+    "dev": "npm --workspace=@vibe/core run dev",
+    "typecheck": "npm --workspace=@vibe/core run typecheck && npm --workspace=@vibe/web run typecheck",
+    "test": "npm --workspace=@vibe/core run test && npm --workspace=@vibe/web run test",
+    "build": "npm --workspace=@vibe/core run build && npm --workspace=@vibe/web run build",
+    "desktop:dev": "npm --workspace=@vibe/web run build && npm --prefix packages/desktop run dev",
+    "desktop:dist": "npm run build && npm --prefix packages/desktop run dist:mac"
+  }
+}

@@ -1,0 +1,657 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "VibeGeist";
+  src: url("/fonts/geist_regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VibeGeist";
+  src: url("/fonts/geist_medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VibeGeist";
+  src: url("/fonts/geist_semibold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VibeGeist";
+  src: url("/fonts/geist_bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "VibeSatoshi";
+  src: url("/fonts/satoshi_regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VibeSatoshi";
+  src: url("/fonts/satoshi_medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VibeSatoshi";
+  src: url("/fonts/satoshi_bold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "VibeAnek";
+  src: url("/fonts/anek_latin.ttf") format("truetype");
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Vibe Studio Obsidian Neutral Ramp */
+  --bg-rail: #09080c;
+  --bg-page: #0d0c11;
+  --bg-card: #14121a;
+  --bg-raised: #1d1a27;
+  --bg-float: rgba(18, 16, 25, 0.8);
+  --bg-float-hover: rgba(31, 27, 43, 0.9);
+
+  /* Text Roles */
+  --text-primary: #f1eff7;
+  --text-secondary: #a29db3;
+  --text-muted: #827c94;
+
+  /* Vibe Electric Violet Accent (Single Intentional Accent) */
+  --accent: #b388ff;
+  --accent-solid: #7c3aed;
+  --accent-hover: #8b5cf6;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(179, 136, 255, 0.14);
+
+  /* Hairlines */
+  --hairline: rgba(241, 239, 247, 0.08);
+  --hairline-strong: rgba(241, 239, 247, 0.14);
+
+  /* Dynamic Typography Studio Defaults */
+  --font-body: "VibeGeist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-heading: "VibeAnek", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-scale: 1;
+  --font-tracking: -0.005em;
+  --heading-weight: 500;
+  --heading-width: "wdth" 100;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  accent-color: var(--accent-solid);
+  scrollbar-color: rgba(241, 239, 247, 0.18) transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  letter-spacing: var(--font-tracking);
+  font-size: calc(14px * var(--font-scale));
+  -webkit-font-smoothing: antialiased;
+}
+
+.vibe-heading {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  font-variation-settings: var(--heading-width);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native macOS window drag regions when running in Electron */
+.app-drag {
+  -webkit-app-region: drag;
+}
+
+.app-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Subtle horizontal shelf hiding scrollbars cleanly */
+.shelf-scroll {
+  scrollbar-width: none;
+}
+.shelf-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Native <dialog> modal animations & scroll containment per modern-web-guidance */
+dialog.vibe-modal:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 0;
+  max-width: min(92vw, 456px);
+  width: 100%;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.vibe-modal:modal {
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+dialog.vibe-modal[open]:modal {
+  opacity: 1;
+  transform: none;
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+dialog.vibe-modal::backdrop {
+  background: rgba(5, 4, 9, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+dialog.vibe-modal[open]::backdrop {
+  background: rgba(5, 4, 9, 0.72);
+  backdrop-filter: blur(10px);
+  @starting-style {
+    background: rgba(5, 4, 9, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+/* Mobile / narrow-window swipeable navigation drawer per modern-web-guidance */
+dialog.vibe-nav-drawer {
+  --drawer-width: min(19rem, 84dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+dialog.vibe-nav-drawer::backdrop {
+  background: #050409;
+  opacity: calc(var(--drawer-backdrop) * 0.72);
+}
+
+.vibe-nav-drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vibe-nav-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.vibe-nav-drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.vibe-nav-drawer-sheet {
+  height: 100svh;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  dialog.vibe-nav-drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+  .vibe-nav-drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+  @keyframes fade-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}
+
+/* Viewport-aware popover menu with CSS Anchor Positioning + progressive fallback */
+[popover].vibe-action-popover {
+  padding: 0.375rem;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+  width: 13rem;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+[popover].vibe-action-popover:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: none;
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@supports (position-area: block-end) {
+  [popover].vibe-action-popover {
+    inset: auto;
+    margin: 4px 0 0 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+/* Hover / focus CSS hint tooltips in collapsed navigation rail */
+.vibe-rail-tip {
+  position: relative;
+}
+
+.vibe-rail-tip::after {
+  content: attr(data-tip);
+  position: fixed;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(6px, -50%);
+  left: 84px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 60;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: opacity 120ms var(--ease-out), visibility 120ms var(--ease-out);
+}
+
+.vibe-rail-tip:hover::after,
+.vibe-rail-tip:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Native HTML switch control + clean Chromium fallback styling */
+input[type="checkbox"].vibe-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(241, 239, 247, 0.14);
+  border: 1px solid var(--hairline-strong);
+  cursor: pointer;
+  margin: 0;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+
+input[type="checkbox"].vibe-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  transition: transform 180ms var(--ease-out);
+}
+
+input[type="checkbox"].vibe-switch:checked {
+  background: var(--accent-solid);
+  border-color: var(--accent);
+}
+
+input[type="checkbox"].vibe-switch:checked::before {
+  transform: translateX(18px);
+}
+
+input[type="checkbox"].vibe-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Native <input type="range"> custom slider styling */
+input[type="range"].vibe-range {
+  --slider-track-size: 4px;
+  --slider-thumb-size: 12px;
+  --slider-track-color: rgba(241, 239, 247, 0.16);
+  --slider-fill-color: var(--text-primary);
+  --slider-thumb-color: var(--text-primary);
+  --attr-min: 0;
+  --attr-max: 100;
+  --control-value: 0;
+  --slider-progress: calc((var(--control-value) - var(--attr-min)) / max(0.0001, (var(--attr-max) - var(--attr-min))) * 100%);
+
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].vibe-range::-webkit-slider-runnable-track {
+  height: var(--slider-track-size);
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"].vibe-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  margin-top: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border-radius: 50%;
+  border: 0;
+  background: var(--slider-thumb-color);
+  opacity: 0;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+
+input[type="range"].vibe-range:hover::-webkit-slider-thumb,
+input[type="range"].vibe-range:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+input[type="range"].vibe-range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+/* Smooth Studio Drawer & Overlay transitions with reduced-motion respect */
+.vibe-studio-drawer {
+  transition:
+    width 240ms var(--ease-out),
+    opacity 200ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    margin 240ms var(--ease-out),
+    display 240ms,
+    overlay 240ms;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-enter {
+    animation: vibe-fade-enter 220ms var(--ease-out) both;
+  }
+
+  .vibe-now-playing[data-open="true"] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity 260ms var(--ease-out), transform 280ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+    }
+  }
+
+  .vibe-now-playing[data-open="false"] {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibe-now-playing[data-open="true"] {
+    opacity: 1;
+    transition: opacity 120ms linear;
+  }
+  .vibe-now-playing[data-open="false"] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 100ms linear;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+::view-transition-old(root) {
+  animation: 160ms var(--ease-out) both vibe-vt-out;
+}
+::view-transition-new(root) {
+  animation: 180ms var(--ease-out) both vibe-vt-in;
+}
+
+@keyframes vibe-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vibe-vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vibe-fade-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Container-aware responsive layout (Modern Web Guidance size-aware styling) */
+.vibe-stage {
+  container: stage / inline-size;
+}
+
+.vibe-page-container {
+  container: page / inline-size;
+}
+
+.vibe-page-inner {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3cqi, 28px);
+}
+
+.vibe-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 20px;
+}
+
+.vibe-moods-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+  gap: 12px;
+}
+
+.vibe-track-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 20px;
+}
+
+.vibe-bestparts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+@container page (min-width: 680px) {
+  .vibe-track-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container page (min-width: 1040px) {
+  .vibe-track-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container page (min-width: 780px) {
+  .vibe-bestparts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vibe-dock-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.vibe-dock-secondary-transport,
+.vibe-dock-volume,
+.vibe-dock-mark-label {
+  display: flex;
+}
+
+@container stage (max-width: 780px) {
+  .vibe-dock-secondary-transport,
+  .vibe-dock-volume {
+    display: none;
+  }
+}
+
+@container stage (max-width: 580px) {
+  .vibe-header-nav-label,
+  .vibe-auth-label,
+  .vibe-dock-mark-label {
+    display: none;
+  }
+  .vibe-header-nav-link {
+    padding-inline: 10px;
+  }
+}
+
+@container stage (max-width: 480px) {
+  .vibe-dock-secondary-action {
+    display: none;
+  }
+  .vibe-dock-grid {
+    gap: 8px;
+  }
+}
+
+/* Upward-anchored Dock Studio popover menu */
+[popover].vibe-dock-popover {
+  padding: 0.375rem;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7);
+  width: 13.5rem;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+[popover].vibe-dock-popover:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: none;
+  @starting-style {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@supports (position-area: block-start) {
+  [popover].vibe-dock-popover {
+    inset: auto;
+    margin: 0 0 8px 0;
+    position-area: block-start span-inline-start;
+    position-try-fallbacks: flip-inline, flip-block;
+  }
+}

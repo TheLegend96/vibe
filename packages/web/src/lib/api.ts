@@ -1,0 +1,115 @@
+import type {
+  AlbumDetail,
+  ArtistDetail,
+  AuthState,
+  AutoBestPart,
+  ExploreResponse,
+  HomeResponse,
+  LyricsResult,
+  MediaItem,
+  PlaylistDetail,
+  ResolvedStream,
+  SearchResponse,
+} from '@/types';
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly code?: string,
+  ) {
+    super(message);
+  }
+}
+
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(url, { signal });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = data as { error?: string; code?: string };
+    throw new ApiError(err.error ?? `Request failed (${res.status})`, res.status, err.code);
+  }
+  return data as T;
+}
+
+async function postJson<T>(url: string, body: unknown, method: 'POST' | 'DELETE' = 'POST'): Promise<T> {
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: method === 'DELETE' ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = data as { error?: string; code?: string };
+    throw new ApiError(err.error ?? `Request failed (${res.status})`, res.status, err.code);
+  }
+  return data as T;
+}
+
+export const api = {
+  home: (signal?: AbortSignal) => getJson<HomeResponse>('/api/music/home', signal),
+  explore: (signal?: AbortSignal) => getJson<ExploreResponse>('/api/music/explore', signal),
+  search: (q: string, signal?: AbortSignal) =>
+    getJson<SearchResponse>(`/api/music/search?q=${encodeURIComponent(q)}`, signal),
+  suggest: (q: string, signal?: AbortSignal) =>
+    getJson<{ suggestions: string[] }>(`/api/music/suggest?q=${encodeURIComponent(q)}`, signal),
+  artist: (id: string, signal?: AbortSignal) =>
+    getJson<ArtistDetail>(`/api/music/artist/${encodeURIComponent(id)}`, signal),
+  album: (id: string, signal?: AbortSignal) =>
+    getJson<AlbumDetail>(`/api/music/album/${encodeURIComponent(id)}`, signal),
+  playlist: (id: string, signal?: AbortSignal) =>
+    getJson<PlaylistDetail>(`/api/music/playlist/${encodeURIComponent(id)}`, signal),
+  upNext: (videoId: string, signal?: AbortSignal) =>
+    getJson<{ items: MediaItem[] }>(`/api/music/upnext/${encodeURIComponent(videoId)}`, signal),
+  library: (section: 'liked' | 'history' | 'playlists', signal?: AbortSignal) =>
+    getJson<{ items: MediaItem[] }>(`/api/music/library?section=${section}`, signal),
+  setLiked: (videoId: string, liked: boolean) =>
+    postJson<{ ok: boolean }>('/api/music/like', { videoId, liked }),
+  lyrics: (params: { videoId: string; title: string; artist: string; durationSec?: number }, signal?: AbortSignal) => {
+    const u = new URL('/api/music/lyrics', window.location.origin);
+    u.searchParams.set('videoId', params.videoId);
+    u.searchParams.set('title', params.title);
+    u.searchParams.set('artist', params.artist);
+    if (params.durationSec) u.searchParams.set('duration', String(params.durationSec));
+    return getJson<LyricsResult>(u.pathname + u.search, signal);
+  },
+  autoBestPart: (params: { videoId: string; title: string; artist: string; durationSec?: number }, signal?: AbortSignal) => {
+    const u = new URL('/api/music/best-part', window.location.origin);
+    u.searchParams.set('videoId', params.videoId);
+    u.searchParams.set('title', params.title);
+    u.searchParams.set('artist', params.artist);
+    if (params.durationSec) u.searchParams.set('duration', String(params.durationSec));
+    return getJson<{ bestPart: AutoBestPart | null }>(u.pathname + u.search, signal);
+  },
+  stream: (videoId: string, includeVideo: boolean, signal?: AbortSignal) =>
+    getJson<ResolvedStream>(
+      `/api/music/stream?videoId=${encodeURIComponent(videoId)}&video=${includeVideo ? '1' : '0'}`,
+      signal,
+    ),
+  authStatus: (signal?: AbortSignal) => getJson<AuthState>('/api/auth/status', signal),
+  saveCookie: (cookie: string) => postJson<AuthState>('/api/auth/cookie', { cookie }),
+  signOut: () => postJson<AuthState>('/api/auth/cookie', {}, 'DELETE'),
+};
+
+export function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const whole = Math.floor(seconds);
+  const mins = Math.floor(whole / 60);
+  const secs = whole % 60;
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
+
+export function formatRemaining(current: number, duration: number): string {
+  if (!Number.isFinite(duration) || duration <= 0) return '0:00';
+  const rem = Math.max(0, Math.floor(duration - current));
+  return `-${formatTime(rem)}`;
+}
+
+export function itemArtistText(item: Pick<MediaItem, 'artists' | 'subtitle'>): string {
+  if (item.artists?.length) return item.artists.map((a) => a.name).join(', ');
+  return item.subtitle ?? '';
+}
+
+export function isDesktopApp(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.vibeDesktop?.isMacApp ?? window.cadenceDesktop?.isMacApp);
+}

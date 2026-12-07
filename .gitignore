@@ -1,0 +1,12 @@
+node_modules/
+dist/
+packages/*/dist/
+packages/desktop/app-dist/
+packages/desktop/release/
+.vercel/
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.log
+*.tsbuildinfo

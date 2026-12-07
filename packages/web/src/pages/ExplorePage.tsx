@@ -1,0 +1,49 @@
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
+import { ShelfSection } from '@/components/ShelfSection';
+import { api } from '@/lib/api';
+
+export function ExplorePage() {
+  const query = useQuery({
+    queryKey: ['music', 'explore'],
+    queryFn: ({ signal }) => api.explore(signal),
+    staleTime: 5 * 60_000,
+  });
+
+  return (
+    <div className="vibe-page-inner pt-20 flex flex-col gap-9 animate-fade-enter">
+      <h1 className="vibe-heading text-[32px] tracking-tight text-[var(--text-primary)]">New</h1>
+
+      {query.isPending && (
+        <div className="flex flex-col gap-8">
+          <div className="flex gap-5 overflow-hidden">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="size-44 shrink-0 rounded-xl bg-[var(--bg-card)]" />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {query.data?.shelves.map((shelf) => (
+        <ShelfSection key={shelf.id} shelf={shelf} />
+      ))}
+
+      {(query.data?.moods?.length ?? 0) > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Moods and genres</h2>
+          <div className="vibe-moods-grid">
+            {query.data!.moods.slice(0, 20).map((mood) => (
+              <Link
+                key={mood.id}
+                to={`/search?q=${encodeURIComponent(mood.title)}`}
+                className="flex items-center h-12 px-4 rounded-xl bg-[var(--bg-card)] border border-[var(--hairline)] border-l-4 border-l-[var(--accent-solid)] text-[14px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors truncate"
+              >
+                <span className="truncate">{mood.title}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

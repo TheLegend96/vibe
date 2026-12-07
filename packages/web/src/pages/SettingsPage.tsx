@@ -96,7 +96,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={resetTypography}
-            className="inline-flex items-center gap-1 text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg text-[12px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/6"
           >
             <RotateCcw size={12} />
             <span>Reset</span>
@@ -199,7 +199,7 @@ export function SettingsPage() {
                     key={sp}
                     type="button"
                     onClick={() => updateTypography({ spacing: sp })}
-                    className={`rounded-lg py-1 text-[11px] font-medium capitalize transition-colors ${
+                    className={`h-8 rounded-lg text-[12px] font-medium capitalize transition-colors ${
                       typography.spacing === sp ? 'bg-[var(--bg-raised)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                     }`}
                   >
@@ -217,7 +217,7 @@ export function SettingsPage() {
                     key={w}
                     type="button"
                     onClick={() => updateTypography({ headerWeight: w })}
-                    className={`rounded-lg py-1 text-[11px] font-medium capitalize transition-colors ${
+                    className={`h-8 rounded-lg text-[12px] font-medium capitalize transition-colors ${
                       typography.headerWeight === w ? 'bg-[var(--bg-raised)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                     }`}
                   >
@@ -264,7 +264,7 @@ export function SettingsPage() {
                   key={opt.value}
                   type="button"
                   onClick={() => setCrossfadeSec(opt.value)}
-                  className={`rounded-full px-3 py-1 text-[12px] font-medium tabular-nums transition-colors ${
+                  className={`h-8 rounded-full px-3.5 text-[12px] font-medium tabular-nums transition-colors ${
                     crossfadeSec === opt.value
                       ? 'bg-[var(--bg-raised)] text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

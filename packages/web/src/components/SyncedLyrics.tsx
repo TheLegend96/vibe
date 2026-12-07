@@ -126,7 +126,7 @@ export function SyncedLyrics({ fullScreen = false }: { fullScreen?: boolean }) {
             type="button"
             onClick={() => setCaptureMode((v) => !v)}
             aria-pressed={captureMode}
-            className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[11px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1 h-8 px-3 rounded-full text-[11.5px] font-medium transition-colors ${
               captureMode
                 ? 'bg-[var(--accent-solid)] text-white'
                 : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/12 hover:text-[var(--text-primary)]'
@@ -162,7 +162,7 @@ export function SyncedLyrics({ fullScreen = false }: { fullScreen?: boolean }) {
               type="button"
               onClick={() => handleLineClick(line)}
               disabled={!synced}
-              className={`block w-full text-left rounded-lg px-2 -mx-2 py-1 transition-[color,opacity,background-color] duration-200 ${
+              className={`block w-full text-left rounded-lg px-2.5 py-1.5 min-h-9 transition-[color,opacity,background-color] duration-200 ${
                 captureMode ? 'hover:bg-[var(--accent-soft)] cursor-copy' : ''
               } ${fullScreen ? 'text-[27px] leading-[1.32] font-medium' : 'text-[16px] leading-[1.42] font-medium'} ${
                 !synced

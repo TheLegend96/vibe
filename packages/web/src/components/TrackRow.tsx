@@ -88,16 +88,16 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
         </button>
       )}
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 py-0.5">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={handlePlay}
-            className={`truncate text-left text-[14px] font-medium ${
+            className={`inline-flex items-center h-7 max-w-full truncate text-left text-[14px] font-medium ${
               isCurrent ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'
             }`}
           >
-            {track.title}
+            <span className="truncate">{track.title}</span>
           </button>
           {track.isExplicit && (
             <span className="shrink-0 rounded px-1 py-0.5 text-[10px] leading-none text-[var(--text-muted)] border border-[var(--hairline-strong)]">
@@ -114,10 +114,10 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 truncate text-[12px] text-[var(--text-secondary)]">
+        <div className="truncate text-[12px] text-[var(--text-secondary)] leading-6">
           {track.artists?.length ? (
             track.artists.map((artist, i) => (
-              <span key={`${artist.name}-${i}`} className="truncate">
+              <span key={`${artist.name}-${i}`}>
                 {i > 0 && ', '}
                 {artist.id ? (
                   <Link
@@ -132,14 +132,14 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
               </span>
             ))
           ) : (
-            itemArtistText(track) && <span className="truncate">{itemArtistText(track)}</span>
+            itemArtistText(track) && <span>{itemArtistText(track)}</span>
           )}
           {track.album?.id && (
             <>
-              {(track.artists?.length || itemArtistText(track)) && <span aria-hidden="true">·</span>}
+              {(track.artists?.length || itemArtistText(track)) && ' · '}
               <Link
                 to={`/album/${encodeURIComponent(track.album.id)}`}
-                className="truncate hover:text-[var(--text-primary)] hover:underline"
+                className="hover:text-[var(--text-primary)] hover:underline"
               >
                 {track.album.title}
               </Link>
@@ -160,7 +160,7 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
           onClick={() => toggleLike(track)}
           aria-label={isLiked ? `Remove ${track.title} from liked` : `Like ${track.title}`}
           aria-pressed={isLiked}
-          className={`flex size-8 items-center justify-center rounded-lg transition-colors ${
+          className={`flex size-9 items-center justify-center rounded-lg transition-colors ${
             isLiked
               ? 'text-[var(--accent)]'
               : 'text-[var(--text-muted)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-[var(--text-primary)]'
@@ -179,7 +179,7 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
           type="button"
           popoverTarget={popId}
           aria-label={`More actions for ${track.title}`}
-          className="flex size-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors"
+          className="flex size-9 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors"
         >
           <MoreHorizontal size={16} strokeWidth={1.5} />
         </button>

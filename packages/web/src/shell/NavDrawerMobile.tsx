@@ -23,6 +23,7 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const sheetRef = useRef<HTMLElement | null>(null);
+  const seenOpenRef = useRef(false);
 
   const playlists = useLibraryStore((s) => s.playlists);
   const totalBestParts = useLibraryStore((s) =>
@@ -47,13 +48,18 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1);
-        if (!entry) return;
-        if (entry.intersectionRatio < threshold && dialog.open) {
+        if (!entry || !dialog.open) return;
+        if (entry.intersectionRatio >= 0.25) {
+          seenOpenRef.current = true;
+          return;
+        }
+        if (seenOpenRef.current && entry.intersectionRatio < threshold) {
+          seenOpenRef.current = false;
           dialog.close();
           onClose();
         }
       },
-      { root: dialog, threshold: [threshold, 1] },
+      { root: dialog, threshold: [threshold, 0.25, 1] },
     );
     observer.observe(sheet);
 
@@ -69,14 +75,16 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
     if (!dialog || !scroller) return;
 
     if (open && !dialog.open) {
+      seenOpenRef.current = false;
       dialog.showModal();
       if (!window.CSS?.supports?.('scroll-initial-target', 'nearest')) {
         scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' as ScrollBehavior });
         requestAnimationFrame(() => requestAnimationFrame(() => scroller.scrollTo({ left: 0, behavior: 'auto' })));
       } else {
-        scroller.scrollTo({ left: 0, behavior: 'auto' });
+        requestAnimationFrame(() => scroller.scrollTo({ left: 0, behavior: 'auto' }));
       }
     } else if (!open && dialog.open) {
+      seenOpenRef.current = true;
       scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
     }
   }, [open]);
@@ -126,7 +134,7 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
         >
           <div className="flex flex-col gap-5">
             <div className={`flex items-center justify-between ${desktop ? 'pt-8' : 'pt-2'}`}>
-              <button type="button" onClick={() => navGo('/home')} className="flex items-center gap-2.5">
+              <button type="button" onClick={() => navGo('/home')} className="flex h-9 items-center gap-2.5 px-1 rounded-lg">
                 <LogoMark size={24} />
                 <span className="vibe-heading text-[18px] tracking-tight">Vibe</span>
               </button>
@@ -135,7 +143,7 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
                 autoFocus
                 onClick={requestClose}
                 aria-label="Close navigation"
-                className="flex size-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)]"
+                className="flex size-9 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)]"
               >
                 <X size={16} strokeWidth={1.5} />
               </button>

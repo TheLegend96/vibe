@@ -130,7 +130,7 @@ export function ConnectDialog() {
           <button
             type="button"
             onClick={() => setShowAdvanced((v) => !v)}
-            className="flex items-center justify-between text-[12px] text-[var(--text-muted)] hover:text-[var(--text-secondary)] pt-1"
+            className="flex items-center justify-between min-h-8 py-1.5 text-[12px] text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
           >
             <span>Advanced: paste Cookie header or cURL</span>
             {showAdvanced ? <ChevronUp size={14} strokeWidth={1.5} /> : <ChevronDown size={14} strokeWidth={1.5} />}

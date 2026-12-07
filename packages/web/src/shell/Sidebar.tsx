@@ -80,15 +80,16 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
           isCompact ? 'w-[68px]' : 'w-[220px]'
         }`}
       >
-        {/* Top Bar with clean macOS traffic-light clearance */}
+        {/* Separate macOS traffic-light drag strip above interactive row (zero app-drag over buttons) */}
+        <div className={desktop ? 'h-9 shrink-0 app-drag' : 'h-3 shrink-0'} aria-hidden="true" />
         <div
-          className={`flex items-center ${
+          className={`flex items-center app-no-drag pb-2 ${
             isCompact ? 'flex-col gap-2 px-2' : 'justify-between px-3.5'
-          } ${desktop ? 'pt-10 pb-2 app-drag' : 'pt-3.5 pb-2'}`}
+          }`}
         >
           <NavLink
             to="/home"
-            className="flex items-center gap-2.5 text-[var(--text-primary)] app-no-drag rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            className="flex h-9 items-center gap-2.5 px-1 text-[var(--text-primary)] rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
           >
             <LogoMark size={24} />
             {!isCompact && (
@@ -104,9 +105,9 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
               onClick={() => setCollapsed(!collapsed)}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar (⌘\\)' : 'Collapse sidebar (⌘\\)'}
-              className="app-no-drag flex size-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)] transition-colors"
+              className="flex size-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)] transition-colors"
             >
-              {collapsed ? <PanelLeftOpen size={15} strokeWidth={1.5} /> : <PanelLeftClose size={15} strokeWidth={1.5} />}
+              {collapsed ? <PanelLeftOpen size={16} strokeWidth={1.5} /> : <PanelLeftClose size={16} strokeWidth={1.5} />}
             </button>
           )}
         </div>
@@ -160,10 +161,10 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
           {/* Playlists */}
           {!isCompact && (
             <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between px-2.5 pb-1">
+              <div className="flex items-center justify-between pl-2.5 pr-1">
                 <Link
                   to="/library/playlists"
-                  className="text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
+                  className="inline-flex h-8 items-center text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
                 >
                   Playlists
                 </Link>
@@ -171,9 +172,9 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
                   type="button"
                   onClick={() => setNewPlOpen(true)}
                   aria-label="New playlist"
-                  className="flex size-5 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)]"
+                  className="flex size-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)]"
                 >
-                  <Plus size={14} strokeWidth={1.5} />
+                  <Plus size={15} strokeWidth={1.5} />
                 </button>
               </div>
 
@@ -210,14 +211,14 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
         </div>
 
         {/* Quiet 2-Item Utility Footer */}
-        <div className="border-t border-[var(--hairline)] p-2.5">
+        <div className="border-t border-[var(--hairline)] p-2">
           <div className={`flex items-center ${isCompact ? 'flex-col gap-1' : 'justify-between gap-1'}`}>
             <NavLink
               to="/settings"
               data-tip="Settings"
               aria-label="Settings"
               className={({ isActive }) =>
-                `flex items-center gap-2 h-8 rounded-xl text-[12px] font-medium transition-colors ${
+                `flex items-center gap-2 h-9 rounded-xl text-[12.5px] font-medium transition-colors ${
                   isCompact ? 'w-full justify-center vibe-rail-tip' : 'flex-1 min-w-0 px-2.5'
                 } ${
                   isActive
@@ -226,7 +227,7 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
                 }`
               }
             >
-              <Settings size={15} strokeWidth={1.5} className="shrink-0" />
+              <Settings size={16} strokeWidth={1.5} className="shrink-0" />
               {!isCompact && <span className="truncate">Settings</span>}
             </NavLink>
 
@@ -235,11 +236,11 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
               onClick={onOpenShortcuts}
               data-tip="Keyboard shortcuts (?)"
               aria-label="Keyboard shortcuts"
-              className={`flex size-8 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-white/6 hover:text-[var(--text-primary)] transition-colors ${
+              className={`flex size-9 shrink-0 items-center justify-center rounded-xl text-[var(--text-muted)] hover:bg-white/6 hover:text-[var(--text-primary)] transition-colors ${
                 isCompact ? 'vibe-rail-tip' : ''
               }`}
             >
-              <Keyboard size={15} strokeWidth={1.5} />
+              <Keyboard size={16} strokeWidth={1.5} />
             </button>
           </div>
         </div>

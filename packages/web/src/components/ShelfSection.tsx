@@ -32,27 +32,27 @@ export function ShelfSection({ shelf }: { shelf: Shelf }) {
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-4">
         <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">{shelf.title}</h2>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => scrollByAmount(-1)}
             aria-label={`Scroll ${shelf.title} left`}
-            className="flex size-7 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors"
+            className="flex size-8 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors"
           >
-            <ChevronLeft size={15} strokeWidth={1.5} />
+            <ChevronLeft size={16} strokeWidth={1.5} />
           </button>
           <button
             type="button"
             onClick={() => scrollByAmount(1)}
             aria-label={`Scroll ${shelf.title} right`}
-            className="flex size-7 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors"
+            className="flex size-8 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors"
           >
-            <ChevronRight size={15} strokeWidth={1.5} />
+            <ChevronRight size={16} strokeWidth={1.5} />
           </button>
         </div>
       </div>
 
-      <div ref={scrollerRef} className="shelf-scroll flex gap-5 overflow-x-auto pb-2 px-1 -mx-1">
+      <div ref={scrollerRef} className="shelf-scroll flex gap-3 overflow-x-auto py-1 px-0.5 -mx-1">
         {shelf.items.map((item, idx) => (
           <MediaCard key={`${item.id}-${idx}`} item={item} contextQueue={shelf.items} />
         ))}

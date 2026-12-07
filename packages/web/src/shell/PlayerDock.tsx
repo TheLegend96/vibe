@@ -150,13 +150,13 @@ export function PlayerDock() {
       >
         <div className="vibe-dock-grid">
           {/* Left: Primary Transport */}
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
               onClick={toggleShuffle}
               aria-label="Shuffle"
               aria-pressed={shuffle}
-              className={`vibe-dock-secondary-transport size-8 items-center justify-center rounded-lg transition-colors ${
+              className={`vibe-dock-secondary-transport size-9 items-center justify-center rounded-lg transition-colors ${
                 shuffle ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -168,7 +168,7 @@ export function PlayerDock() {
               disabled={!hasTrack}
               onClick={() => void prevTrack()}
               aria-label="Previous"
-              className="flex size-8 items-center justify-center rounded-lg text-[var(--text-primary)] disabled:opacity-35 hover:bg-white/8 transition-colors"
+              className="flex size-9 items-center justify-center rounded-lg text-[var(--text-primary)] disabled:opacity-35 hover:bg-white/8 transition-colors"
             >
               <SkipBack size={16} strokeWidth={1.5} fill="currentColor" />
             </button>
@@ -178,14 +178,14 @@ export function PlayerDock() {
               disabled={!hasTrack}
               onClick={() => void togglePlay()}
               aria-label={playing ? 'Pause' : 'Play'}
-              className="flex size-9 items-center justify-center rounded-full bg-[var(--text-primary)] text-[var(--bg-page)] disabled:opacity-35 hover:opacity-90 active:scale-95 transition-[opacity,transform]"
+              className="flex size-10 items-center justify-center rounded-full bg-[var(--text-primary)] text-[var(--bg-page)] disabled:opacity-35 hover:opacity-90 active:scale-95 transition-[opacity,transform]"
             >
               {loading ? (
-                <Loader2 size={16} strokeWidth={1.75} className="animate-spin" />
+                <Loader2 size={17} strokeWidth={1.75} className="animate-spin" />
               ) : playing ? (
-                <Pause size={16} strokeWidth={1.75} fill="currentColor" />
+                <Pause size={17} strokeWidth={1.75} fill="currentColor" />
               ) : (
-                <Play size={16} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
+                <Play size={17} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
               )}
             </button>
 
@@ -194,7 +194,7 @@ export function PlayerDock() {
               disabled={!hasTrack}
               onClick={() => void nextTrack(false)}
               aria-label="Next"
-              className="flex size-8 items-center justify-center rounded-lg text-[var(--text-primary)] disabled:opacity-35 hover:bg-white/8 transition-colors"
+              className="flex size-9 items-center justify-center rounded-lg text-[var(--text-primary)] disabled:opacity-35 hover:bg-white/8 transition-colors"
             >
               <SkipForward size={16} strokeWidth={1.5} fill="currentColor" />
             </button>
@@ -203,7 +203,7 @@ export function PlayerDock() {
               type="button"
               onClick={cycleRepeat}
               aria-label={repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat'}
-              className={`vibe-dock-secondary-transport size-8 items-center justify-center rounded-lg transition-colors ${
+              className={`vibe-dock-secondary-transport size-9 items-center justify-center rounded-lg transition-colors ${
                 repeat !== 'off' ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -220,19 +220,19 @@ export function PlayerDock() {
               aria-label="Open Now Playing"
               className="group relative shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
             >
-              <Artwork src={currentTrack?.artworkUrl} alt={currentTrack?.title ?? 'No track'} sizeClass="size-10" className="rounded-lg" />
+              <Artwork src={currentTrack?.artworkUrl} alt={currentTrack?.title ?? 'No track'} sizeClass="size-11" className="rounded-lg" />
               {hasTrack && (
                 <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/55 text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Maximize2 size={13} strokeWidth={1.5} />
+                  <Maximize2 size={14} strokeWidth={1.5} />
                 </span>
               )}
             </button>
 
-            <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+            <div className="min-w-0 flex-1 flex flex-col">
               {currentTrack ? (
                 <div className="flex items-center justify-between gap-2 min-w-0">
-                  <div className="flex items-baseline gap-1.5 min-w-0 truncate text-[13px] font-medium text-[var(--text-primary)]">
-                    <button type="button" onClick={() => setFullScreen(true)} className="hover:underline text-left truncate">
+                  <div className="flex items-center gap-1.5 min-w-0 truncate text-[13px] font-medium text-[var(--text-primary)]">
+                    <button type="button" onClick={() => setFullScreen(true)} className="inline-flex h-7 items-center hover:underline text-left truncate">
                       {currentTrack.title}
                     </button>
                     {itemArtistText(currentTrack) && (
@@ -241,7 +241,7 @@ export function PlayerDock() {
                         {artistId ? (
                           <Link
                             to={`/artist/${encodeURIComponent(artistId)}`}
-                            className="truncate text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline font-normal"
+                            className="inline-flex h-7 items-center truncate text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline font-normal"
                           >
                             {itemArtistText(currentTrack)}
                           </Link>
@@ -260,7 +260,7 @@ export function PlayerDock() {
                       onClick={handleQuickMark}
                       title="Bookmark current timestamp to Best Parts (B)"
                       aria-label="Bookmark current moment to Best Parts"
-                      className="inline-flex items-center gap-1 rounded-full bg-white/6 px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] transition-colors"
+                      className="inline-flex items-center gap-1 h-7 rounded-full bg-white/6 px-2.5 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] transition-colors"
                     >
                       <Bookmark size={11} strokeWidth={1.75} />
                       <span className="vibe-dock-mark-label">Mark</span>
@@ -289,14 +289,14 @@ export function PlayerDock() {
           </div>
 
           {/* Right: Core Secondary Controls + Single Studio Popover Menu + Volume */}
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
               disabled={!currentTrack}
               onClick={() => currentTrack && toggleLike(currentTrack)}
               aria-label={isLiked ? 'Unlike current track' : 'Like current track'}
               aria-pressed={isLiked}
-              className={`vibe-dock-secondary-action flex size-8 items-center justify-center rounded-lg disabled:opacity-35 transition-colors ${
+              className={`vibe-dock-secondary-action flex size-9 items-center justify-center rounded-lg disabled:opacity-35 transition-colors ${
                 isLiked ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -309,7 +309,7 @@ export function PlayerDock() {
               aria-label="Lyrics"
               aria-pressed={sidePanel === 'lyrics'}
               title="Lyrics (L)"
-              className={`flex size-8 items-center justify-center rounded-lg transition-colors ${
+              className={`flex size-9 items-center justify-center rounded-lg transition-colors ${
                 sidePanel === 'lyrics'
                   ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/6'
@@ -324,7 +324,7 @@ export function PlayerDock() {
               aria-label="Up Next"
               aria-pressed={sidePanel === 'queue'}
               title="Queue"
-              className={`vibe-dock-secondary-action flex size-8 items-center justify-center rounded-lg transition-colors ${
+              className={`vibe-dock-secondary-action flex size-9 items-center justify-center rounded-lg transition-colors ${
                 sidePanel === 'queue'
                   ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/6'
@@ -338,7 +338,7 @@ export function PlayerDock() {
               popoverTarget={studioPopId}
               aria-label="Studio tools"
               title="Best Parts, EQ & Video"
-              className={`flex size-8 items-center justify-center rounded-lg transition-colors ${
+              className={`flex size-9 items-center justify-center rounded-lg transition-colors ${
                 studioActive
                   ? 'text-[var(--accent)] bg-[var(--accent-soft)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/6'
@@ -399,12 +399,12 @@ export function PlayerDock() {
               </div>
             </div>
 
-            <div className="vibe-dock-volume items-center gap-1.5 pl-1 w-20">
+            <div className="vibe-dock-volume items-center gap-1 pl-1 w-22">
               <button
                 type="button"
                 onClick={toggleMute}
                 aria-label={muted ? 'Unmute' : 'Mute'}
-                className="flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/6"
               >
                 {muted || volume === 0 ? <VolumeX size={15} strokeWidth={1.5} /> : <Volume2 size={15} strokeWidth={1.5} />}
               </button>

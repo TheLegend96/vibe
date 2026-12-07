@@ -22,9 +22,9 @@ export function EqualizerStudio() {
           <button
             type="button"
             onClick={resetEq}
-            className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-1 h-8 px-2 rounded-lg text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/6"
           >
-            <RotateCcw size={11} strokeWidth={1.5} />
+            <RotateCcw size={12} strokeWidth={1.5} />
             <span>Reset</span>
           </button>
         </div>
@@ -37,7 +37,7 @@ export function EqualizerStudio() {
                 key={p.id}
                 type="button"
                 onClick={() => setEqPreset(p.id)}
-                className={`h-7 rounded-full px-2.5 text-[11px] font-medium transition-colors ${
+                className={`h-8 rounded-full px-3 text-[11px] font-medium transition-colors ${
                   active
                     ? 'bg-[var(--accent-solid)] text-white'
                     : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/12 hover:text-[var(--text-primary)]'

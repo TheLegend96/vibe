@@ -32,9 +32,9 @@ export function QueueList() {
           <button
             type="button"
             onClick={clearUpcomingQueue}
-            className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            className="inline-flex items-center gap-1 h-8 px-2 rounded-lg text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/6"
           >
-            <Trash2 size={11} strokeWidth={1.5} />
+            <Trash2 size={12} strokeWidth={1.5} />
             <span>Clear upcoming</span>
           </button>
         )}
@@ -99,9 +99,9 @@ export function QueueList() {
                         type="button"
                         onClick={() => reorderQueueItem(idx, idx - 1)}
                         aria-label={`Move ${item.title} up`}
-                        className="flex size-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)]"
+                        className="flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)]"
                       >
-                        <ArrowUp size={12} />
+                        <ArrowUp size={13} />
                       </button>
                     )}
                     {idx < queue.length - 1 && idx + 1 !== queueIndex && (
@@ -109,18 +109,18 @@ export function QueueList() {
                         type="button"
                         onClick={() => reorderQueueItem(idx, idx + 1)}
                         aria-label={`Move ${item.title} down`}
-                        className="flex size-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)]"
+                        className="flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)]"
                       >
-                        <ArrowDown size={12} />
+                        <ArrowDown size={13} />
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => removeFromQueue(idx)}
                       aria-label={`Remove ${item.title} from queue`}
-                      className="flex size-6 items-center justify-center rounded text-[var(--text-muted)] hover:bg-white/10 hover:text-red-400"
+                      className="flex size-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-white/10 hover:text-red-400"
                     >
-                      <X size={12} />
+                      <X size={13} />
                     </button>
                   </div>
                 )}

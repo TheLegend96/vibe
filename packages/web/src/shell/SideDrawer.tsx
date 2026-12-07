@@ -30,6 +30,15 @@ export function SideDrawer() {
   const isOpen = sidePanel !== 'none';
   const isStudio = sidePanel === 'best-parts' || sidePanel === 'eq';
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeSidePanel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, closeSidePanel]);
+
   if (isOverlay && !isOpen) {
     return null;
   }
@@ -70,9 +79,9 @@ export function SideDrawer() {
           type="button"
           onClick={closeSidePanel}
           aria-label="Close studio drawer"
-          className="flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)] transition-colors"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)] transition-colors"
         >
-          <X size={15} strokeWidth={1.5} />
+          <X size={16} strokeWidth={1.5} />
         </button>
       </div>
 
@@ -88,7 +97,7 @@ export function SideDrawer() {
             role="tab"
             aria-selected={sidePanel === 'lyrics'}
             onClick={() => sidePanel !== 'lyrics' && toggleSidePanel('lyrics')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-medium transition-colors ${
+            className={`flex items-center justify-center gap-1.5 h-9 rounded-lg text-[12px] font-medium transition-colors ${
               sidePanel === 'lyrics'
                 ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5'
@@ -103,7 +112,7 @@ export function SideDrawer() {
             role="tab"
             aria-selected={sidePanel === 'queue'}
             onClick={() => sidePanel !== 'queue' && toggleSidePanel('queue')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-medium transition-colors ${
+            className={`flex items-center justify-center gap-1.5 h-9 rounded-lg text-[12px] font-medium transition-colors ${
               sidePanel === 'queue'
                 ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5'
@@ -118,7 +127,7 @@ export function SideDrawer() {
             role="tab"
             aria-selected={isStudio}
             onClick={() => !isStudio && toggleSidePanel('best-parts')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12px] font-medium transition-colors ${
+            className={`flex items-center justify-center gap-1.5 h-9 rounded-lg text-[12px] font-medium transition-colors ${
               isStudio
                 ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5'
@@ -135,7 +144,7 @@ export function SideDrawer() {
             <button
               type="button"
               onClick={() => sidePanel !== 'best-parts' && toggleSidePanel('best-parts')}
-              className={`rounded-lg py-1 text-[11.5px] font-medium transition-colors ${
+              className={`h-8 rounded-lg text-[12px] font-medium transition-colors ${
                 sidePanel === 'best-parts'
                   ? 'bg-white/10 text-[var(--text-primary)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -146,7 +155,7 @@ export function SideDrawer() {
             <button
               type="button"
               onClick={() => sidePanel !== 'eq' && toggleSidePanel('eq')}
-              className={`rounded-lg py-1 text-[11.5px] font-medium transition-colors ${
+              className={`h-8 rounded-lg text-[12px] font-medium transition-colors ${
                 sidePanel === 'eq'
                   ? 'bg-white/10 text-[var(--text-primary)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'

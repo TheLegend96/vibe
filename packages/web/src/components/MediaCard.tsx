@@ -76,7 +76,7 @@ export function MediaCard({ item, contextQueue }: { item: MediaItem; contextQueu
             void playTrack(item, contextQueue);
           }
         }}
-        className={`group flex flex-col gap-2 w-44 shrink-0 text-left cursor-pointer rounded-xl p-1.5 -m-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
+        className={`group flex flex-col gap-2 w-44 shrink-0 text-left cursor-pointer rounded-xl p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
           isCurrent ? 'bg-[var(--bg-raised)]' : 'hover:bg-[var(--bg-card)]'
         }`}
       >
@@ -94,7 +94,7 @@ export function MediaCard({ item, contextQueue }: { item: MediaItem; contextQueu
   return (
     <Link
       to={routeForItem(item)}
-      className="group flex flex-col gap-2 w-44 shrink-0 text-left rounded-xl p-1.5 -m-1.5 hover:bg-[var(--bg-card)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+      className="group flex flex-col gap-2 w-44 shrink-0 text-left rounded-xl p-1.5 hover:bg-[var(--bg-card)] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
     >
       {cover}
       <div className={`min-w-0 px-0.5 ${isArtist ? 'text-center' : ''}`}>

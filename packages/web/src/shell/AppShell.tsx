@@ -101,7 +101,7 @@ export function AppShell() {
           searchInputRef={searchInputRef}
         />
 
-        <main id="main-scroll" className="vibe-page-container relative flex-1 overflow-y-auto overflow-x-hidden pb-28">
+        <main id="main-scroll" className="vibe-page-container relative flex-1 overflow-y-auto overflow-x-hidden pb-36">
           <Outlet />
         </main>
 

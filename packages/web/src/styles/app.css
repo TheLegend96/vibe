@@ -106,7 +106,12 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  height: 100%;
+  margin: 0;
+  font-size: 16px;
+}
+
 body,
 #root {
   height: 100%;
@@ -396,7 +401,7 @@ input[type="range"].vibe-range {
 
   appearance: none;
   width: 100%;
-  height: 20px;
+  height: 28px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -454,6 +459,16 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
   transition-behavior: allow-discrete;
 }
 
+.vibe-now-playing[data-open="false"] {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.vibe-now-playing[data-open="true"] {
+  pointer-events: auto;
+  visibility: visible;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .animate-fade-enter {
     animation: vibe-fade-enter 220ms var(--ease-out) both;
@@ -462,7 +477,7 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
   .vibe-now-playing[data-open="true"] {
     opacity: 1;
     transform: translateY(0) scale(1);
-    transition: opacity 260ms var(--ease-out), transform 280ms var(--ease-out);
+    transition: opacity 260ms var(--ease-out), transform 280ms var(--ease-out), visibility 0s linear;
     @starting-style {
       opacity: 0;
       transform: translateY(16px) scale(0.985);
@@ -473,7 +488,7 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
     opacity: 0;
     transform: translateY(18px) scale(0.985);
     pointer-events: none;
-    transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+    transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out), visibility 220ms allow-discrete;
   }
 }
 
@@ -494,11 +509,19 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
   }
 }
 
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  pointer-events: none;
+}
+
 ::view-transition-old(root) {
-  animation: 160ms var(--ease-out) both vibe-vt-out;
+  animation: 120ms var(--ease-out) both vibe-vt-out;
 }
 ::view-transition-new(root) {
-  animation: 180ms var(--ease-out) both vibe-vt-in;
+  animation: 140ms var(--ease-out) both vibe-vt-in;
 }
 
 @keyframes vibe-vt-out {

@@ -66,159 +66,171 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
   };
 
   return (
-    <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2.5 px-4 pt-3.5 app-drag">
-      {/* Left: Mobile Drawer Button + Back/Forward Pill */}
-      <div className={`pointer-events-auto flex items-center gap-2 shrink-0 app-no-drag ${desktop ? 'pl-[68px] md:pl-0' : ''}`}>
-        <button
-          type="button"
-          onClick={onOpenMobileDrawer}
-          aria-label="Open navigation menu"
-          className="md:hidden flex size-9 items-center justify-center rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-        >
-          <Menu size={16} strokeWidth={1.5} />
-        </button>
+    <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-col">
+      {/* Dedicated top window-drag strip that NEVER wraps interactive buttons below it */}
+      {desktop && <div className="pointer-events-auto h-3 w-full app-drag" aria-hidden="true" />}
 
-        <div className="flex items-center rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] p-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+      <div className={`flex items-center justify-between gap-2 px-4 ${desktop ? 'pt-0.5' : 'pt-3.5'}`}>
+        {/* Left: Mobile Drawer Button + Back/Forward Pill (pure interactive, zero app-drag ancestor) */}
+        <div className="pointer-events-auto flex items-center gap-2 shrink-0 app-no-drag">
+          {desktop && <div className="md:hidden w-16 h-10 app-drag shrink-0" aria-hidden="true" />}
           <button
             type="button"
-            onClick={() => viewNavigate(navigate, -1)}
-            aria-label="Go back"
-            className="flex size-8 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/8 transition-colors"
+            onClick={onOpenMobileDrawer}
+            aria-label="Open navigation menu"
+            className="md:hidden flex size-10 items-center justify-center rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
           >
-            <ChevronLeft size={16} strokeWidth={1.5} />
+            <Menu size={17} strokeWidth={1.5} />
           </button>
-          <span className="h-4 w-px bg-[var(--hairline)]" aria-hidden="true" />
+
+          <div className="flex items-center rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] p-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+            <button
+              type="button"
+              onClick={() => viewNavigate(navigate, -1)}
+              aria-label="Go back"
+              className="flex size-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/8 transition-colors"
+            >
+              <ChevronLeft size={16} strokeWidth={1.5} />
+            </button>
+            <span className="h-4 w-px bg-[var(--hairline)]" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => viewNavigate(navigate, 1)}
+              aria-label="Go forward"
+              className="flex size-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/8 transition-colors"
+            >
+              <ChevronRight size={16} strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+
+        {/* Left empty window-drag zone */}
+        <div className={desktop ? 'pointer-events-auto flex-1 min-w-2 h-10 app-drag' : 'flex-1 min-w-2'} aria-hidden="true" />
+
+        {/* Center: Primary Destinations OR Search Field (zero app-drag ancestor) */}
+        <div className="pointer-events-auto min-w-0 flex justify-center shrink-0 max-w-xl app-no-drag">
+          {isSearchPage ? (
+            <div className="relative w-[min(440px,48cqi)] min-w-[220px]">
+              <form
+                onSubmit={handleSubmit}
+                className="flex items-center gap-2 h-11 px-3.5 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] shadow-[0_8px_24px_rgba(0,0,0,0.4)] focus-within:border-[var(--accent)]/60 transition-colors"
+              >
+                <Search size={15} strokeWidth={1.5} className="shrink-0 text-[var(--text-muted)]" />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={draftQuery}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => window.setTimeout(() => setFocused(false), 160)}
+                  onChange={(e) => setDraftQuery(e.currentTarget.value)}
+                  placeholder="Search songs, artists, albums"
+                  aria-label="Search music"
+                  className="h-full w-full min-w-0 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                />
+                {draftQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => {
+                      setDraftQuery('');
+                      submitSearch('');
+                      searchInputRef.current?.focus();
+                    }}
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10"
+                  >
+                    <X size={14} strokeWidth={1.5} />
+                  </button>
+                )}
+              </form>
+
+              {focused && (suggestQuery.data?.suggestions?.length ?? 0) > 0 && (
+                <ul className="absolute left-0 right-0 top-13 rounded-2xl bg-[var(--bg-card)] border border-[var(--hairline-strong)] p-1.5 shadow-2xl">
+                  {suggestQuery.data!.suggestions.map((text) => (
+                    <li key={text}>
+                      <button
+                        type="button"
+                        onMouseDown={() => {
+                          setDraftQuery(text);
+                          submitSearch(text);
+                        }}
+                        className="flex w-full min-h-9 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
+                      >
+                        <Search size={13} strokeWidth={1.5} className="text-[var(--text-muted)] shrink-0" />
+                        <span className="truncate">{text}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <nav
+              aria-label="Primary navigation"
+              className="flex items-center gap-1 rounded-full bg-[var(--bg-float)] backdrop-blur-2xl border border-[var(--hairline-strong)] p-1 shadow-[0_8px_28px_rgba(0,0,0,0.38)]"
+            >
+              {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  title={label}
+                  aria-label={label}
+                  className={({ isActive }) =>
+                    `vibe-header-nav-link inline-flex items-center justify-center gap-1.5 h-9 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/6'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon size={15} strokeWidth={1.6} className={isActive ? 'text-[var(--accent)] shrink-0' : 'shrink-0'} aria-hidden="true" />
+                      <span className="vibe-header-nav-label">{label}</span>
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+        </div>
+
+        {/* Right empty window-drag zone */}
+        <div className={desktop ? 'pointer-events-auto flex-1 min-w-2 h-10 app-drag' : 'flex-1 min-w-2'} aria-hidden="true" />
+
+        {/* Right: Account Status Pill Only (zero app-drag ancestor) */}
+        <div className="pointer-events-auto flex items-center gap-2 shrink-0 app-no-drag">
+          {isSearchPage && (
+            <NavLink
+              to="/home"
+              aria-label="Back to Home"
+              title="Home"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+            >
+              <Home size={15} strokeWidth={1.5} />
+              <span className="vibe-header-nav-label">Home</span>
+            </NavLink>
+          )}
+
           <button
             type="button"
-            onClick={() => viewNavigate(navigate, 1)}
-            aria-label="Go forward"
-            className="flex size-8 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/8 transition-colors"
+            onClick={() => setAuthModalOpen(true)}
+            title={auth.data?.signedIn ? `Account: ${auth.data.name}` : 'Sign in to YouTube Music'}
+            aria-label={auth.data?.signedIn ? `Account: ${auth.data.name}` : 'Sign in to YouTube Music'}
+            className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-float-hover)] transition-colors shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
           >
-            <ChevronRight size={16} strokeWidth={1.5} />
+            {auth.data?.signedIn ? (
+              <>
+                <UserCheck size={15} strokeWidth={1.5} className="text-[var(--accent)] shrink-0" />
+                <span className="vibe-auth-label max-w-28 truncate text-[var(--text-primary)]">{auth.data.name}</span>
+              </>
+            ) : (
+              <>
+                <Disc3 size={15} strokeWidth={1.5} className="shrink-0" />
+                <span className="vibe-auth-label">Sign in</span>
+              </>
+            )}
           </button>
         </div>
-      </div>
-
-      {/* Center: Focused Primary Destinations OR Search Field */}
-      <div className="pointer-events-auto flex-1 min-w-0 flex justify-center app-no-drag max-w-xl">
-        {isSearchPage ? (
-          <div className="relative w-full max-w-md">
-            <form
-              onSubmit={handleSubmit}
-              className="flex items-center gap-2.5 h-10 px-3.5 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] shadow-[0_8px_24px_rgba(0,0,0,0.4)] focus-within:border-[var(--accent)]/60 transition-colors"
-            >
-              <Search size={15} strokeWidth={1.5} className="shrink-0 text-[var(--text-muted)]" />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={draftQuery}
-                onFocus={() => setFocused(true)}
-                onBlur={() => window.setTimeout(() => setFocused(false), 160)}
-                onChange={(e) => setDraftQuery(e.currentTarget.value)}
-                placeholder="Search songs, artists, albums"
-                aria-label="Search music"
-                className="w-full min-w-0 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-              />
-              {draftQuery && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => {
-                    setDraftQuery('');
-                    submitSearch('');
-                    searchInputRef.current?.focus();
-                  }}
-                  className="flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10"
-                >
-                  <X size={13} strokeWidth={1.5} />
-                </button>
-              )}
-            </form>
-
-            {focused && (suggestQuery.data?.suggestions?.length ?? 0) > 0 && (
-              <ul className="absolute left-0 right-0 top-12 rounded-2xl bg-[var(--bg-card)] border border-[var(--hairline-strong)] p-1.5 shadow-2xl">
-                {suggestQuery.data!.suggestions.map((text) => (
-                  <li key={text}>
-                    <button
-                      type="button"
-                      onMouseDown={() => {
-                        setDraftQuery(text);
-                        submitSearch(text);
-                      }}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]"
-                    >
-                      <Search size={13} strokeWidth={1.5} className="text-[var(--text-muted)]" />
-                      <span className="truncate">{text}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ) : (
-          <nav
-            aria-label="Primary navigation"
-            className="flex items-center gap-0.5 rounded-full bg-[var(--bg-float)] backdrop-blur-2xl border border-[var(--hairline-strong)] p-1 shadow-[0_8px_28px_rgba(0,0,0,0.38)]"
-          >
-            {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                title={label}
-                aria-label={label}
-                className={({ isActive }) =>
-                  `vibe-header-nav-link inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
-                    isActive
-                      ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/6'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon size={14} strokeWidth={1.6} className={isActive ? 'text-[var(--accent)] shrink-0' : 'shrink-0'} aria-hidden="true" />
-                    <span className="vibe-header-nav-label">{label}</span>
-                  </>
-                )}
-              </NavLink>
-            ))}
-          </nav>
-        )}
-      </div>
-
-      {/* Right: Account Status Pill Only */}
-      <div className="pointer-events-auto flex items-center gap-2 shrink-0 app-no-drag">
-        {isSearchPage && (
-          <NavLink
-            to="/home"
-            aria-label="Back to Home"
-            title="Home"
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[12.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-          >
-            <Home size={14} strokeWidth={1.5} />
-            <span className="vibe-header-nav-label">Home</span>
-          </NavLink>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setAuthModalOpen(true)}
-          title={auth.data?.signedIn ? `Account: ${auth.data.name}` : 'Sign in to YouTube Music'}
-          aria-label={auth.data?.signedIn ? `Account: ${auth.data.name}` : 'Sign in to YouTube Music'}
-          className="inline-flex items-center gap-2 h-9 px-3 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[12.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-float-hover)] transition-colors shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
-        >
-          {auth.data?.signedIn ? (
-            <>
-              <UserCheck size={14} strokeWidth={1.5} className="text-[var(--accent)] shrink-0" />
-              <span className="vibe-auth-label max-w-28 truncate text-[var(--text-primary)]">{auth.data.name}</span>
-            </>
-          ) : (
-            <>
-              <Disc3 size={14} strokeWidth={1.5} className="shrink-0" />
-              <span className="vibe-auth-label">Sign in</span>
-            </>
-          )}
-        </button>
       </div>
     </header>
   );

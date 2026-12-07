@@ -149,12 +149,12 @@ export function LibraryPage() {
                   <Bookmark size={16} strokeWidth={1.75} className="text-[var(--accent)]" />
                   <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Best parts</h2>
                 </div>
-                <Link to="/library/best-parts" className="text-[12px] font-medium text-[var(--accent)] hover:underline">
+                <Link to="/library/best-parts" className="inline-flex h-8 items-center px-2 text-[12px] font-medium text-[var(--accent)] hover:underline">
                   Show all
                 </Link>
               </div>
 
-              <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 px-1 -mx-1">
+              <div className="shelf-scroll flex gap-3 overflow-x-auto py-1 px-0.5 -mx-1">
                 {allEntries.slice(0, 12).map((entry, idx) => {
                   const isHookActive =
                     currentTrack?.id === entry.track.id && currentTrack?.bestPartMeta?.partId === entry.part.id;
@@ -165,7 +165,7 @@ export function LibraryPage() {
                       onClick={() =>
                         isHookActive ? void togglePlay() : void playBestPartEntries(allEntries, idx, false)
                       }
-                      className={`group flex flex-col gap-2 w-44 shrink-0 text-left rounded-xl p-1.5 -m-1.5 transition-colors ${
+                      className={`group flex flex-col gap-2 w-44 shrink-0 text-left rounded-xl p-1.5 transition-colors ${
                         isHookActive ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--bg-card)]'
                       }`}
                     >
@@ -291,7 +291,7 @@ export function LibraryPage() {
                                   ? void togglePlay()
                                   : void playBestPartEntries(allEntries, flatIndex, false)
                               }
-                              className="flex flex-1 min-w-0 items-center gap-2.5 text-left"
+                              className="flex flex-1 min-h-10 min-w-0 items-center gap-2.5 py-1 text-left"
                             >
                               <span
                                 className={`flex size-7 shrink-0 items-center justify-center rounded-full ${
@@ -319,7 +319,7 @@ export function LibraryPage() {
                                 type="button"
                                 onClick={() => removeBestPart(track.id, entry.part.id)}
                                 aria-label={`Remove ${label}`}
-                                className="flex size-7 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/10 hover:text-red-400 transition-colors"
+                                className="flex size-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-white/10 hover:text-red-400 transition-colors"
                               >
                                 <Trash2 size={13} strokeWidth={1.5} />
                               </button>

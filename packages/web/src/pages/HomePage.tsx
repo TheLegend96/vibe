@@ -46,19 +46,19 @@ export function HomePage() {
               </div>
               <Link
                 to="/library/best-parts"
-                className="text-[12px] font-medium text-[var(--accent)] hover:underline"
+                className="inline-flex h-8 items-center px-2 rounded-lg text-[12px] font-medium text-[var(--accent)] hover:underline"
               >
                 Show all ({savedEntries.length})
               </Link>
             </div>
 
-            <div className="shelf-scroll flex gap-4 overflow-x-auto pb-2 px-1 -mx-1">
+            <div className="shelf-scroll flex gap-3 overflow-x-auto py-1 px-0.5 -mx-1">
               {savedEntries.slice(0, 10).map((entry, idx) => (
                 <button
                   key={entry.part.id}
                   type="button"
                   onClick={() => void playBestPartEntries(savedEntries, idx)}
-                  className="group flex flex-col gap-2 w-44 shrink-0 text-left rounded-xl p-1.5 -m-1.5 hover:bg-[var(--bg-card)] transition-colors"
+                  className="group flex flex-col gap-2 w-44 shrink-0 text-left rounded-xl p-1.5 hover:bg-[var(--bg-card)] transition-colors"
                 >
                   <div className="relative aspect-square w-full overflow-hidden rounded-xl">
                     <Artwork src={entry.track.artworkUrl} alt={entry.track.title} sizeClass="w-full h-full" className="rounded-xl" />

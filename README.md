@@ -8,27 +8,28 @@ A clean-room **macOS desktop** music streaming studio built from scratch for per
 
 ## Screenshots
 
-| Home & Best Parts Studio | Collapsed Rail & Audio EQ |
+| Home & Best Parts Studio | Full-Screen Center-Stage Video |
 | --- | --- |
-| ![Vibe Home with collection rail and Studio drawer](docs/screenshots/home-best-parts-studio.png) | ![Vibe compact icon rail and 10-band WebAudio Equalizer](docs/screenshots/collapsed-rail-eq.png) |
+| ![Vibe Home with collection rail and Studio drawer](docs/screenshots/home-best-parts-studio.png) | ![Vibe Now Playing big centered widescreen music video theater](docs/screenshots/now-playing-video-center.png) |
 
-| Saved Best Parts Library | Full-Screen Now Playing & Lyrics |
+| Full-Screen Now Playing & Lyrics | Collapsed Rail & Audio EQ |
 | --- | --- |
-| ![Vibe Library Best parts grouped songs and hooks](docs/screenshots/best-parts-library.png) | ![Vibe Now Playing with live spectrum, beat markers, and BetterLyrics](docs/screenshots/now-playing-lyrics.png) |
+| ![Vibe Now Playing with live spectrum, beat markers, and BetterLyrics](docs/screenshots/now-playing-lyrics.png) | ![Vibe compact icon rail and 10-band WebAudio Equalizer](docs/screenshots/collapsed-rail-eq.png) |
+
+| Saved Best Parts Library | Settings & Typography Studio |
+| --- | --- |
+| ![Vibe Library Best parts grouped songs and hooks](docs/screenshots/best-parts-library.png) | ![Vibe Typography Studio, crossfade, and local backup settings](docs/screenshots/settings-typography.png) |
 
 | Laptop Overlay Studio (`1100×760`) | Compact Window Adaptation (`820×640`) |
 | --- | --- |
 | ![Vibe responsive laptop view with overlay Studio drawer](docs/screenshots/responsive-laptop-1100.png) | ![Vibe compact window auto-scaled without overlap](docs/screenshots/responsive-compact-820.png) |
 
-| Settings & Typography Studio | Compact Minimum Window (`780×560`) |
-| --- | --- |
-| ![Vibe Typography Studio, crossfade, and local backup settings](docs/screenshots/settings-typography.png) | ![Vibe compact minimum macOS window cleanly scaled](docs/screenshots/responsive-min-780.png) |
-
 ---
 
 ## Highlights
 
-- **Auto-Responsive Mac Layout**: CSS container queries (`@container stage` and `@container page`) continuously adapt the top header pill, floating player dock, and track/playlist grids down to compact macOS window sizes (`780×540` minimum) with zero clipping or overlap. The collection rail (`220px` ↔ `68px`, `⌘\`) auto-compacts below `1120px`, and the Studio drawer docks cleanly side-by-side (`320px`) on desktop while switching to a dismissible glass overlay sheet below `1240px`.
+- **Center-Stage Cinema Video & Now Playing**: Toggling **Music Video** opens a widescreen `16:9` theater player centered cleanly across the full stage with a unified bottom cinema control bar, keeping Lyrics, Up Next, and Studio collapsible on demand so the video stays hero-sized.
+- **Auto-Responsive Mac Layout & Native Touch Targets**: CSS container queries (`@container stage` and `@container page`) continuously adapt the top header pill, floating player dock, and track/playlist grids down to compact macOS window sizes (`780×540` minimum) with isolated window-drag zones, `32–44px` interactive controls, auto-compacting sidebar (`<= 1120px`), and an overlay Studio drawer below `1240px`.
 - **Decluttered Navigation & Player Controls**: Primary browsing lives cleanly in the floating top pill (`Home` · `New` · `Library` · `Search`) alongside a single top-right account trigger, while the left rail focuses strictly on your collection (`Best Parts`, `Liked Songs`, `Recently Played`, `Playlists`). The player dock prioritizes playback, scrubbing, `Mark`, `Like`, `Lyrics`, `Queue`, and groups Studio tools (`Best Parts`, `Audio EQ`, `Music Video`) into one upward popover menu.
 - **Custom User Best Parts & Section Looping**: Save unlimited named timestamps or `[start – end]` sections per song alongside auto-detected **Most Replayed** heatmaps and repeated **Lyrics choruses** (`Save mark` + progressive `Edit` disclosure for labels and ±0.5s trim controls), clip lyric lines straight into Best Parts, loop sections seamlessly, and step chronologically through saved verses using **Library → Best parts** (`Play hooks` / aligned **Next / Back**).
 - **10-Band WebAudio Equalizer & Normalization**: `32Hz–16kHz` graphic EQ with 7 studio presets (`Flat`, `Vibe Studio`, `Deep Bass`, `Vocals`, `Club Punch`, `Late Night`, `Acoustic`), preamp headroom, loudness normalizer switch, equal-power dual-deck crossfade (`0/3/6/10s`), and a live WebAudio spectrum strip.

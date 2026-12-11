@@ -3,8 +3,8 @@
 export interface VibeDesktopBridge {
   isMacApp: true;
   platform: string;
-  signInYouTube(): Promise<{ ok: true; cookie: string } | { ok: false; cancelled?: boolean; error?: string }>;
-  signOutYouTubeSession(): Promise<void>;
+  openYouTubeMusic(): Promise<void>;
+  readClipboardText(): Promise<string>;
 }
 
 declare global {

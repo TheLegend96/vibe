@@ -34,7 +34,7 @@ A clean-room **macOS desktop** music streaming studio built from scratch for per
 - **Custom User Best Parts & Section Looping**: Save unlimited named timestamps or `[start – end]` sections per song alongside auto-detected **Most Replayed** heatmaps and repeated **Lyrics choruses** (`Save mark` + progressive `Edit` disclosure for labels and ±0.5s trim controls), clip lyric lines straight into Best Parts, loop sections seamlessly, and step chronologically through saved verses using **Library → Best parts** (`Play hooks` / aligned **Next / Back**).
 - **10-Band WebAudio Equalizer & Normalization**: `32Hz–16kHz` graphic EQ with 7 studio presets (`Flat`, `Vibe Studio`, `Deep Bass`, `Vocals`, `Club Punch`, `Late Night`, `Acoustic`), preamp headroom, loudness normalizer switch, equal-power dual-deck crossfade (`0/3/6/10s`), and a live WebAudio spectrum strip.
 - **Typography Studio & Local Backup**: Built-in **Geist**, **Satoshi**, and variable **Anek Latin** font families alongside `macOS System (SF Pro)`, independent Header/Body faces, scale, letter spacing, weight controls, and one-click JSON export/import backup.
-- **Self-Contained `Vibe.app` (Apple Silicon `arm64`)**: Packages Electron, React UI, and the local range streaming proxy + Chromium upstream fetch + optional in-app YouTube Music sign-in (`~/.vibe/auth.json`) into a standalone macOS `.dmg` & `.zip`.
+- **Self-Contained `Vibe.app` (Apple Silicon `arm64`)**: Packages Electron, React UI, and the local range streaming proxy + Chromium upstream fetch + optional guided browser YouTube Music session connect (`~/.vibe/auth.json`) into a standalone macOS `.dmg` & `.zip`.
 
 ---
 
@@ -46,6 +46,14 @@ A clean-room **macOS desktop** music streaming studio built from scratch for per
    xattr -cr /Applications/Vibe.app
    ```
 3. Launch **Vibe** from Spotlight or `/Applications`.
+
+### Optional: Connect Your YouTube Music Account
+
+Google blocks sign-ins inside embedded Electron WebViews, so Vibe pairs cleanly with your regular signed-in browser (**Chrome**, **Safari**, or **Arc**):
+
+1. Click **Sign in** in the top bar and select **Open `music.youtube.com`**.
+2. In your browser on `music.youtube.com`, open DevTools (`⌘⌥I`) → **Network** → reload once (`⌘R`) → right-click any `music.youtube.com` request → **Copy** → **Copy as cURL**.
+3. Click **Paste from clipboard** in Vibe and select **Connect account**. Your session stays local at `~/.vibe/auth.json` (`0600` permissions).
 
 ---
 

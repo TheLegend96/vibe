@@ -2,31 +2,20 @@ import { readFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session, shell, type MenuItemConstructorOptions } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, session, shell, type MenuItemConstructorOptions } from 'electron';
 import { startServer } from '@vibe/core';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PREFERRED_PORTS = [17419, 17420, 17421, 17422, 0] as const;
-const YT_AUTH_PARTITION = 'persist:vibe-yt-auth';
 const YT_MUSIC_URL = 'https://music.youtube.com/';
-const YT_LOGIN_URL =
-  'https://accounts.google.com/ServiceLogin?service=youtube&passive=true&continue=https%3A%2F%2Fmusic.youtube.com%2F';
-
-const SIGNING_COOKIE_NAMES = new Set(['SAPISID', '__Secure-3PAPISID', '__Secure-1PAPISID']);
-const SESSION_COOKIE_NAMES = new Set(['SID', '__Secure-3PSID', '__Secure-1PSID', 'HSID', 'SSID']);
 
 let mainWindow: BrowserWindow | null = null;
 let bgWindow: BrowserWindow | null = null;
-let loginWindow: BrowserWindow | null = null;
 let serverHandle: { server: Server; url: string } | null = null;
 let isQuitting = false;
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.setName('Vibe');
-
-function sanitizeUserAgent(raw: string): string {
-  return raw.replace(/\s+(?:Electron|Vibe)\/\S+/g, '');
-}
 
 /**
  * Stateless Chromium-backed `fetch` preserving TLS / HTTP2 profiles and avoiding
@@ -126,69 +115,6 @@ async function startLocalBackend() {
   throw new Error('Could not bind local Vibe backend port');
 }
 
-async function runYouTubeSignIn(): Promise<{ ok: true; cookie: string } | { ok: false; cancelled?: boolean; error?: string }> {
-  if (loginWindow && !loginWindow.isDestroyed()) {
-    loginWindow.focus();
-    return { ok: false, error: 'Sign-in window is already open' };
-  }
-
-  const authSession = session.fromPartition(YT_AUTH_PARTITION);
-  authSession.setUserAgent(sanitizeUserAgent(authSession.getUserAgent()));
-
-  return new Promise((resolveResult) => {
-    let settled = false;
-    const finish = (result: { ok: true; cookie: string } | { ok: false; cancelled?: boolean; error?: string }) => {
-      if (settled) return;
-      settled = true;
-      if (win && !win.isDestroyed()) win.close();
-      loginWindow = null;
-      resolveResult(result);
-    };
-
-    const win = new BrowserWindow({
-      width: 480,
-      height: 680,
-      title: 'Sign in to YouTube Music',
-      backgroundColor: '#0d0c11',
-      ...(mainWindow && { parent: mainWindow, modal: true }),
-      webPreferences: {
-        session: authSession,
-        contextIsolation: true,
-        nodeIntegration: false,
-      },
-    });
-    loginWindow = win;
-
-    const tryCaptureCookies = async () => {
-      if (settled) return;
-      const cookies = await authSession.cookies.get({ url: YT_MUSIC_URL });
-      const hasSigning = cookies.some((c) => SIGNING_COOKIE_NAMES.has(c.name));
-      const hasSession = cookies.some((c) => SESSION_COOKIE_NAMES.has(c.name));
-      if (!hasSigning || !hasSession) return;
-
-      const byName = new Map<string, string>();
-      for (const c of cookies) byName.set(c.name, c.value);
-      const header = [...byName.entries()].map(([k, v]) => `${k}=${v}`).join('; ');
-      finish({ ok: true, cookie: header });
-    };
-
-    win.webContents.on('did-navigate', (_e, targetUrl) => {
-      if (targetUrl.startsWith(YT_MUSIC_URL)) {
-        void tryCaptureCookies();
-      }
-    });
-
-    win.webContents.on('did-finish-load', () => {
-      if (win.webContents.getURL().startsWith(YT_MUSIC_URL)) {
-        void tryCaptureCookies();
-      }
-    });
-
-    win.on('closed', () => finish({ ok: false, cancelled: true }));
-    void win.loadURL(YT_LOGIN_URL);
-  });
-}
-
 function buildAppMenu(): void {
   const isMac = process.platform === 'darwin';
   const template: MenuItemConstructorOptions[] = [
@@ -262,10 +188,8 @@ function createMainWindow(appUrl: string): void {
 app.whenReady().then(async () => {
   buildAppMenu();
 
-  ipcMain.handle('vibe:yt-sign-in', () => runYouTubeSignIn());
-  ipcMain.handle('vibe:yt-sign-out', async () => {
-    await session.fromPartition(YT_AUTH_PARTITION).clearStorageData({ storages: ['cookies'] });
-  });
+  ipcMain.handle('vibe:open-yt-music', () => shell.openExternal(YT_MUSIC_URL));
+  ipcMain.handle('vibe:read-clipboard', () => clipboard.readText());
 
   serverHandle = await startLocalBackend();
   createMainWindow(serverHandle.url);

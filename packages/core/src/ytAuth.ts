@@ -20,18 +20,44 @@ interface StoredAuth {
 
 let cachedAuth: StoredAuth | null | undefined;
 
+export class AuthValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AuthValidationError';
+  }
+}
+
 export function normalizeCookieString(raw: string): string {
-  let text = raw.trim();
+  // Collapse shell backslash-newline continuations from multiline `Copy as cURL` snippets
+  let text = raw.replace(/\\\r?\n\s*/g, ' ').trim();
   if (!text) return '';
 
-  // Support copied `curl ... -b '...'` or `-H 'cookie: ...'` snippets
-  const dashBMatch = text.match(/\s-b\s+(['"])([\s\S]+?)\1/);
-  if (dashBMatch?.[2]) {
-    text = dashBMatch[2].trim();
+  // Chrome / Arc `Copy as cURL` uses `-b '...'` or `--cookie '...'`
+  const flagMatch = text.match(/(?:^|\s)(?:-b|--cookie)\s+(?:\$?'([^']+)'|"([^"]+)"|([^\s]+))/);
+  const flagCookie = flagMatch?.[1] ?? flagMatch?.[2] ?? flagMatch?.[3];
+  if (flagCookie) {
+    text = flagCookie.trim();
   } else {
-    const headerMatch = text.match(/cookie\s*:\s*([^\r\n'"]+)/i);
-    if (headerMatch?.[1]) {
-      text = headerMatch[1].trim();
+    // Safari / Firefox `Copy as cURL` uses `-H 'Cookie: ...'` or `--header 'cookie: ...'`
+    const headerFlagMatch = text.match(
+      /(?:^|\s)(?:-H|--header)\s+(?:\$?'cookie:\s*([^']+)'|"cookie:\s*([^"]+)")/i,
+    );
+    const headerFlagCookie = headerFlagMatch?.[1] ?? headerFlagMatch?.[2];
+    if (headerFlagCookie) {
+      text = headerFlagCookie.trim();
+    } else {
+      // `Copy as fetch` includes `"cookie": "..."` or `'cookie': '...'`
+      const fetchMatch = text.match(/(?:['"])cookie(?:['"])\s*:\s*(?:'([^']+)'|"([^"]+)")/i);
+      const fetchCookie = fetchMatch?.[1] ?? fetchMatch?.[2];
+      if (fetchCookie) {
+        text = fetchCookie.trim();
+      } else {
+        // Raw header block (`Cookie: ...`) or copied request headers list
+        const rawHeaderMatch = text.match(/^cookie\s*:\s*([^\r\n]+)$/im);
+        if (rawHeaderMatch?.[1]) {
+          text = rawHeaderMatch[1].trim();
+        }
+      }
     }
   }
 
@@ -120,7 +146,9 @@ export function saveLocalCookie(
 ): AuthState {
   const cookie = normalizeCookieString(rawCookie);
   if (!cookie || !hasYouTubeSigningCookie(cookie)) {
-    throw new Error('Missing YouTube SAPISID session cookie.');
+    throw new AuthValidationError(
+      'Missing YouTube session cookies (SAPISID). Make sure you are signed in to music.youtube.com in your browser and use Copy as cURL.',
+    );
   }
   const payload: StoredAuth = {
     cookie,

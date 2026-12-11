@@ -323,6 +323,10 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
         sendJson(res, 422, { error: err.message, code: err.code });
         return;
       }
+      if (err instanceof Error && err.name === 'AuthValidationError') {
+        sendJson(res, 400, { error: err.message, code: 'AUTH_INVALID' });
+        return;
+      }
       sendJson(res, 500, { error: err instanceof Error ? err.message : String(err) });
     }
   });

@@ -149,8 +149,20 @@ export async function connectCookieAndSyncProfile(rawCookie: string): Promise<Au
         ...(thumbMatch?.[1] && { avatarUrl: upgradeArtworkUrl(thumbMatch[1], 128) }),
       });
     }
-  } catch {
-    // Keep session valid even if profile decoration call fails.
+  } catch (err) {
+    const status =
+      typeof err === 'object' && err !== null && 'status_code' in err
+        ? Number((err as { status_code?: unknown }).status_code)
+        : undefined;
+    const msg = err instanceof Error ? err.message : String(err);
+    if (status === 401 || status === 403 || /\b(401|403|UNAUTHENTICATED)\b/i.test(msg)) {
+      disconnectAuth();
+      throw Object.assign(
+        new Error('YouTube session expired or signed out. Refresh music.youtube.com in your browser and copy again.'),
+        { name: 'AuthValidationError' },
+      );
+    }
+    // Keep session valid even if profile decoration call fails transiently.
   }
   return getAuthState() ?? initial;
 }

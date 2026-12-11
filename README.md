@@ -2,7 +2,7 @@
 
 A clean-room **macOS desktop** music player built from scratch for personal and educational exploration, featuring a **Pure Graphite Liquid Glass** interface, effortless **Saved Moments** bookmarking & looping, boxless floating lyrics, center-stage cinema video, and local range-proxy streaming.
 
-> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.2.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or [all release files](https://github.com/TheLegend96/vibe/releases)).
+> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.2.1-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or [all release files](https://github.com/TheLegend96/vibe/releases)).
 
 ---
 
@@ -40,7 +40,7 @@ A clean-room **macOS desktop** music player built from scratch for personal and 
 
 ## Install (macOS Apple Silicon)
 
-1. Download **`Vibe-2.2.0-arm64.dmg`** directly from [GitHub Releases](https://github.com/TheLegend96/vibe/releases/latest) and drag **Vibe** into `/Applications`.
+1. Download **`Vibe-2.2.1-arm64.dmg`** directly from [GitHub Releases](https://github.com/TheLegend96/vibe/releases/latest) and drag **Vibe** into `/Applications`.
 2. Because this open-source build uses ad-hoc local signing rather than a paid Apple Developer certificate, clear macOS Gatekeeper quarantine once in Terminal:
    ```bash
    xattr -cr /Applications/Vibe.app

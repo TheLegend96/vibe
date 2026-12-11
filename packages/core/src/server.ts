@@ -30,6 +30,7 @@ import {
   setTrackLiked,
   StreamResolutionError,
 } from './innertubeClient.js';
+import { createIpv4PreferredFetch } from './ipv4Fetch.js';
 import type { DesktopUpdaterBridge, UpdateState } from './types.js';
 import { checkLatestGitHubRelease } from './updater.js';
 import { getAuthState } from './ytAuth.js';
@@ -107,7 +108,8 @@ async function handleMediaProxy(req: IncomingMessage, res: ServerResponse, urlOb
     const v = req.headers[key];
     if (v) headers.set(key, Array.isArray(v) ? v.join(', ') : v);
   }
-  if (target.searchParams.get('c') !== 'VISIONOS') {
+  const streamClient = target.searchParams.get('c') ?? '';
+  if (!['VISIONOS', 'ANDROID_VR', 'IOS', 'ANDROID'].includes(streamClient)) {
     headers.set('Origin', 'https://www.youtube.com');
     headers.set('Referer', 'https://www.youtube.com/');
   }
@@ -245,18 +247,17 @@ function createFallbackUpdater(currentVersion: string, fetcher?: typeof globalTh
 }
 
 export async function startServer(options: ServerOptions = {}): Promise<{ server: Server; url: string }> {
-  if (options.fetch || options.poTokenProvider) {
-    configureCoreHooks({
-      ...(options.fetch && { fetch: options.fetch }),
-      ...(options.poTokenProvider && { poTokenProvider: options.poTokenProvider }),
-    });
-  }
+  const upstreamFetch = createIpv4PreferredFetch(options.fetch ?? globalThis.fetch);
+  configureCoreHooks({
+    fetch: upstreamFetch,
+    ...(options.poTokenProvider && { poTokenProvider: options.poTokenProvider }),
+  });
 
   const host = options.host ?? '127.0.0.1';
   const port = options.port ?? 5175;
   const distDir = options.distDir;
   const currentVersion = options.appVersion ?? readPackageVersion();
-  const updater = options.updater ?? createFallbackUpdater(currentVersion, options.fetch);
+  const updater = options.updater ?? createFallbackUpdater(currentVersion, upstreamFetch);
   let resolvedPort = port;
 
   const server = createServer(async (req, res) => {
@@ -266,7 +267,7 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
 
     try {
       if (path === '/proxy/stream') {
-        await handleMediaProxy(req, res, reqUrl, options.fetch);
+        await handleMediaProxy(req, res, reqUrl, upstreamFetch);
         return;
       }
 
@@ -325,7 +326,7 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
             error: reqUrl.searchParams.get('error') ?? undefined,
             errorDescription: reqUrl.searchParams.get('error_description') ?? undefined,
           },
-          options.fetch,
+          upstreamFetch,
         );
         if (result.ok) {
           resetAuthClients();

@@ -378,7 +378,9 @@ export class StreamResolutionError extends Error {
 
 export async function resolveTrackStream(videoId: string, includeVideo: boolean): Promise<ResolvedStream> {
   const { yt, signed } = await getActiveClient();
-  const clients: Array<'YTMUSIC' | 'WEB' | 'VISIONOS'> = signed ? ['YTMUSIC', 'WEB', 'VISIONOS'] : ['VISIONOS', 'YTMUSIC', 'WEB'];
+  const clients: Array<'YTMUSIC' | 'WEB' | 'VISIONOS' | 'ANDROID_VR'> = signed
+    ? ['YTMUSIC', 'WEB', 'VISIONOS', 'ANDROID_VR']
+    : ['VISIONOS', 'ANDROID_VR', 'YTMUSIC', 'WEB'];
 
   const vd = yt.session.context.client.visitorData;
   const poToken = customHooks.poTokenProvider && vd ? await customHooks.poTokenProvider(decodeURIComponent(vd)).catch(() => undefined) : undefined;
@@ -389,12 +391,13 @@ export async function resolveTrackStream(videoId: string, includeVideo: boolean)
 
   for (const client of clients) {
     try {
+      const needsWebPo = client === 'YTMUSIC' || client === 'WEB';
       const resp = await yt.actions.execute('/player', {
         videoId,
         client,
         contentCheckOk: true,
         racyCheckOk: true,
-        ...(poToken && client !== 'VISIONOS' && { serviceIntegrityDimensions: { poToken } }),
+        ...(poToken && needsWebPo && { serviceIntegrityDimensions: { poToken } }),
         playbackContext: {
           contentPlaybackContext: {
             signatureTimestamp: yt.session.player?.signature_timestamp,
@@ -429,7 +432,7 @@ export async function resolveTrackStream(videoId: string, includeVideo: boolean)
 
       const pickedAudio = audioCandidates[0];
       const audioUrl = pickedAudio
-        ? await resolveFormatUrl(yt, pickedAudio, client !== 'VISIONOS' ? poToken : undefined)
+        ? await resolveFormatUrl(yt, pickedAudio, needsWebPo ? poToken : undefined)
         : undefined;
       if (!audioUrl) continue;
 
@@ -449,7 +452,7 @@ export async function resolveTrackStream(videoId: string, includeVideo: boolean)
           });
         const pickedVideo = videoCandidates[0];
         if (pickedVideo) {
-          videoUrl = await resolveFormatUrl(yt, pickedVideo, client !== 'VISIONOS' ? poToken : undefined);
+          videoUrl = await resolveFormatUrl(yt, pickedVideo, needsWebPo ? poToken : undefined);
           videoMime = pickedVideo.mimeType;
           videoHeight = pickedVideo.height;
         }

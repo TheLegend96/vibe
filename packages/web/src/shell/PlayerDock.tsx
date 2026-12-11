@@ -16,6 +16,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { Artwork } from '@/components/Artwork';
 import { RangeSlider, type ScrubberMarker } from '@/components/RangeSlider';
+import { useUpdateStatus } from '@/components/UpdateDialog';
 import { formatRemaining, formatTime, itemArtistText } from '@/lib/api';
 import { useLibraryStore, usePlayerStore } from '@/state/store';
 import type { UserBestPart } from '@/types';
@@ -41,7 +42,19 @@ export function PlayerDock() {
   const toggleSidePanel = usePlayerStore((s) => s.toggleSidePanel);
   const setFullScreen = usePlayerStore((s) => s.setFullScreen);
   const setAuthModalOpen = usePlayerStore((s) => s.setAuthModalOpen);
+  const setUpdateModalOpen = usePlayerStore((s) => s.setUpdateModalOpen);
+  const dismissedUpdateVersion = usePlayerStore((s) => s.dismissedUpdateVersion);
+  const dismissUpdateNotice = usePlayerStore((s) => s.dismissUpdateNotice);
   const clearError = usePlayerStore((s) => s.clearError);
+  const { data: updateState } = useUpdateStatus();
+
+  const updateBannerVersion =
+    !error &&
+    updateState?.update &&
+    (updateState.status === 'available' || updateState.status === 'ready') &&
+    dismissedUpdateVersion !== updateState.update.version
+      ? updateState.update.version
+      : null;
 
   const volume = useLibraryStore((s) => s.volume);
   const muted = useLibraryStore((s) => s.muted);
@@ -95,6 +108,34 @@ export function PlayerDock() {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-2 px-4 pb-3.5">
+      {updateBannerVersion && (
+        <div
+          role="status"
+          className="pointer-events-auto flex items-center gap-3 rounded-2xl vibe-glass px-3.5 py-2 text-[13px] max-w-xl"
+        >
+          <span className="text-[var(--text-primary)]">
+            {updateState?.status === 'ready'
+              ? `Vibe ${updateBannerVersion} is ready to install`
+              : `Vibe ${updateBannerVersion} is available`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setUpdateModalOpen(true)}
+            className="shrink-0 h-8 rounded-full bg-[var(--accent-solid)] px-3.5 text-[12px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
+          >
+            {updateState?.status === 'ready' ? 'Restart' : 'Update'}
+          </button>
+          <button
+            type="button"
+            onClick={() => dismissUpdateNotice(updateBannerVersion)}
+            aria-label="Dismiss update notice"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)] transition-colors"
+          >
+            <X size={14} strokeWidth={1.5} />
+          </button>
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"

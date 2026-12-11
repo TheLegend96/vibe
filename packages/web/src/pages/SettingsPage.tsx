@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { EQ_PRESETS, type EqPresetId } from '@/audio/eqPresets';
 import { useAuthStatus, UserAvatar } from '@/components/ConnectDialog';
 import { RangeSlider } from '@/components/RangeSlider';
+import { UpdatePanel, useUpdateStatus } from '@/components/UpdateDialog';
 import { useLibraryStore, usePlayerStore } from '@/state/store';
 import { FONT_CHOICE_LABELS, type FontChoice, TYPOGRAPHY_PRESETS } from '@/state/typography';
 
@@ -24,6 +25,7 @@ const FONT_KEYS = Object.keys(FONT_CHOICE_LABELS) as FontChoice[];
 
 export function SettingsPage() {
   const auth = useAuthStatus();
+  const { data: updateState } = useUpdateStatus();
   const setAuthModalOpen = usePlayerStore((s) => s.setAuthModalOpen);
   const toggleSidePanel = usePlayerStore((s) => s.toggleSidePanel);
 
@@ -405,7 +407,17 @@ export function SettingsPage() {
         )}
       </div>
 
-      <div className="px-1 text-[12px] text-[var(--text-muted)]">Vibe 2.1.0 · MIT License</div>
+      {/* Updates */}
+      <section className="flex flex-col gap-2.5">
+        <h2 className="text-[13px] font-medium text-[var(--text-secondary)] px-1">Updates</h2>
+        <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--hairline)] px-5 py-4">
+          <UpdatePanel />
+        </div>
+      </section>
+
+      <div className="px-1 text-[12px] text-[var(--text-muted)]">
+        Vibe {updateState?.currentVersion ?? '2.2.0'} · MIT License
+      </div>
     </div>
   );
 }

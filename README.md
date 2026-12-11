@@ -2,7 +2,7 @@
 
 A clean-room **macOS desktop** music player built from scratch for personal and educational exploration, featuring a **Pure Graphite Liquid Glass** interface, effortless **Saved Moments** bookmarking & looping, boxless floating lyrics, center-stage cinema video, and local range-proxy streaming.
 
-> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.1.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or [all release files](https://github.com/TheLegend96/vibe/releases)).
+> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.2.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or [all release files](https://github.com/TheLegend96/vibe/releases)).
 
 ---
 
@@ -34,13 +34,13 @@ A clean-room **macOS desktop** music player built from scratch for personal and 
 - **One-Tap Saved Moments & Section Looping**: Save favorite parts of any song, jump straight back to them from Home or Library (`Play moments`), loop sections seamlessly, and fine-tune start/end timestamps cleanly when needed.
 - **Simple Settings with Progressive Disclosure**: Clean everyday playback presets (`Sound profile`, `Crossfade`, switches, and JSON backup) with manual **10-Band Equalizer** and **Typography** customization tucked into **Advanced sound & display**.
 - **Auto-Responsive Mac Layout**: CSS container queries adapt cleanly down to `780×540` with isolated macOS window-drag zones, auto-compacting sidebar (`<= 1120px`), and `32–44px` interactive controls.
-- **Self-Contained `Vibe.app` (Apple Silicon `arm64`)**: Packages Electron, React UI, local range streaming proxy, Chromium upstream fetch, and 1-click Google OAuth (`~/.vibe/auth.json`) into a standalone macOS `.dmg` & `.zip`.
+- **Self-Contained `Vibe.app` + Built-In In-App Updates**: Packages Electron, React UI, local range streaming proxy, Chromium upstream fetch, 1-click Google OAuth (`~/.vibe/auth.json`), and a GitHub Releases OTA updater (`Settings → Updates` or `Vibe → Check for Updates…`) into a standalone macOS `.dmg` & `.zip`.
 
 ---
 
 ## Install (macOS Apple Silicon)
 
-1. Download **`Vibe-2.1.0-arm64.dmg`** directly from [GitHub Releases](https://github.com/TheLegend96/vibe/releases/latest) and drag **Vibe** into `/Applications`.
+1. Download **`Vibe-2.2.0-arm64.dmg`** directly from [GitHub Releases](https://github.com/TheLegend96/vibe/releases/latest) and drag **Vibe** into `/Applications`.
 2. Because this open-source build uses ad-hoc local signing rather than a paid Apple Developer certificate, clear macOS Gatekeeper quarantine once in Terminal:
    ```bash
    xattr -cr /Applications/Vibe.app

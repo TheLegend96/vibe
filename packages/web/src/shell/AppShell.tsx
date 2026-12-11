@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router';
 import { ConnectDialog } from '@/components/ConnectDialog';
 import { ShortcutsDialog } from '@/components/ShortcutsDialog';
+import { UpdateDialog, useUpdateStatus } from '@/components/UpdateDialog';
 import { viewNavigate } from '@/lib/viewTransition';
 import { useLibraryStore, usePlayerStore } from '@/state/store';
 import { applyTypographyToDocument } from '@/state/typography';
@@ -18,6 +19,14 @@ export function AppShell() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const typography = useLibraryStore((s) => s.typography);
+  const setUpdateModalOpen = usePlayerStore((s) => s.setUpdateModalOpen);
+  useUpdateStatus();
+
+  useEffect(() => {
+    const bridge = typeof window !== 'undefined' ? window.vibeDesktop : undefined;
+    if (!bridge?.onOpenUpdates) return;
+    return bridge.onOpenUpdates(() => setUpdateModalOpen(true));
+  }, [setUpdateModalOpen]);
 
   useEffect(() => {
     applyTypographyToDocument(typography);
@@ -120,6 +129,7 @@ export function AppShell() {
 
       <NowPlayingOverlay />
       <ConnectDialog />
+      <UpdateDialog />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );

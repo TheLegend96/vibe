@@ -30,6 +30,8 @@ import {
   setTrackLiked,
   StreamResolutionError,
 } from './innertubeClient.js';
+import type { DesktopUpdaterBridge, UpdateState } from './types.js';
+import { checkLatestGitHubRelease } from './updater.js';
 import { getAuthState } from './ytAuth.js';
 
 const MEDIA_HOSTS = ['googlevideo.com', 'googleusercontent.com', 'ggpht.com', 'ytimg.com'];
@@ -185,7 +187,61 @@ export interface ServerOptions extends CoreHooks {
   port?: number;
   host?: string;
   distDir?: string;
+  appVersion?: string;
   onAuthComplete?: () => void;
+  updater?: DesktopUpdaterBridge;
+}
+
+function readPackageVersion(): string {
+  try {
+    const pkgUrl = new URL('../package.json', import.meta.url);
+    const parsed = JSON.parse(readFileSync(pkgUrl, 'utf8')) as { version?: string };
+    if (parsed.version) return parsed.version;
+  } catch {
+    // Bundled builds pass explicit appVersion.
+  }
+  return '2.2.0';
+}
+
+function createFallbackUpdater(currentVersion: string, fetcher?: typeof globalThis.fetch): DesktopUpdaterBridge {
+  let state: UpdateState = {
+    currentVersion,
+    supported: false,
+    supportReason: 'In-app update installation requires packaged Vibe.app.',
+    status: 'idle',
+    update: null,
+  };
+  return {
+    getState: () => state,
+    checkForUpdates: async () => {
+      state = { ...state, status: 'checking', error: undefined };
+      try {
+        const res = await checkLatestGitHubRelease({ currentVersion, arch: process.arch, fetch: fetcher });
+        state = {
+          ...state,
+          status: res.available && res.latest ? 'available' : 'up-to-date',
+          checkedAt: res.checkedAt,
+          update: res.latest,
+          totalBytes: res.latest?.sizeBytes,
+          error: undefined,
+        };
+      } catch (err) {
+        state = {
+          ...state,
+          status: 'error',
+          error: err instanceof Error ? err.message : 'Unable to check for updates.',
+        };
+      }
+      return state;
+    },
+    downloadUpdate: async () => ({
+      ...state,
+      status: 'error',
+      error: state.supportReason,
+    }),
+    cancelDownload: () => state,
+    installUpdate: async () => ({ ok: false, error: state.supportReason }),
+  };
 }
 
 export async function startServer(options: ServerOptions = {}): Promise<{ server: Server; url: string }> {
@@ -199,6 +255,8 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
   const host = options.host ?? '127.0.0.1';
   const port = options.port ?? 5175;
   const distDir = options.distDir;
+  const currentVersion = options.appVersion ?? readPackageVersion();
+  const updater = options.updater ?? createFallbackUpdater(currentVersion, options.fetch);
   let resolvedPort = port;
 
   const server = createServer(async (req, res) => {
@@ -213,7 +271,39 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
       }
 
       if (path === '/api/health' && req.method === 'GET') {
-        sendJson(res, 200, { ok: true, name: 'vibe', version: '2.1.0' });
+        sendJson(res, 200, { ok: true, name: 'vibe', version: currentVersion });
+        return;
+      }
+
+      if (path === '/api/updates/status' && req.method === 'GET') {
+        sendJson(res, 200, updater.getState());
+        return;
+      }
+
+      if (path === '/api/updates/check' && req.method === 'POST') {
+        sendJson(res, 200, await updater.checkForUpdates());
+        return;
+      }
+
+      if (path === '/api/updates/download' && req.method === 'POST') {
+        void updater.downloadUpdate();
+        sendJson(res, 200, updater.getState());
+        return;
+      }
+
+      if (path === '/api/updates/cancel' && req.method === 'POST') {
+        sendJson(res, 200, updater.cancelDownload());
+        return;
+      }
+
+      if (path === '/api/updates/install' && req.method === 'POST') {
+        sendJson(res, 200, await updater.installUpdate());
+        return;
+      }
+
+      if (path === '/api/updates/move-to-applications' && req.method === 'POST') {
+        const moved = (await updater.moveToApplications?.()) ?? false;
+        sendJson(res, 200, { moved });
         return;
       }
 

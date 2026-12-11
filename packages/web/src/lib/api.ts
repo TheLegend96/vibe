@@ -10,6 +10,7 @@ import type {
   PlaylistDetail,
   ResolvedStream,
   SearchResponse,
+  UpdateState,
 } from '@/types';
 
 export class ApiError extends Error {
@@ -96,7 +97,19 @@ export const api = {
   cancelGoogleAuth: (state: string) => postJson<{ ok: boolean }>('/api/auth/google/cancel', { state }),
   saveCookie: (cookie: string) => postJson<AuthState>('/api/auth/cookie', { cookie }),
   signOut: () => postJson<AuthState>('/api/auth/session', {}, 'DELETE'),
+  updatesStatus: (signal?: AbortSignal) => getJson<UpdateState>('/api/updates/status', signal),
+  checkForUpdates: () => postJson<UpdateState>('/api/updates/check', {}),
+  downloadUpdate: () => postJson<UpdateState>('/api/updates/download', {}),
+  cancelUpdateDownload: () => postJson<UpdateState>('/api/updates/cancel', {}),
+  installUpdate: () => postJson<{ ok: boolean; error?: string }>('/api/updates/install', {}),
+  moveToApplications: () => postJson<{ moved: boolean }>('/api/updates/move-to-applications', {}),
 };
+
+export function formatBytes(bytes?: number): string {
+  if (!bytes || !Number.isFinite(bytes) || bytes <= 0) return '';
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00';

@@ -3,7 +3,8 @@ import type { Server } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { app, BrowserWindow, clipboard, ipcMain, Menu, nativeTheme, session, shell, type MenuItemConstructorOptions } from 'electron';
-import { startServer } from '@vibe/core';
+import { startServer, type DesktopUpdaterBridge } from '@vibe/core';
+import { createDesktopUpdater } from './otaUpdater.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PREFERRED_PORTS = [17419, 17420, 17421, 17422, 0] as const;
@@ -12,6 +13,7 @@ const YT_MUSIC_URL = 'https://music.youtube.com/';
 let mainWindow: BrowserWindow | null = null;
 let bgWindow: BrowserWindow | null = null;
 let serverHandle: { server: Server; url: string } | null = null;
+let desktopUpdater: DesktopUpdaterBridge | null = null;
 let isQuitting = false;
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -98,12 +100,25 @@ async function startLocalBackend() {
   const distDir = app.isPackaged ? join(process.resourcesPath, 'app-dist') : resolve(here, '..', 'app-dist');
   const desktopFetch = createDesktopFetch();
 
+  desktopUpdater = createDesktopUpdater({
+    beforeQuitForUpdate: () => {
+      isQuitting = true;
+    },
+    onStateChange: (nextState) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('vibe:update-state', nextState);
+      }
+    },
+  });
+
   for (const port of PREFERRED_PORTS) {
     try {
       return await startServer({
         host: '127.0.0.1',
         port,
         distDir,
+        appVersion: app.getVersion(),
+        updater: desktopUpdater,
         fetch: desktopFetch,
         poTokenProvider: mintBotguardToken,
         onAuthComplete: () => {
@@ -124,6 +139,18 @@ async function startLocalBackend() {
 
 function buildAppMenu(): void {
   const isMac = process.platform === 'darwin';
+  const checkUpdatesItem: MenuItemConstructorOptions = {
+    label: 'Check for Updates…',
+    click: () => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        if (mainWindow.isMinimized()) mainWindow.restore();
+        mainWindow.show();
+        mainWindow.focus();
+        mainWindow.webContents.send('vibe:open-updates');
+      }
+      void desktopUpdater?.checkForUpdates();
+    },
+  };
   const template: MenuItemConstructorOptions[] = [
     ...(isMac
       ? [
@@ -131,6 +158,7 @@ function buildAppMenu(): void {
             label: app.name,
             submenu: [
               { role: 'about' as const },
+              checkUpdatesItem,
               { type: 'separator' as const },
               { role: 'services' as const },
               { type: 'separator' as const },
@@ -207,6 +235,10 @@ app.whenReady().then(async () => {
 
   serverHandle = await startLocalBackend();
   createMainWindow(serverHandle.url);
+
+  setTimeout(() => {
+    void desktopUpdater?.checkForUpdates();
+  }, 4000);
 
   app.on('activate', () => {
     if (mainWindow && !mainWindow.isDestroyed()) {

@@ -130,3 +130,50 @@ export interface AuthState {
   avatarUrl?: string;
   oauthConfigured?: boolean;
 }
+
+export type UpdatePhase =
+  | 'idle'
+  | 'checking'
+  | 'up-to-date'
+  | 'available'
+  | 'downloading'
+  | 'verifying'
+  | 'ready'
+  | 'installing'
+  | 'error';
+
+export interface ReleaseUpdateInfo {
+  version: string;
+  tagName: string;
+  releaseName: string;
+  notes?: string;
+  publishedAt?: string;
+  releaseUrl: string;
+  downloadUrl?: string;
+  dmgUrl?: string;
+  sizeBytes?: number;
+  sha256?: string;
+}
+
+export interface UpdateState {
+  currentVersion: string;
+  supported: boolean;
+  supportReason?: string;
+  needsApplicationsMove?: boolean;
+  status: UpdatePhase;
+  checkedAt?: number;
+  update?: ReleaseUpdateInfo | null;
+  progress?: number;
+  downloadedBytes?: number;
+  totalBytes?: number;
+  error?: string;
+}
+
+export interface DesktopUpdaterBridge {
+  getState: () => UpdateState;
+  checkForUpdates: () => Promise<UpdateState>;
+  downloadUpdate: () => Promise<UpdateState>;
+  cancelDownload: () => UpdateState;
+  installUpdate: () => Promise<{ ok: boolean; error?: string }>;
+  moveToApplications?: () => Promise<boolean>;
+}

@@ -140,7 +140,7 @@ export function ConnectDialog() {
           </div>
 
           <p className="text-[12px] leading-5 text-[var(--text-secondary)]">
-            Your browser session is stored locally at <code className="text-[var(--text-primary)]">~/.vibe/auth.json</code> to sync playlists, liked songs, and restricted tracks.
+            Connected to your YouTube Music playlists and liked songs.
           </p>
 
           {errorMsg ? (
@@ -158,7 +158,7 @@ export function ConnectDialog() {
               type="button"
               onClick={() => signOutMutation.mutate()}
               disabled={busy}
-              className="inline-flex h-9 items-center gap-2 rounded-xl border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10 disabled:opacity-50 transition-colors"
+              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10 disabled:opacity-50 transition-colors"
             >
               <LogOut size={15} strokeWidth={1.5} />
               Sign out
@@ -166,7 +166,7 @@ export function ConnectDialog() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="inline-flex h-9 items-center rounded-xl bg-[var(--accent-solid)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-hover)] transition-colors"
+              className="inline-flex h-9 items-center rounded-full bg-[var(--accent-solid)] px-5 text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
             >
               Done
             </button>
@@ -175,7 +175,7 @@ export function ConnectDialog() {
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-h-[calc(90dvh-112px)] overflow-y-auto pr-0.5">
           <p className="text-[13px] leading-5 text-[var(--text-secondary)]">
-            Sync personal playlists, liked tracks, and age-restricted streams using your own browser session. Because Google blocks sign-ins inside embedded Electron views, connect once from Chrome, Safari, or Arc.
+            Sign in through your browser to sync playlists and liked songs.
           </p>
 
           <div className="flex flex-col gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--bg-page)]/50 p-4">
@@ -185,7 +185,7 @@ export function ConnectDialog() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="text-[13px] font-medium text-[var(--text-primary)]">
-                  Sign in with Chrome, Safari, or Arc
+                  Sign in on music.youtube.com
                 </div>
                 <button
                   type="button"
@@ -205,10 +205,10 @@ export function ConnectDialog() {
               </span>
               <div className="min-w-0">
                 <div className="text-[13px] font-medium text-[var(--text-primary)]">
-                  Copy a signed-in request
+                  Copy session from DevTools
                 </div>
                 <p className="mt-1 text-[12px] leading-5 text-[var(--text-secondary)]">
-                  Press <code className="text-[var(--text-primary)]">Cmd+Opt+I</code> on music.youtube.com, open <strong className="font-medium text-[var(--text-primary)]">Network</strong>, reload (<code className="text-[var(--text-primary)]">Cmd+R</code>), then right-click any <code className="text-[var(--text-primary)]">music.youtube.com</code> request and select <strong className="font-medium text-[var(--text-primary)]">Copy as cURL</strong>.
+                  Open <code className="text-[var(--text-primary)]">Cmd+Opt+I</code> → <strong className="font-medium text-[var(--text-primary)]">Network</strong>, reload (<code className="text-[var(--text-primary)]">Cmd+R</code>), right-click a request → <strong className="font-medium text-[var(--text-primary)]">Copy as cURL</strong>.
                 </p>
               </div>
             </div>
@@ -220,7 +220,7 @@ export function ConnectDialog() {
                     3
                   </span>
                   <span className="text-[13px] font-medium text-[var(--text-primary)]">
-                    Paste cURL or cookie
+                    Paste here
                   </span>
                 </div>
                 <button
@@ -242,9 +242,9 @@ export function ConnectDialog() {
                   if (errorMsg) setErrorMsg(null);
                 }}
                 aria-label="Paste cURL snippet or YouTube Cookie header"
-                placeholder="curl 'https://music.youtube.com/...' -b 'SAPISID=...' or Cookie: SAPISID=..."
+                placeholder="Paste copied cURL or Cookie header…"
                 spellCheck={false}
-                className="h-20 w-full resize-none rounded-lg border border-[var(--hairline-strong)] bg-[var(--bg-page)] px-3 py-2 font-mono text-[12px] leading-4 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                className="h-20 w-full resize-none rounded-lg border border-[var(--hairline-strong)] bg-[var(--bg-page)] px-3 py-2 font-mono text-[12px] leading-4 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-white/40 focus:outline-none"
               />
             </div>
           </div>
@@ -259,14 +259,11 @@ export function ConnectDialog() {
             </div>
           ) : null}
 
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[12px] text-[var(--text-muted)]">
-              Stored locally at <code className="text-[var(--text-secondary)]">~/.vibe/auth.json</code>
-            </span>
+          <div className="flex items-center justify-end gap-3">
             <button
               type="submit"
               disabled={busy || !cookieInput.trim()}
-              className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-solid)] px-5 text-[13px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:border disabled:border-[var(--hairline)] disabled:bg-[var(--bg-raised)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed transition-colors"
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-solid)] px-5 text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:border disabled:border-[var(--hairline)] disabled:bg-[var(--bg-raised)] disabled:text-[var(--text-muted)] disabled:cursor-not-allowed transition-colors"
             >
               {saveMutation.isPending ? 'Connecting…' : 'Connect account'}
             </button>

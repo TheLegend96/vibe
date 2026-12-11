@@ -106,7 +106,7 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
   const rowClass = ({ isActive }: { isActive: boolean }) =>
     `flex items-center justify-between gap-2.5 h-9 px-3 rounded-xl text-[13px] font-medium transition-colors ${
       isActive
-        ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
+        ? 'vibe-glass-lens text-[var(--text-primary)]'
         : 'text-[var(--text-secondary)] hover:bg-white/6 hover:text-[var(--text-primary)]'
     }`;
 
@@ -135,8 +135,8 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
           <div className="flex flex-col gap-5">
             <div className={`flex items-center justify-between ${desktop ? 'pt-8' : 'pt-2'}`}>
               <button type="button" onClick={() => navGo('/home')} className="flex h-9 items-center gap-2.5 px-1 rounded-lg">
-                <LogoMark size={24} />
-                <span className="vibe-heading text-[18px] tracking-tight">Vibe</span>
+                <LogoMark size={20} />
+                <span className="vibe-heading text-[17px] font-semibold tracking-tight">Vibe</span>
               </button>
               <button
                 type="button"
@@ -171,14 +171,14 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
             </div>
 
             <div className="flex flex-col gap-1">
-              <div className="px-3 pb-1 text-[12px] font-medium text-[var(--text-muted)]">Collection</div>
+              <div className="px-3 pb-1 text-[12px] font-medium text-[var(--text-muted)]">Library</div>
               <NavLink to="/library/best-parts" onClick={() => requestClose()} className={rowClass}>
                 <span className="flex items-center gap-2.5">
-                  <Bookmark size={16} strokeWidth={1.5} className="text-[var(--accent)]" />
-                  <span>Best Parts</span>
+                  <Bookmark size={16} strokeWidth={1.5} />
+                  <span>Saved moments</span>
                 </span>
                 {totalBestParts > 0 && (
-                  <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--accent)]">
+                  <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
                     {totalBestParts}
                   </span>
                 )}
@@ -186,13 +186,13 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
               <NavLink to="/library/liked" onClick={() => requestClose()} className={rowClass}>
                 <span className="flex items-center gap-2.5">
                   <Heart size={16} strokeWidth={1.5} />
-                  <span>Liked Songs</span>
+                  <span>Liked songs</span>
                 </span>
               </NavLink>
               <NavLink to="/library/recent" onClick={() => requestClose()} className={rowClass}>
                 <span className="flex items-center gap-2.5">
                   <Clock size={16} strokeWidth={1.5} />
-                  <span>Recently Played</span>
+                  <span>Recently played</span>
                 </span>
               </NavLink>
               <NavLink to="/library/playlists" onClick={() => requestClose()} className={rowClass}>

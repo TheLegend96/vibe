@@ -91,10 +91,10 @@ export function SearchPage() {
               <button
                 type="button"
                 onClick={() => void playTrack(query.data!.topTracks[0], query.data!.topTracks)}
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[var(--accent-solid)] text-[13px] font-medium text-white hover:bg-[var(--accent-hover)] transition-colors"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[var(--accent-solid)] text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
               >
                 <Play size={14} strokeWidth={1.5} fill="currentColor" />
-                <span>Play top mix</span>
+                <span>Play</span>
               </button>
             )}
           </div>

@@ -1,6 +1,6 @@
 # Vibe
 
-A clean-room **macOS desktop** music streaming studio built from scratch for personal and educational exploration, combining an obsidian adaptive interface, custom **Best Parts** saving & section looping, **Typography Studio**, and a **10-band WebAudio Equalizer** with local range-proxy streaming.
+A clean-room **macOS desktop** music player built from scratch for personal and educational exploration, featuring a **Pure Graphite Liquid Glass** interface, effortless **Saved Moments** bookmarking & looping, boxless floating lyrics, center-stage cinema video, and local range-proxy streaming.
 
 > **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.1.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or [all release files](https://github.com/TheLegend96/vibe/releases)).
 
@@ -28,12 +28,12 @@ A clean-room **macOS desktop** music streaming studio built from scratch for per
 
 ## Highlights
 
-- **Center-Stage Cinema Video & Now Playing**: Toggling **Music Video** opens a widescreen `16:9` theater player centered cleanly across the full stage with a unified bottom cinema control bar, keeping Lyrics, Up Next, and Studio collapsible on demand so the video stays hero-sized.
-- **Auto-Responsive Mac Layout & Native Touch Targets**: CSS container queries (`@container stage` and `@container page`) continuously adapt the top header pill, floating player dock, and track/playlist grids down to compact macOS window sizes (`780×540` minimum) with isolated window-drag zones, `32–44px` interactive controls, auto-compacting sidebar (`<= 1120px`), and an overlay Studio drawer below `1240px`.
-- **Decluttered Navigation & Player Controls**: Primary browsing lives cleanly in the floating top pill (`Home` · `New` · `Library` · `Search`) alongside a single top-right account trigger, while the left rail focuses strictly on your collection (`Best Parts`, `Liked Songs`, `Recently Played`, `Playlists`). The player dock prioritizes playback, scrubbing, `Mark`, `Like`, `Lyrics`, `Queue`, and groups Studio tools (`Best Parts`, `Audio EQ`, `Music Video`) into one upward popover menu.
-- **Custom User Best Parts & Section Looping**: Save unlimited named timestamps or `[start – end]` sections per song alongside auto-detected **Most Replayed** heatmaps and repeated **Lyrics choruses** (`Save mark` + progressive `Edit` disclosure for labels and ±0.5s trim controls), clip lyric lines straight into Best Parts, loop sections seamlessly, and step chronologically through saved verses using **Library → Best parts** (`Play hooks` / aligned **Next / Back**).
-- **10-Band WebAudio Equalizer & Normalization**: `32Hz–16kHz` graphic EQ with 7 studio presets (`Flat`, `Vibe Studio`, `Deep Bass`, `Vocals`, `Club Punch`, `Late Night`, `Acoustic`), preamp headroom, loudness normalizer switch, equal-power dual-deck crossfade (`0/3/6/10s`), and a live WebAudio spectrum strip.
-- **Typography Studio & Local Backup**: Built-in **Geist**, **Satoshi**, and variable **Anek Latin** font families alongside `macOS System (SF Pro)`, independent Header/Body faces, scale, letter spacing, weight controls, and one-click JSON export/import backup.
+- **Pure Graphite Liquid Glass Interface**: Optical frosted floating header pills, minimal translucent player bar, native macOS SF Pro typography, and pure dark neutral surfaces so album covers and music videos supply all the color.
+- **Minimal Bottom Player Bar**: Essential playback (`Previous`, `Play`, `Next`), inline scrubber, `Save moment`, `Up Next`, and a compact Volume popover — keeping Lyrics, Shuffle, and Repeat inside immersive **Now Playing**.
+- **Center-Stage Cinema Video & Boxless Lyrics**: Full-screen **Now Playing** floats synced lyrics directly over blurred album art, while toggling **Music Video** opens a centered widescreen `16:9` theater view with collapsible overlays.
+- **One-Tap Saved Moments & Section Looping**: Save favorite parts of any song, jump straight back to them from Home or Library (`Play moments`), loop sections seamlessly, and fine-tune start/end timestamps cleanly when needed.
+- **Simple Settings with Progressive Disclosure**: Clean everyday playback presets (`Sound profile`, `Crossfade`, switches, and JSON backup) with manual **10-Band Equalizer** and **Typography** customization tucked into **Advanced sound & display**.
+- **Auto-Responsive Mac Layout**: CSS container queries adapt cleanly down to `780×540` with isolated macOS window-drag zones, auto-compacting sidebar (`<= 1120px`), and `32–44px` interactive controls.
 - **Self-Contained `Vibe.app` (Apple Silicon `arm64`)**: Packages Electron, React UI, and the local range streaming proxy + Chromium upstream fetch + optional guided browser YouTube Music session connect (`~/.vibe/auth.json`) into a standalone macOS `.dmg` & `.zip`.
 
 ---

@@ -79,29 +79,29 @@ export function LibraryPage() {
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
     `rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
-      isActive ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+      isActive ? 'vibe-glass-lens text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
     }`;
 
   return (
     <div className="vibe-page-inner pt-20 flex flex-col gap-8 animate-fade-enter">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4">
-          <h1 className="vibe-heading text-[32px] tracking-tight text-[var(--text-primary)]">Library</h1>
+          <h1 className="vibe-heading text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">Library</h1>
           <nav
             aria-label="Library sections"
-            className="flex items-center gap-1 rounded-full bg-[var(--bg-card)] border border-[var(--hairline)] p-1"
+            className="flex items-center gap-1 rounded-full vibe-glass p-1"
           >
             <NavLink to="/library/playlists" className={tabClass}>
               Playlists
             </NavLink>
             <NavLink to="/library/best-parts" className={tabClass}>
-              Best parts{allEntries.length > 0 ? ` (${allEntries.length})` : ''}
+              Saved moments{allEntries.length > 0 ? ` (${allEntries.length})` : ''}
             </NavLink>
             <NavLink to="/library/liked" className={tabClass}>
               Liked
             </NavLink>
             <NavLink to="/library/recent" className={tabClass}>
-              Recently Played
+              Recently played
             </NavLink>
           </nav>
         </div>
@@ -122,10 +122,10 @@ export function LibraryPage() {
             <button
               type="button"
               onClick={() => void playBestPartEntries(allEntries, 0, false)}
-              className="inline-flex items-center gap-2 h-9 px-5 rounded-full bg-[var(--accent-solid)] text-[13px] font-medium text-white hover:bg-[var(--accent-hover)] transition-colors"
+              className="inline-flex items-center gap-2 h-9 px-5 rounded-full bg-[var(--accent-solid)] text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
             >
               <Play size={14} fill="currentColor" />
-              <span>Play hooks</span>
+              <span>Play moments</span>
             </button>
             <button
               type="button"
@@ -141,16 +141,12 @@ export function LibraryPage() {
 
       {tab === 'playlists' && (
         <div className="flex flex-col gap-9">
-          {/* Best parts horizontal shelf on Library Playlists view */}
           {allEntries.length > 0 && (
             <section className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Bookmark size={16} strokeWidth={1.75} className="text-[var(--accent)]" />
-                  <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Best parts</h2>
-                </div>
-                <Link to="/library/best-parts" className="inline-flex h-8 items-center px-2 text-[12px] font-medium text-[var(--accent)] hover:underline">
-                  Show all
+                <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Saved moments</h2>
+                <Link to="/library/best-parts" className="inline-flex h-8 items-center px-2 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                  See all
                 </Link>
               </div>
 
@@ -166,16 +162,16 @@ export function LibraryPage() {
                         isHookActive ? void togglePlay() : void playBestPartEntries(allEntries, idx, false)
                       }
                       className={`group flex flex-col gap-2 w-44 shrink-0 text-left rounded-xl p-1.5 transition-colors ${
-                        isHookActive ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--bg-card)]'
+                        isHookActive ? 'vibe-glass-lens' : 'hover:bg-[var(--bg-card)]'
                       }`}
                     >
                       <div className="relative aspect-square w-full overflow-hidden rounded-xl">
                         <Artwork src={entry.track.artworkUrl} alt={entry.track.title} sizeClass="w-full h-full" className="rounded-xl" />
-                        <span className="absolute left-2 top-2 rounded-full bg-black/75 backdrop-blur-md border border-white/12 px-2 py-0.5 text-[10px] font-medium tabular-nums text-[var(--accent)]">
+                        <span className="absolute left-2 top-2 rounded-full vibe-glass px-2 py-0.5 text-[10px] font-medium tabular-nums text-white">
                           {formatRangeMs(entry.part.startMs, entry.part.endMs)}
                         </span>
                         <span
-                          className={`absolute right-2.5 bottom-2.5 flex size-9 items-center justify-center rounded-full bg-[var(--accent-solid)] text-white shadow-lg transition-[opacity,transform] duration-150 ${
+                          className={`absolute right-2.5 bottom-2.5 flex size-9 items-center justify-center rounded-full bg-[var(--accent-solid)] text-[var(--accent-ink)] shadow-lg transition-[opacity,transform] duration-150 ${
                             isHookActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0'
                           }`}
                         >
@@ -187,7 +183,7 @@ export function LibraryPage() {
                         </span>
                       </div>
                       <div className="min-w-0 px-0.5">
-                        <div className={`truncate text-[13.5px] font-medium ${isHookActive ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
+                        <div className="truncate text-[13.5px] font-medium text-[var(--text-primary)]">
                           {entry.part.label || entry.track.title}
                         </div>
                         <div className="truncate text-[12px] text-[var(--text-secondary)]">
@@ -236,17 +232,17 @@ export function LibraryPage() {
         <div className="flex flex-col gap-4">
           {!groupedBestParts.length ? (
             <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--hairline)] p-8 text-center flex flex-col items-center gap-3">
-              <Bookmark size={28} strokeWidth={1.5} className="text-[var(--accent)]" />
-              <div className="text-[15px] font-medium text-[var(--text-primary)]">No saved verses or hooks yet</div>
+              <Bookmark size={28} strokeWidth={1.5} className="text-[var(--text-secondary)]" />
+              <div className="text-[15px] font-medium text-[var(--text-primary)]">No saved moments yet</div>
               <p className="text-[13px] text-[var(--text-secondary)] max-w-md">
-                While listening to any track, click <strong className="text-[var(--text-primary)] font-medium">Mark</strong> in the player bar (or press <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[11px] font-mono">B</kbd>) to bookmark its best part here.
+                Tap the bookmark icon in the player while listening to save your favorite parts of any song.
               </p>
             </div>
           ) : (
             <>
               <div className="text-[13px] tabular-nums text-[var(--text-secondary)]">
                 {groupedBestParts.length} {groupedBestParts.length === 1 ? 'song' : 'songs'} · {allEntries.length}{' '}
-                {allEntries.length === 1 ? 'saved hook' : 'saved hooks'}
+                {allEntries.length === 1 ? 'moment' : 'moments'}
               </div>
 
               <div className="vibe-bestparts-grid">
@@ -274,13 +270,13 @@ export function LibraryPage() {
                           currentTrack?.id === track.id && currentTrack?.bestPartMeta?.partId === entry.part.id;
                         const label =
                           entry.part.label ||
-                          (entry.totalPartsInSong <= 1 ? 'Saved part' : `Part ${entry.partNumberInSong}`);
+                          (entry.totalPartsInSong <= 1 ? 'Saved moment' : `Moment ${entry.partNumberInSong}`);
                         return (
                           <div
                             key={entry.part.id}
                             className={`group flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 transition-colors ${
                               isHookActive
-                                ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/40'
+                                ? 'vibe-glass-lens'
                                 : 'bg-[var(--bg-page)]/65 hover:bg-white/6'
                             }`}
                           >
@@ -296,8 +292,8 @@ export function LibraryPage() {
                               <span
                                 className={`flex size-7 shrink-0 items-center justify-center rounded-full ${
                                   isHookActive
-                                    ? 'bg-[var(--accent-solid)] text-white'
-                                    : 'bg-white/10 text-[var(--text-primary)] group-hover:bg-[var(--accent-solid)] group-hover:text-white'
+                                    ? 'bg-[var(--accent-solid)] text-[var(--accent-ink)]'
+                                    : 'bg-white/10 text-[var(--text-primary)] group-hover:bg-[var(--accent-solid)] group-hover:text-[var(--accent-ink)]'
                                 } transition-colors`}
                               >
                                 {isHookActive && playing ? (
@@ -312,7 +308,7 @@ export function LibraryPage() {
                             </button>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="rounded-md bg-white/8 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--accent)]">
+                              <span className="rounded-md bg-white/8 px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--text-secondary)]">
                                 {formatRangeMs(entry.part.startMs, entry.part.endMs)}
                               </span>
                               <button
@@ -389,7 +385,7 @@ export function LibraryPage() {
             </button>
             <button
               type="submit"
-              className="h-9 rounded-lg bg-[var(--accent-solid)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-hover)]"
+              className="h-9 rounded-lg bg-[var(--accent-solid)] px-4 text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
             >
               Create
             </button>

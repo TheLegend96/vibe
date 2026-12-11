@@ -12,7 +12,7 @@ export function ExplorePage() {
 
   return (
     <div className="vibe-page-inner pt-20 flex flex-col gap-9 animate-fade-enter">
-      <h1 className="vibe-heading text-[32px] tracking-tight text-[var(--text-primary)]">New</h1>
+      <h1 className="vibe-heading text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">New</h1>
 
       {query.isPending && (
         <div className="flex flex-col gap-8">
@@ -36,7 +36,7 @@ export function ExplorePage() {
               <Link
                 key={mood.id}
                 to={`/search?q=${encodeURIComponent(mood.title)}`}
-                className="flex items-center h-12 px-4 rounded-xl bg-[var(--bg-card)] border border-[var(--hairline)] border-l-4 border-l-[var(--accent-solid)] text-[14px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors truncate"
+                className="flex items-center h-12 px-4 rounded-xl bg-[var(--bg-card)] border border-[var(--hairline)] text-[14px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)] hover:border-[var(--hairline-strong)] transition-colors truncate"
               >
                 <span className="truncate">{mood.title}</span>
               </Link>

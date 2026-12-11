@@ -96,7 +96,7 @@ export function ArtistPage() {
                 type="button"
                 onClick={() => handlePlayAll(false)}
                 disabled={!artist.topSongs.length}
-                className="inline-flex items-center gap-2 h-9 px-5 rounded-full bg-[var(--accent-solid)] text-[13px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors"
+                className="inline-flex items-center gap-2 h-9 px-5 rounded-full bg-[var(--accent-solid)] text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors"
               >
                 <Play size={14} strokeWidth={1.5} fill="currentColor" />
                 <span>Play</span>
@@ -113,7 +113,7 @@ export function ArtistPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 h-9 w-full max-w-64 px-3 rounded-full bg-[var(--bg-float)] backdrop-blur-md border border-[var(--hairline-strong)]">
+          <div className="flex items-center gap-2 h-9 w-full max-w-64 px-3 rounded-full vibe-glass">
             <Search size={14} strokeWidth={1.5} className="shrink-0 text-[var(--text-muted)]" />
             <input
               type="search"

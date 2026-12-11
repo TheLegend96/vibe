@@ -63,33 +63,34 @@
 :root {
   color-scheme: dark;
 
-  /* Vibe Studio Obsidian Neutral Ramp */
-  --bg-rail: #09080c;
-  --bg-page: #0d0c11;
-  --bg-card: #14121a;
-  --bg-raised: #1d1a27;
-  --bg-float: rgba(18, 16, 25, 0.8);
-  --bg-float-hover: rgba(31, 27, 43, 0.9);
+  /* Pure Graphite Neutral Ramp (Artwork carries 100% of the color) */
+  --bg-rail: #0d0d0f;
+  --bg-page: #0a0a0c;
+  --bg-card: #141416;
+  --bg-raised: #1e1e22;
+  --bg-float: rgba(30, 30, 34, 0.56);
+  --bg-float-hover: rgba(44, 44, 50, 0.68);
 
   /* Text Roles */
-  --text-primary: #f1eff7;
-  --text-secondary: #a29db3;
-  --text-muted: #827c94;
+  --text-primary: #f5f5f7;
+  --text-secondary: rgba(245, 245, 247, 0.68);
+  --text-muted: rgba(245, 245, 247, 0.44);
 
-  /* Vibe Electric Violet Accent (Single Intentional Accent) */
-  --accent: #b388ff;
-  --accent-solid: #7c3aed;
-  --accent-hover: #8b5cf6;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(179, 136, 255, 0.14);
+  /* Crisp White Control Accent on Dark Graphite */
+  --accent: #f5f5f7;
+  --accent-solid: #f5f5f7;
+  --accent-hover: #ffffff;
+  --accent-ink: #0a0a0c;
+  --accent-soft: rgba(255, 255, 255, 0.13);
 
-  /* Hairlines */
-  --hairline: rgba(241, 239, 247, 0.08);
-  --hairline-strong: rgba(241, 239, 247, 0.14);
+  /* Hairlines & Specular Glass Rim */
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --glass-specular: rgba(255, 255, 255, 0.26);
 
-  /* Dynamic Typography Studio Defaults */
-  --font-body: "VibeGeist", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-  --font-heading: "VibeAnek", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  /* Native macOS SF Pro Typography Defaults */
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
   --font-scale: 1;
   --font-tracking: -0.005em;
   --heading-weight: 500;
@@ -99,7 +100,7 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   accent-color: var(--accent-solid);
-  scrollbar-color: rgba(241, 239, 247, 0.18) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 * {
@@ -149,6 +150,37 @@ body,
 }
 .shelf-scroll::-webkit-scrollbar {
   display: none;
+}
+
+/* Apple-inspired optical Liquid Glass surface & active capsule lens */
+.vibe-glass {
+  background: linear-gradient(180deg, rgba(40, 40, 46, 0.56) 0%, rgba(22, 22, 26, 0.56) 100%);
+  backdrop-filter: blur(32px) saturate(185%) brightness(0.95);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.06),
+    0 12px 36px rgba(0, 0, 0, 0.48);
+}
+
+.vibe-glass-lens {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+/* Subtle top fade so scrolled content glides calmly under floating Liquid Glass pills */
+#main-scroll {
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.12) 0px, rgba(0, 0, 0, 0.52) 46px, black 78px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.12) 0px, rgba(0, 0, 0, 0.52) 46px, black 78px);
+}
+
+/* Subtle bottom-edge scroll mask hint so list doesn't pop abruptly */
+.vibe-scroll-fade {
+  mask-image: linear-gradient(to bottom, black calc(100% - 20px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 20px), transparent 100%);
 }
 
 /* Native <dialog> modal animations & scroll containment per modern-web-guidance */
@@ -279,18 +311,22 @@ dialog.vibe-nav-drawer::backdrop {
   }
 }
 
-/* Viewport-aware popover menu with CSS Anchor Positioning + progressive fallback */
+/* Viewport-aware popover menu with CSS Anchor Positioning + Liquid Glass */
 [popover].vibe-action-popover {
   padding: 0.375rem;
-  border-radius: 12px;
-  border: 1px solid var(--hairline-strong);
-  background: var(--bg-raised);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(44, 44, 50, 0.84) 0%, rgba(24, 24, 28, 0.88) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
   color: var(--text-primary);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 20px 44px rgba(0, 0, 0, 0.65);
   width: 13rem;
   opacity: 0;
+  transform-origin: top right;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 150ms;
+  transition-duration: 160ms;
   transition-timing-function: var(--ease-out);
   transition-behavior: allow-discrete;
 }
@@ -379,6 +415,7 @@ input[type="checkbox"].vibe-switch:checked {
 }
 
 input[type="checkbox"].vibe-switch:checked::before {
+  background: var(--accent-ink);
   transform: translateX(18px);
 }
 
@@ -612,23 +649,13 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
   gap: 12px;
 }
 
-.vibe-dock-secondary-transport,
-.vibe-dock-volume,
-.vibe-dock-mark-label {
+.vibe-dock-bookmark {
   display: flex;
-}
-
-@container stage (max-width: 780px) {
-  .vibe-dock-secondary-transport,
-  .vibe-dock-volume {
-    display: none;
-  }
 }
 
 @container stage (max-width: 580px) {
   .vibe-header-nav-label,
-  .vibe-auth-label,
-  .vibe-dock-mark-label {
+  .vibe-auth-label {
     display: none;
   }
   .vibe-header-nav-link {
@@ -637,7 +664,7 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
 }
 
 @container stage (max-width: 480px) {
-  .vibe-dock-secondary-action {
+  .vibe-dock-bookmark {
     display: none;
   }
   .vibe-dock-grid {
@@ -645,35 +672,49 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
   }
 }
 
-/* Upward-anchored Dock Studio popover menu */
-[popover].vibe-dock-popover {
-  padding: 0.375rem;
-  border-radius: 12px;
-  border: 1px solid var(--hairline-strong);
-  background: var(--bg-raised);
+/* Upward-anchored Liquid Glass Volume & Dock Popovers */
+[popover].vibe-dock-popover,
+[popover].vibe-volume-popover {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(46, 46, 52, 0.82) 0%, rgba(24, 24, 28, 0.88) 100%);
+  backdrop-filter: blur(28px) saturate(185%);
   color: var(--text-primary);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.7);
-  width: 13.5rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 20px 44px rgba(0, 0, 0, 0.68);
   opacity: 0;
+  transform-origin: bottom right;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 150ms;
+  transition-duration: 160ms;
   transition-timing-function: var(--ease-out);
   transition-behavior: allow-discrete;
 }
 
-[popover].vibe-dock-popover:is(:popover-open, .\:popover-open) {
+[popover].vibe-dock-popover {
+  padding: 0.375rem;
+  width: 13.5rem;
+}
+
+[popover].vibe-volume-popover {
+  padding: 0.625rem 0.75rem;
+  width: 11.5rem;
+}
+
+:is([popover].vibe-dock-popover, [popover].vibe-volume-popover):is(:popover-open, .\:popover-open) {
   opacity: 1;
   transform: none;
   @starting-style {
     opacity: 0;
-    transform: translateY(6px) scale(0.97);
+    transform: translateY(6px) scale(0.96);
   }
 }
 
 @supports (position-area: block-start) {
-  [popover].vibe-dock-popover {
+  [popover].vibe-dock-popover,
+  [popover].vibe-volume-popover {
     inset: auto;
-    margin: 0 0 8px 0;
+    margin: 0 0 10px 0;
     position-area: block-start span-inline-start;
     position-try-fallbacks: flip-inline, flip-block;
   }

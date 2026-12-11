@@ -12,9 +12,9 @@ export interface TypographySettings {
 }
 
 export const DEFAULT_TYPOGRAPHY: TypographySettings = {
-  preset: 'vibe-studio',
-  bodyFont: 'geist',
-  headerFont: 'anek',
+  preset: 'apple-clean',
+  bodyFont: 'system',
+  headerFont: 'same',
   scale: 1,
   spacing: 'balanced',
   headerWeight: 'balanced',

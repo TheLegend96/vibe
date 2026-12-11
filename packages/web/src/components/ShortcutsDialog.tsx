@@ -2,16 +2,16 @@ import { Modal } from './Modal';
 
 const SHORTCUTS = [
   ['Space', 'Play or pause'],
-  ['← / →', 'Seek backward / forward 5s'],
-  ['N / P', 'Next / previous track (or hook)'],
-  ['B', 'Bookmark current moment to Best Parts'],
+  ['← / →', 'Seek back / forward 5s'],
+  ['N / P', 'Next / previous'],
+  ['B', 'Save current moment'],
   ['M', 'Mute or unmute'],
-  ['L', 'Toggle lyrics studio'],
-  ['E', 'Toggle 10-band Audio EQ'],
-  ['F', 'Toggle full-screen Now Playing'],
-  ['V', 'Toggle synced music video'],
-  ['⌘ \\', 'Expand or collapse navigation rail'],
-  ['⌘ K or /', 'Search songs, artists, albums'],
+  ['L', 'Toggle lyrics'],
+  ['E', 'Toggle sound equalizer'],
+  ['F', 'Full-screen Now Playing'],
+  ['V', 'Toggle music video'],
+  ['⌘ \\', 'Collapse or expand sidebar'],
+  ['⌘ K or /', 'Search'],
 ] as const;
 
 export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {

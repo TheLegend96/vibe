@@ -106,8 +106,8 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
           )}
           {savedPartCount > 0 && (
             <span
-              title={`${savedPartCount} saved best part${savedPartCount > 1 ? 's' : ''}`}
-              className="inline-flex items-center gap-0.5 shrink-0 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[var(--accent)]"
+              title={`${savedPartCount} saved moment${savedPartCount > 1 ? 's' : ''}`}
+              className="inline-flex items-center gap-0.5 shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-[var(--text-secondary)]"
             >
               <Bookmark size={9} strokeWidth={1.75} fill="currentColor" />
               {savedPartCount}
@@ -205,13 +205,13 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
             <button
               type="button"
               onClick={() => {
-                saveBestPart(track, { startMs: 0, label: 'Hook' });
+                saveBestPart(track, { startMs: 0, label: 'Moment' });
                 closePopover();
               }}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--text-primary)] hover:bg-white/8"
             >
               <Bookmark size={15} strokeWidth={1.5} />
-              <span>Bookmark to Best Parts</span>
+              <span>Save moment</span>
             </button>
             {playlists.map((pl) => (
               <button

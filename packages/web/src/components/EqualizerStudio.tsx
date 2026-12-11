@@ -39,7 +39,7 @@ export function EqualizerStudio() {
                 onClick={() => setEqPreset(p.id)}
                 className={`h-8 rounded-full px-3 text-[11px] font-medium transition-colors ${
                   active
-                    ? 'bg-[var(--accent-solid)] text-white'
+                    ? 'bg-[var(--accent-solid)] text-[var(--accent-ink)]'
                     : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/12 hover:text-[var(--text-primary)]'
                 }`}
               >

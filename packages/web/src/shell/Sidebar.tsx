@@ -68,7 +68,7 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
       isCompact ? 'justify-center px-0 vibe-rail-tip' : 'justify-between px-2.5'
     } h-9 rounded-xl text-[13px] font-medium transition-[background-color,color] duration-150 ${
       isActive
-        ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
+        ? 'vibe-glass-lens text-[var(--text-primary)]'
         : 'text-[var(--text-secondary)] hover:bg-white/6 hover:text-[var(--text-primary)]'
     }`;
 
@@ -76,7 +76,7 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
     <>
       <aside
         aria-label="Your Collection"
-        className={`hidden md:flex shrink-0 flex-col m-2.5 mr-0 rounded-2xl bg-[var(--bg-rail)]/95 border border-[var(--hairline)] shadow-[0_14px_40px_rgba(0,0,0,0.45)] select-none overflow-hidden transition-[width] duration-200 ease-[var(--ease-out)] ${
+        className={`hidden md:flex shrink-0 flex-col m-2.5 mr-0 rounded-2xl bg-[rgba(14,14,17,0.78)] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_36px_rgba(0,0,0,0.45)] select-none overflow-hidden transition-[width] duration-200 ease-[var(--ease-out)] ${
           isCompact ? 'w-[68px]' : 'w-[220px]'
         }`}
       >
@@ -91,9 +91,9 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
             to="/home"
             className="flex h-9 items-center gap-2.5 px-1 text-[var(--text-primary)] rounded-lg focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
           >
-            <LogoMark size={24} />
+            <LogoMark size={20} />
             {!isCompact && (
-              <span className="vibe-heading text-[18px] tracking-tight text-[var(--text-primary)]">
+              <span className="vibe-heading text-[17px] font-semibold tracking-tight text-[var(--text-primary)]">
                 Vibe
               </span>
             )}
@@ -116,35 +116,33 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
         <div className="flex-1 min-h-0 overflow-y-auto px-2.5 py-2 flex flex-col gap-5 shelf-scroll">
           <nav aria-label="Collection" className="flex flex-col gap-0.5">
             {!isCompact && (
-              <div className="px-2.5 pb-1 text-[11px] font-medium text-[var(--text-muted)]">Collection</div>
+              <div className="px-2.5 pb-1 text-[11px] font-medium text-[var(--text-muted)]">Library</div>
             )}
 
-            <NavLink to="/library/best-parts" data-tip="Best Parts" className={navItemClass}>
+            <NavLink to="/library/best-parts" data-tip="Saved moments" className={navItemClass}>
               <span className="flex items-center gap-2.5">
-                <Bookmark size={16} strokeWidth={1.5} className="shrink-0 text-[var(--accent)]" />
-                {!isCompact && <span>Best Parts</span>}
+                <Bookmark size={16} strokeWidth={1.5} className="shrink-0" />
+                {!isCompact && <span>Saved moments</span>}
               </span>
               {!isCompact && totalBestParts > 0 && (
-                <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--accent)]">
-                  {totalBestParts}
-                </span>
+                <span className="text-[11px] tabular-nums text-[var(--text-muted)]">{totalBestParts}</span>
               )}
             </NavLink>
 
-            <NavLink to="/library/liked" data-tip="Liked Songs" className={navItemClass}>
+            <NavLink to="/library/liked" data-tip="Liked songs" className={navItemClass}>
               <span className="flex items-center gap-2.5">
                 <Heart size={16} strokeWidth={1.5} className="shrink-0" />
-                {!isCompact && <span>Liked Songs</span>}
+                {!isCompact && <span>Liked songs</span>}
               </span>
               {!isCompact && likedCount > 0 && (
                 <span className="text-[11px] tabular-nums text-[var(--text-muted)]">{likedCount}</span>
               )}
             </NavLink>
 
-            <NavLink to="/library/recent" data-tip="Recently Played" className={navItemClass}>
+            <NavLink to="/library/recent" data-tip="Recently played" className={navItemClass}>
               <span className="flex items-center gap-2.5">
                 <Clock size={16} strokeWidth={1.5} className="shrink-0" />
-                {!isCompact && <span>Recently Played</span>}
+                {!isCompact && <span>Recently played</span>}
               </span>
               {!isCompact && recentCount > 0 && (
                 <span className="text-[11px] tabular-nums text-[var(--text-muted)]">{recentCount}</span>
@@ -222,7 +220,7 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
                   isCompact ? 'w-full justify-center vibe-rail-tip' : 'flex-1 min-w-0 px-2.5'
                 } ${
                   isActive
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                    ? 'vibe-glass-lens text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:bg-white/6 hover:text-[var(--text-primary)]'
                 }`
               }
@@ -275,7 +273,7 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
             </button>
             <button
               type="submit"
-              className="h-9 rounded-lg bg-[var(--accent-solid)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-hover)]"
+              className="h-9 rounded-lg bg-[var(--accent-solid)] px-4 text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
             >
               Create
             </button>

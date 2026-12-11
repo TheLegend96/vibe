@@ -49,7 +49,7 @@ export function QueueList() {
               key={`${item.id}-${item.bestPartMeta?.partId ?? idx}-${idx}`}
               className={`group flex w-full items-center gap-2 rounded-xl p-1.5 transition-colors ${
                 isCurrent
-                  ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/35 text-[var(--text-primary)]'
+                  ? 'vibe-glass-lens text-[var(--text-primary)]'
                   : isBefore
                     ? 'opacity-45 hover:opacity-85 hover:bg-white/5'
                     : 'hover:bg-white/6'
@@ -81,7 +81,7 @@ export function QueueList() {
                   <div className="flex items-center gap-1.5 truncate text-[11px] text-[var(--text-secondary)]">
                     <span className="truncate">{itemArtistText(item)}</span>
                     {item.bestPartMeta && (
-                      <span className="inline-flex items-center gap-0.5 shrink-0 rounded bg-[var(--accent-soft)] px-1.5 py-0.2 text-[10px] font-medium tabular-nums text-[var(--accent)]">
+                      <span className="inline-flex items-center gap-0.5 shrink-0 rounded bg-white/10 px-1.5 py-0.2 text-[10px] font-medium tabular-nums text-[var(--text-primary)]">
                         <Bookmark size={9} strokeWidth={1.75} />
                         {item.bestPartMeta.label ? `${item.bestPartMeta.label} · ` : ''}
                         {formatRangeMs(item.bestPartMeta.startMs, item.bestPartMeta.endMs)}

@@ -1,4 +1,4 @@
-import { Bookmark, Check, Copy, Pause, Play, Plus, Repeat, RotateCcw, Sparkles, Trash2 } from 'lucide-react';
+import { Bookmark, Check, Pause, Play, Plus, Repeat, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import {
   PRESET_BEST_PART_LABELS,
@@ -37,7 +37,7 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-[var(--text-muted)] p-6">
         <Bookmark size={22} strokeWidth={1.5} />
-        <p className="text-[13px]">Play any song to mark, edit, or loop its best parts.</p>
+        <p className="text-[13px]">Play a song to save your favorite moments.</p>
       </div>
     );
   }
@@ -50,14 +50,14 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
     saveBestPart(track, { startMs: currentMs }, durationMs);
   };
 
-  const handleCopyAuto = () => {
+  const handleSaveSuggested = () => {
     if (!autoBestPart) return;
     saveBestPart(
       track,
       {
         startMs: autoBestPart.startMs,
         endMs: autoBestPart.endMs,
-        label: autoBestPart.source === 'heatmap' ? 'Most replayed' : 'Chorus',
+        label: autoBestPart.source === 'heatmap' ? 'Popular part' : 'Chorus',
       },
       durationMs,
     );
@@ -86,31 +86,23 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto px-3.5 py-3 shelf-scroll">
-      {/* Focused Primary Capture Bar */}
-      <div className="rounded-xl bg-[var(--bg-page)]/80 border border-[var(--hairline-strong)] px-3 py-2.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[12px] text-[var(--text-secondary)]">Current</span>
-          <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[12px] font-medium tabular-nums text-[var(--accent)]">
-            {formatTimestampMs(currentMs)}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={handleSaveNew}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[var(--accent-solid)] text-[12px] font-medium text-white hover:bg-[var(--accent-hover)] active:scale-95 transition-[background-color,transform]"
-        >
-          <Plus size={14} strokeWidth={1.75} />
-          <span>Save mark</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={handleSaveNew}
+        className="flex h-10 w-full shrink-0 items-center justify-between rounded-xl bg-[var(--accent-solid)] px-3.5 text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] active:scale-[0.98] transition-[background-color,transform]"
+      >
+        <span className="flex items-center gap-2">
+          <Plus size={15} strokeWidth={1.75} />
+          <span>Save this moment</span>
+        </span>
+        <span className="text-[12px] tabular-nums opacity-70">{formatTimestampMs(currentMs)}</span>
+      </button>
 
-      {/* App Suggestion */}
       {autoBestPart && (
-        <div className="rounded-xl bg-[var(--bg-raised)]/70 border border-[var(--hairline)] px-3 py-2.5 flex items-center justify-between gap-2">
+        <div className="rounded-xl bg-white/[0.04] border border-[var(--hairline)] px-3 py-2.5 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--accent)]">
-              <Sparkles size={12} strokeWidth={1.75} />
-              <span>{autoBestPart.source === 'heatmap' ? 'Most replayed' : 'Detected chorus'}</span>
+            <div className="text-[11px] text-[var(--text-secondary)]">
+              {autoBestPart.source === 'heatmap' ? 'Most replayed' : 'Suggested chorus'}
             </div>
             <div className="mt-0.5 text-[13px] font-medium tabular-nums text-[var(--text-primary)]">
               {formatRangeMs(autoBestPart.startMs, autoBestPart.endMs)}
@@ -127,28 +119,25 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
             </button>
             <button
               type="button"
-              onClick={handleCopyAuto}
-              aria-label="Save auto suggestion"
-              title="Save to your marks"
-              className="flex size-8 items-center justify-center rounded-lg bg-white/8 text-[var(--text-secondary)] hover:bg-white/14 hover:text-[var(--text-primary)] transition-colors"
+              onClick={handleSaveSuggested}
+              className="h-8 rounded-lg bg-white/8 px-3 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/14 transition-colors"
             >
-              <Copy size={14} strokeWidth={1.5} />
+              Save
             </button>
           </div>
         </div>
       )}
 
-      {/* Saved Best Parts with Progressive-Disclosure Edit Drawer */}
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between px-0.5">
-          <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-            Saved marks ({ordered.length})
-          </span>
-        </div>
+        {ordered.length > 0 && (
+          <div className="px-0.5 text-[12px] font-medium text-[var(--text-muted)]">
+            Saved ({ordered.length})
+          </div>
+        )}
 
         {!ordered.length ? (
           <div className="rounded-xl border border-dashed border-[var(--hairline-strong)] p-4 text-center text-[12px] text-[var(--text-muted)]">
-            Tap <strong className="text-[var(--text-secondary)] font-medium">Save mark</strong> while listening to bookmark a verse or hook.
+            Save any part of a song to jump straight back to it later.
           </div>
         ) : (
           ordered.map((part, idx) => {
@@ -157,7 +146,7 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
             const nearAuto = isNearAuto(part.startMs, autoBestPart?.startMs);
             const isInside =
               currentMs >= part.startMs - 400 && (part.endMs ? currentMs <= part.endMs : currentMs <= part.startMs + 6000);
-            const displayLabel = part.label || `Mark ${idx + 1}`;
+            const displayLabel = part.label || `Moment ${idx + 1}`;
             const labelDraft = labelEdits[part.id] ?? part.label ?? '';
 
             return (
@@ -165,10 +154,10 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
                 key={part.id}
                 className={`rounded-xl border p-2.5 transition-colors ${
                   isLooping
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent)]/50'
+                    ? 'vibe-glass-lens border-white/25'
                     : isInside
                       ? 'bg-[var(--bg-raised)] border-[var(--hairline-strong)]'
-                      : 'bg-[var(--bg-page)]/65 border-[var(--hairline)] hover:border-[var(--hairline-strong)]'
+                      : 'bg-white/[0.03] border-[var(--hairline)] hover:border-[var(--hairline-strong)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -177,7 +166,7 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
                     onClick={() => jumpTo(part.startMs)}
                     className="flex items-center gap-2 min-w-0 text-left group"
                   >
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--text-primary)] group-hover:bg-[var(--accent-solid)] group-hover:text-white transition-colors">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--text-primary)] group-hover:bg-[var(--accent-solid)] group-hover:text-[var(--accent-ink)] transition-colors">
                       {isInside && playing ? (
                         <Pause size={12} fill="currentColor" />
                       ) : (
@@ -197,21 +186,21 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
                     <button
                       type="button"
                       onClick={() => toggleLoopForPart(part)}
-                      aria-label={isLooping ? 'Stop looping section' : 'Loop section'}
+                      aria-label={isLooping ? 'Stop looping' : 'Loop'}
                       aria-pressed={isLooping}
                       className={`inline-flex items-center justify-center gap-1 h-8 min-w-8 px-2 rounded-lg text-[11px] font-medium transition-colors ${
                         isLooping
-                          ? 'bg-[var(--accent-solid)] text-white'
+                          ? 'bg-[var(--accent-solid)] text-[var(--accent-ink)]'
                           : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/12 hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      <Repeat size={13} strokeWidth={1.75} />
+                      <Repeat size={13} strokeWidth={1.5} />
                       {!compact && <span>Loop</span>}
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(isEditing ? null : part.id)}
-                      aria-label={isEditing ? `Finish editing ${displayLabel}` : `Edit ${displayLabel}`}
+                      aria-label={isEditing ? `Done editing ${displayLabel}` : `Edit ${displayLabel}`}
                       className={`inline-flex items-center justify-center h-8 min-w-8 px-2.5 rounded-lg text-[11px] font-medium transition-colors ${
                         isEditing
                           ? 'bg-white/16 text-[var(--text-primary)]'
@@ -245,8 +234,8 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
                           e.currentTarget.blur();
                         }
                       }}
-                      placeholder="Label (e.g. Guitar solo)"
-                      className="h-9 w-full rounded-lg bg-[var(--bg-card)] border border-[var(--hairline-strong)] px-3 text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+                      placeholder="Name this moment"
+                      className="h-9 w-full rounded-lg bg-[var(--bg-page)] border border-[var(--hairline-strong)] px-3 text-[12px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-white/40"
                     />
 
                     <div className="flex flex-wrap gap-1.5">
@@ -258,9 +247,9 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
                             setLabelEdits((m) => ({ ...m, [part.id]: preset }));
                             updateBestPart(track.id, part.id, { label: preset }, durationMs);
                           }}
-                          className={`h-7 rounded-full px-2.5 text-[11px] font-medium transition-colors ${
+                          className={`h-8 rounded-full px-3 text-[11px] font-medium transition-colors ${
                             part.label === preset
-                              ? 'bg-[var(--accent-solid)] text-white'
+                              ? 'bg-[var(--accent-solid)] text-[var(--accent-ink)]'
                               : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/12'
                           }`}
                         >
@@ -274,7 +263,7 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
                         Start · {formatTimestampMs(part.startMs)}
                       </span>
                       <div className="flex items-center gap-1">
-                        {([-1000, -500, 500, 1000] as const).map((delta) => (
+                        {([-500, 500] as const).map((delta) => (
                           <button
                             key={delta}
                             type="button"
@@ -286,55 +275,11 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
                                 durationMs,
                               )
                             }
-                            className="h-7 rounded-md bg-white/8 px-2 tabular-nums text-[var(--text-primary)] hover:bg-white/15"
+                            className="h-8 rounded-md bg-white/8 px-2.5 tabular-nums text-[var(--text-primary)] hover:bg-white/15"
                           >
                             {delta > 0 ? `+${delta / 1000}s` : `${delta / 1000}s`}
                           </button>
                         ))}
-                        <button
-                          type="button"
-                          onClick={() => updateBestPart(track.id, part.id, { startMs: currentMs }, durationMs)}
-                          className="h-7 rounded-md bg-[var(--accent-soft)] px-2 font-medium text-[var(--accent)] hover:bg-[var(--accent-solid)] hover:text-white transition-colors"
-                        >
-                          Here
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span className="text-[var(--text-secondary)] tabular-nums">
-                        End · {part.endMs !== undefined ? formatTimestampMs(part.endMs) : 'None'}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {part.endMs !== undefined && (
-                          <>
-                            {([-1000, -500, 500, 1000] as const).map((delta) => (
-                              <button
-                                key={delta}
-                                type="button"
-                                onClick={() =>
-                                  updateBestPart(
-                                    track.id,
-                                    part.id,
-                                    { endMs: nudgeMs(part.endMs!, delta, durationMs) },
-                                    durationMs,
-                                  )
-                                }
-                                className="h-7 rounded-md bg-white/8 px-2 tabular-nums text-[var(--text-primary)] hover:bg-white/15"
-                              >
-                                {delta > 0 ? `+${delta / 1000}s` : `${delta / 1000}s`}
-                              </button>
-                            ))}
-                            <button
-                              type="button"
-                              onClick={() => updateBestPart(track.id, part.id, { endMs: null }, durationMs)}
-                              aria-label="Clear end timestamp"
-                              className="flex size-7 items-center justify-center rounded-md bg-white/8 text-[var(--text-muted)] hover:text-white"
-                            >
-                              <RotateCcw size={12} />
-                            </button>
-                          </>
-                        )}
                         <button
                           type="button"
                           onClick={() =>
@@ -345,7 +290,7 @@ export function BestPartsStudio({ compact = false }: { compact?: boolean }) {
                               durationMs,
                             )
                           }
-                          className="h-7 rounded-md bg-white/10 px-2.5 font-medium text-[var(--text-primary)] hover:bg-white/18"
+                          className="h-8 rounded-md bg-white/10 px-2.5 font-medium text-[var(--text-primary)] hover:bg-white/18"
                         >
                           Set end
                         </button>

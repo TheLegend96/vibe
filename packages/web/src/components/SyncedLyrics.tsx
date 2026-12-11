@@ -1,4 +1,4 @@
-import { BookmarkPlus, Check, MessageSquareQuote } from 'lucide-react';
+import { Bookmark, Check, MessageSquareQuote } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { api, itemArtistText } from '@/lib/api';
@@ -23,8 +23,7 @@ export function SyncedLyrics({ fullScreen = false }: { fullScreen?: boolean }) {
   const seekTo = usePlayerStore((s) => s.seekTo);
   const saveBestPart = useLibraryStore((s) => s.saveBestPart);
 
-  const [captureMode, setCaptureMode] = useState(false);
-  const [savedToast, setSavedToast] = useState<string | null>(null);
+  const [savedAtMs, setSavedAtMs] = useState<number | null>(null);
 
   const artist = track ? itemArtistText(track) : '';
   const query = useQuery({
@@ -50,31 +49,31 @@ export function SyncedLyrics({ fullScreen = false }: { fullScreen?: boolean }) {
   const activeIdx = synced ? activeLineIndex(lines, currentMs) : -1;
 
   useEffect(() => {
-    if (activeIdx < 0 || captureMode) return;
+    if (activeIdx < 0) return;
     const el = lineRefs.current[activeIdx];
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [activeIdx, captureMode]);
+  }, [activeIdx]);
 
   useEffect(() => {
-    if (!savedToast) return;
-    const t = window.setTimeout(() => setSavedToast(null), 1800);
+    if (savedAtMs === null) return;
+    const t = window.setTimeout(() => setSavedAtMs(null), 1600);
     return () => window.clearTimeout(t);
-  }, [savedToast]);
+  }, [savedAtMs]);
 
   if (!track) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-[var(--text-muted)] p-6">
         <MessageSquareQuote size={24} strokeWidth={1.5} />
-        <p className="text-[14px]">Play a track to see synced lyrics</p>
+        <p className="text-[14px]">Play a song to see lyrics</p>
       </div>
     );
   }
 
   if (query.isPending) {
     return (
-      <div className="flex flex-col gap-4 py-8 px-4">
-        {Array.from({ length: 7 }).map((_, i) => (
-          <div key={i} className="h-6 rounded-md bg-white/8 w-3/4 animate-pulse" />
+      <div className={`flex flex-col gap-5 ${fullScreen ? 'py-16 px-4' : 'py-8 px-4'}`}>
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="h-7 rounded-md bg-white/8 w-3/4" />
         ))}
       </div>
     );
@@ -84,116 +83,101 @@ export function SyncedLyrics({ fullScreen = false }: { fullScreen?: boolean }) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-[var(--text-muted)] p-6">
         <MessageSquareQuote size={24} strokeWidth={1.5} />
-        <p className="text-[14px]">No lyrics found for this track</p>
+        <p className="text-[14px]">Lyrics not available for this song</p>
       </div>
     );
   }
 
-  const handleLineClick = (line: LyricLine) => {
-    if (captureMode) {
-      const durMs = Math.round((duration || track.durationSec || 0) * 1000);
-      saveBestPart(
-        track,
-        {
-          startMs: line.startMs,
-          ...(line.endMs && line.endMs > line.startMs + 1000 ? { endMs: line.endMs } : {}),
-          label: line.text.slice(0, 44),
-        },
-        durMs,
-      );
-      setSavedToast(`Saved at ${formatTimestampMs(line.startMs)}`);
-      setCaptureMode(false);
-      return;
-    }
-    if (synced) seekTo(line.startMs / 1000);
+  const handleSaveLine = (line: LyricLine) => {
+    const durMs = Math.round((duration || track.durationSec || 0) * 1000);
+    saveBestPart(
+      track,
+      {
+        startMs: line.startMs,
+        ...(line.endMs && line.endMs > line.startMs + 1000 ? { endMs: line.endMs } : {}),
+        label: line.text.slice(0, 44),
+      },
+      durMs,
+    );
+    setSavedAtMs(line.startMs);
   };
 
   return (
-    <div className="flex h-full flex-col min-h-0">
-      <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--hairline)]">
-        <span className="text-[11px] text-[var(--text-muted)]">
-          {savedToast ? (
-            <span className="inline-flex items-center gap-1 text-[var(--accent)] font-medium">
-              <Check size={12} /> {savedToast}
-            </span>
-          ) : (
-            `${synced ? (query.data?.wordSynced ? 'Word-synced' : 'Line-synced') : 'Plain text'} · ${query.data?.source}`
-          )}
-        </span>
-
-        {synced && (
-          <button
-            type="button"
-            onClick={() => setCaptureMode((v) => !v)}
-            aria-pressed={captureMode}
-            className={`inline-flex items-center gap-1 h-8 px-3 rounded-full text-[11.5px] font-medium transition-colors ${
-              captureMode
-                ? 'bg-[var(--accent-solid)] text-white'
-                : 'bg-white/6 text-[var(--text-secondary)] hover:bg-white/12 hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <BookmarkPlus size={12} strokeWidth={1.75} />
-            <span>{captureMode ? 'Tap line to save' : 'Clip lyric'}</span>
-          </button>
-        )}
-      </div>
+    <div className="relative flex h-full flex-col min-h-0">
+      {savedAtMs !== null && (
+        <div className="pointer-events-none absolute right-4 top-3 z-10 inline-flex items-center gap-1.5 rounded-full vibe-glass px-3 py-1 text-[12px] font-medium text-white">
+          <Check size={13} strokeWidth={1.75} />
+          <span>Saved at {formatTimestampMs(savedAtMs)}</span>
+        </div>
+      )}
 
       <div
-        className={`flex-1 overflow-y-auto px-4 shelf-scroll ${fullScreen ? 'py-10 space-y-6' : 'py-6 space-y-4'}`}
-        style={
-          fullScreen
-            ? {
-                maskImage: 'linear-gradient(to bottom, transparent 0%, black 8%, black 86%, transparent 100%)',
-                WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 8%, black 86%, transparent 100%)',
-              }
-            : undefined
-        }
+        className={`flex-1 overflow-y-auto shelf-scroll ${
+          fullScreen ? 'px-2 py-14 space-y-6' : 'px-4 py-6 space-y-4'
+        }`}
+        style={{
+          maskImage: 'linear-gradient(to bottom, transparent 0%, black 10%, black 86%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 10%, black 86%, transparent 100%)',
+        }}
       >
         {lines.map((line, idx) => {
           const isActive = idx === activeIdx;
           const isPast = synced && activeIdx >= 0 && idx < activeIdx;
 
           return (
-            <button
-              key={`${line.startMs}-${idx}`}
-              ref={(el) => {
-                lineRefs.current[idx] = el;
-              }}
-              type="button"
-              onClick={() => handleLineClick(line)}
-              disabled={!synced}
-              className={`block w-full text-left rounded-lg px-2.5 py-1.5 min-h-9 transition-[color,opacity,background-color] duration-200 ${
-                captureMode ? 'hover:bg-[var(--accent-soft)] cursor-copy' : ''
-              } ${fullScreen ? 'text-[27px] leading-[1.32] font-medium' : 'text-[16px] leading-[1.42] font-medium'} ${
-                !synced
-                  ? 'text-[var(--text-primary)] cursor-default'
-                  : isActive
-                    ? 'text-[var(--text-primary)] opacity-100'
-                    : isPast
-                      ? 'text-[var(--text-primary)] opacity-35 hover:opacity-80'
-                      : 'text-[var(--text-primary)] opacity-30 hover:opacity-80'
-              }`}
-            >
-              {line.words?.length ? (
-                <span>
-                  {line.words.map((w, wi) => {
-                    const lit = currentMs >= w.startMs;
-                    return (
-                      <span
-                        key={`${w.startMs}-${wi}`}
-                        className={`transition-opacity duration-100 ${
-                          isActive ? (lit ? 'opacity-100' : 'opacity-45') : ''
-                        }`}
-                      >
-                        {w.text}
-                      </span>
-                    );
-                  })}
-                </span>
-              ) : (
-                line.text
+            <div key={`${line.startMs}-${idx}`} className="group/lyric flex items-start gap-2">
+              <button
+                ref={(el) => {
+                  lineRefs.current[idx] = el;
+                }}
+                type="button"
+                onClick={() => synced && seekTo(line.startMs / 1000)}
+                disabled={!synced}
+                className={`block flex-1 text-left rounded-xl px-2 py-1 min-h-9 transition-[color,opacity,transform] duration-200 ${
+                  fullScreen ? 'text-[26px] md:text-[30px] leading-[1.34] font-semibold tracking-tight' : 'text-[16px] leading-[1.42] font-medium'
+                } ${
+                  !synced
+                    ? 'text-[var(--text-primary)] cursor-default'
+                    : isActive
+                      ? 'text-white opacity-100'
+                      : isPast
+                        ? 'text-white opacity-35 hover:opacity-80'
+                        : 'text-white opacity-32 hover:opacity-80'
+                }`}
+              >
+                {line.words?.length ? (
+                  <span>
+                    {line.words.map((w, wi) => {
+                      const lit = currentMs >= w.startMs;
+                      return (
+                        <span
+                          key={`${w.startMs}-${wi}`}
+                          className={`transition-opacity duration-100 ${
+                            isActive ? (lit ? 'opacity-100' : 'opacity-45') : ''
+                          }`}
+                        >
+                          {w.text}
+                        </span>
+                      );
+                    })}
+                  </span>
+                ) : (
+                  line.text
+                )}
+              </button>
+
+              {synced && (
+                <button
+                  type="button"
+                  onClick={() => handleSaveLine(line)}
+                  aria-label={`Save lyric moment: ${line.text.slice(0, 32)}`}
+                  title="Save line to moments"
+                  className="mt-1.5 flex size-8 shrink-0 items-center justify-center rounded-full text-white/60 opacity-0 group-hover/lyric:opacity-100 focus-visible:opacity-100 hover:bg-white/12 hover:text-white transition-opacity"
+                >
+                  <Bookmark size={14} strokeWidth={1.5} />
+                </button>
               )}
-            </button>
+            </div>
           );
         })}
       </div>

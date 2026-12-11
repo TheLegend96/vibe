@@ -1,12 +1,12 @@
 import {
   ChevronLeft,
   ChevronRight,
-  Disc3,
   Flame,
   Home,
   Library,
   Menu,
   Search,
+  User,
   UserCheck,
   X,
 } from 'lucide-react';
@@ -78,26 +78,26 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
             type="button"
             onClick={onOpenMobileDrawer}
             aria-label="Open navigation menu"
-            className="md:hidden flex size-10 items-center justify-center rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+            className="md:hidden flex size-10 items-center justify-center rounded-full vibe-glass text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
             <Menu size={17} strokeWidth={1.5} />
           </button>
 
-          <div className="flex items-center rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] p-0.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+          <div className="flex items-center rounded-full vibe-glass p-0.5">
             <button
               type="button"
               onClick={() => viewNavigate(navigate, -1)}
               aria-label="Go back"
-              className="flex size-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/8 transition-colors"
+              className="flex size-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/10 transition-colors"
             >
               <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
-            <span className="h-4 w-px bg-[var(--hairline)]" aria-hidden="true" />
+            <span className="h-4 w-px bg-white/10" aria-hidden="true" />
             <button
               type="button"
               onClick={() => viewNavigate(navigate, 1)}
               aria-label="Go forward"
-              className="flex size-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/8 transition-colors"
+              className="flex size-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/10 transition-colors"
             >
               <ChevronRight size={16} strokeWidth={1.5} />
             </button>
@@ -113,7 +113,7 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
             <div className="relative w-[min(440px,48cqi)] min-w-[220px]">
               <form
                 onSubmit={handleSubmit}
-                className="flex items-center gap-2 h-11 px-3.5 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] shadow-[0_8px_24px_rgba(0,0,0,0.4)] focus-within:border-[var(--accent)]/60 transition-colors"
+                className="flex items-center gap-2 h-11 px-3.5 rounded-full vibe-glass focus-within:border-white/30 transition-colors"
               >
                 <Search size={15} strokeWidth={1.5} className="shrink-0 text-[var(--text-muted)]" />
                 <input
@@ -123,7 +123,7 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
                   onFocus={() => setFocused(true)}
                   onBlur={() => window.setTimeout(() => setFocused(false), 160)}
                   onChange={(e) => setDraftQuery(e.currentTarget.value)}
-                  placeholder="Search songs, artists, albums"
+                  placeholder="Search"
                   aria-label="Search music"
                   className="h-full w-full min-w-0 bg-transparent text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
                 />
@@ -144,7 +144,7 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
               </form>
 
               {focused && (suggestQuery.data?.suggestions?.length ?? 0) > 0 && (
-                <ul className="absolute left-0 right-0 top-13 rounded-2xl bg-[var(--bg-card)] border border-[var(--hairline-strong)] p-1.5 shadow-2xl">
+                <ul className="absolute left-0 right-0 top-13 rounded-2xl vibe-glass p-1.5">
                   {suggestQuery.data!.suggestions.map((text) => (
                     <li key={text}>
                       <button
@@ -166,7 +166,7 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
           ) : (
             <nav
               aria-label="Primary navigation"
-              className="flex items-center gap-1 rounded-full bg-[var(--bg-float)] backdrop-blur-2xl border border-[var(--hairline-strong)] p-1 shadow-[0_8px_28px_rgba(0,0,0,0.38)]"
+              className="flex items-center gap-1 rounded-full vibe-glass p-1"
             >
               {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
                 <NavLink
@@ -177,14 +177,14 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
                   className={({ isActive }) =>
                     `vibe-header-nav-link inline-flex items-center justify-center gap-1.5 h-9 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
                       isActive
-                        ? 'bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/6'
+                        ? 'vibe-glass-lens text-white'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/8'
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
-                      <Icon size={15} strokeWidth={1.6} className={isActive ? 'text-[var(--accent)] shrink-0' : 'shrink-0'} aria-hidden="true" />
+                      <Icon size={15} strokeWidth={1.5} className={isActive ? 'text-white shrink-0' : 'shrink-0'} aria-hidden="true" />
                       <span className="vibe-header-nav-label">{label}</span>
                     </>
                   )}
@@ -204,7 +204,7 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
               to="/home"
               aria-label="Back to Home"
               title="Home"
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-full vibe-glass text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
               <Home size={15} strokeWidth={1.5} />
               <span className="vibe-header-nav-label">Home</span>
@@ -214,18 +214,18 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
           <button
             type="button"
             onClick={() => setAuthModalOpen(true)}
-            title={auth.data?.signedIn ? `Account: ${auth.data.name}` : 'Sign in to YouTube Music'}
-            aria-label={auth.data?.signedIn ? `Account: ${auth.data.name}` : 'Sign in to YouTube Music'}
-            className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-full bg-[var(--bg-float)] backdrop-blur-xl border border-[var(--hairline-strong)] text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-float-hover)] transition-colors shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+            title={auth.data?.signedIn ? `Account: ${auth.data.name}` : 'Sign in'}
+            aria-label={auth.data?.signedIn ? `Account: ${auth.data.name}` : 'Sign in'}
+            className="inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-full vibe-glass text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
             {auth.data?.signedIn ? (
               <>
-                <UserCheck size={15} strokeWidth={1.5} className="text-[var(--accent)] shrink-0" />
+                <UserCheck size={15} strokeWidth={1.5} className="text-white shrink-0" />
                 <span className="vibe-auth-label max-w-28 truncate text-[var(--text-primary)]">{auth.data.name}</span>
               </>
             ) : (
               <>
-                <Disc3 size={15} strokeWidth={1.5} className="shrink-0" />
+                <User size={15} strokeWidth={1.5} className="shrink-0" />
                 <span className="vibe-auth-label">Sign in</span>
               </>
             )}

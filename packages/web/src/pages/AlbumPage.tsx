@@ -109,7 +109,7 @@ export function AlbumPage() {
             type="button"
             disabled={!album.tracks.length}
             onClick={() => void playTrack(album.tracks[0], album.tracks)}
-            className="inline-flex items-center gap-2 h-9 px-5 rounded-full bg-[var(--accent-solid)] text-[13px] font-medium text-white hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-2 h-9 px-5 rounded-full bg-[var(--accent-solid)] text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-40 transition-colors"
           >
             <Play size={14} strokeWidth={1.5} fill="currentColor" />
             <span>Play</span>

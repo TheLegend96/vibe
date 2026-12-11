@@ -73,8 +73,8 @@ export function RangeSlider({
                 title={m.label}
                 className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 rounded-full ${
                   m.kind === 'user'
-                    ? 'size-2 bg-[var(--accent)] ring-2 ring-[#0d0c11]'
-                    : 'h-2 w-1 bg-white/60'
+                    ? 'size-2 bg-[var(--accent)] ring-2 ring-[var(--bg-page)]'
+                    : 'h-2 w-1 bg-white/55'
                 }`}
                 style={{ left: `${pct}%` }}
               />

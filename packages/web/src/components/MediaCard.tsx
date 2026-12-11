@@ -38,7 +38,7 @@ export function MediaCard({ item, contextQueue }: { item: MediaItem; contextQueu
         className={`${isArtist ? 'rounded-full' : 'rounded-xl'} transition-transform duration-300 ease-out group-hover:scale-[1.03]`}
       />
       {savedCount > 0 && !isArtist && (
-        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 backdrop-blur-md border border-white/12 px-2 py-0.5 text-[10px] font-medium tabular-nums text-[var(--accent)]">
+        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full vibe-glass px-2 py-0.5 text-[10px] font-medium tabular-nums text-white">
           <Bookmark size={9} fill="currentColor" />
           {savedCount}
         </span>
@@ -52,7 +52,7 @@ export function MediaCard({ item, contextQueue }: { item: MediaItem; contextQueu
             void playTrack(item, contextQueue);
           }}
           aria-label={`Play ${item.title}`}
-          className={`absolute right-2.5 bottom-2.5 flex size-9 items-center justify-center rounded-full bg-[var(--accent-solid)] text-white shadow-lg transition-[opacity,transform,background-color] duration-150 hover:bg-[var(--accent-hover)] ${
+          className={`absolute right-2.5 bottom-2.5 flex size-9 items-center justify-center rounded-full bg-[var(--accent-solid)] text-[var(--accent-ink)] shadow-lg transition-[opacity,transform,background-color] duration-150 hover:bg-[var(--accent-hover)] ${
             isCurrent
               ? 'opacity-100 translate-y-0'
               : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100'
@@ -77,12 +77,12 @@ export function MediaCard({ item, contextQueue }: { item: MediaItem; contextQueu
           }
         }}
         className={`group flex flex-col gap-2 w-44 shrink-0 text-left cursor-pointer rounded-xl p-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
-          isCurrent ? 'bg-[var(--bg-raised)]' : 'hover:bg-[var(--bg-card)]'
+          isCurrent ? 'vibe-glass-lens' : 'hover:bg-[var(--bg-card)]'
         }`}
       >
         {cover}
         <div className="min-w-0 px-0.5">
-          <div className={`truncate text-[14px] font-medium ${isCurrent ? 'text-[var(--accent)]' : 'text-[var(--text-primary)]'}`}>
+          <div className="truncate text-[14px] font-medium text-[var(--text-primary)]">
             {item.title}
           </div>
           {subtitle && <div className="truncate text-[12px] text-[var(--text-secondary)] mt-0.5">{subtitle}</div>}

@@ -151,7 +151,7 @@ function createMainWindow(appUrl: string): void {
     minWidth: 780,
     minHeight: 540,
     title: 'Vibe',
-    backgroundColor: '#0d0c11',
+    backgroundColor: '#0a0a0c',
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 20, y: 18 },
     webPreferences: {

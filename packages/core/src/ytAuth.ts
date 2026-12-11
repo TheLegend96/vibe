@@ -4,18 +4,42 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { AuthState } from './types.js';
 
+declare const __VIBE_BUNDLED_GOOGLE_CLIENT_ID__: string | undefined;
+declare const __VIBE_BUNDLED_GOOGLE_CLIENT_SECRET__: string | undefined;
+
 const AUTH_FILE = join(homedir(), '.vibe', 'auth.json');
 const LEGACY_AUTH_FILE = join(homedir(), '.cadence', 'auth.json');
 const MUSIC_ORIGIN = 'https://music.youtube.com';
 
-interface StoredAuth {
+export interface AuthProfile {
+  name?: string;
+  handle?: string;
+  avatarUrl?: string;
+}
+
+export interface CookieStoredAuth {
+  authType: 'cookie';
   cookie: string;
-  profile?: {
-    name?: string;
-    handle?: string;
-    avatarUrl?: string;
-  };
+  profile?: AuthProfile;
   updatedAt: number;
+}
+
+export interface GoogleStoredAuth {
+  authType: 'google';
+  accessToken: string;
+  refreshToken?: string;
+  expiresAt: number;
+  scope?: string;
+  profile?: AuthProfile;
+  updatedAt: number;
+}
+
+export type StoredAuth = CookieStoredAuth | GoogleStoredAuth;
+
+interface RawLegacyCookieAuth {
+  cookie?: string;
+  profile?: AuthProfile;
+  updatedAt?: number;
 }
 
 let cachedAuth: StoredAuth | null | undefined;
@@ -25,6 +49,23 @@ export class AuthValidationError extends Error {
     super(message);
     this.name = 'AuthValidationError';
   }
+}
+
+export function resolveGoogleOAuthConfig(
+  env: Record<string, string | undefined> = process.env,
+): { clientId: string; clientSecret: string } | null {
+  const bundledId = typeof __VIBE_BUNDLED_GOOGLE_CLIENT_ID__ === 'string' ? __VIBE_BUNDLED_GOOGLE_CLIENT_ID__ : '';
+  const bundledSecret =
+    typeof __VIBE_BUNDLED_GOOGLE_CLIENT_SECRET__ === 'string' ? __VIBE_BUNDLED_GOOGLE_CLIENT_SECRET__ : '';
+
+  const clientId = (env.VIBE_GOOGLE_CLIENT_ID || bundledId).trim();
+  const clientSecret = (env.VIBE_GOOGLE_CLIENT_SECRET || bundledSecret).trim();
+  if (!clientId || !clientSecret) return null;
+  return { clientId, clientSecret };
+}
+
+export function isGoogleOAuthConfigured(): boolean {
+  return resolveGoogleOAuthConfig() !== null;
 }
 
 export function normalizeCookieString(raw: string): string {
@@ -104,7 +145,13 @@ export function buildSapisidAuthHeader(cookieHeader: string, origin = MUSIC_ORIG
   return tokens.join(' ');
 }
 
-function readStoredAuth(): StoredAuth | null {
+function writeStoredAuth(payload: StoredAuth): void {
+  mkdirSync(dirname(AUTH_FILE), { recursive: true });
+  writeFileSync(AUTH_FILE, JSON.stringify(payload, null, 2), { mode: 0o600 });
+  cachedAuth = payload;
+}
+
+export function readStoredAuth(): StoredAuth | null {
   if (cachedAuth !== undefined) return cachedAuth;
   const candidate = existsSync(AUTH_FILE) ? AUTH_FILE : existsSync(LEGACY_AUTH_FILE) ? LEGACY_AUTH_FILE : null;
   if (!candidate) {
@@ -112,62 +159,127 @@ function readStoredAuth(): StoredAuth | null {
     return null;
   }
   try {
-    const parsed = JSON.parse(readFileSync(candidate, 'utf8')) as StoredAuth;
-    if (!parsed?.cookie || !hasYouTubeSigningCookie(parsed.cookie)) {
-      cachedAuth = null;
-      return null;
+    const parsed = JSON.parse(readFileSync(candidate, 'utf8')) as Partial<StoredAuth> & RawLegacyCookieAuth;
+    if (parsed?.authType === 'google' && typeof parsed.accessToken === 'string' && parsed.accessToken) {
+      cachedAuth = {
+        authType: 'google',
+        accessToken: parsed.accessToken,
+        refreshToken: parsed.refreshToken,
+        expiresAt: typeof parsed.expiresAt === 'number' ? parsed.expiresAt : 0,
+        scope: parsed.scope,
+        profile: parsed.profile,
+        updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
+      };
+      return cachedAuth;
     }
-    cachedAuth = parsed;
-    return parsed;
+    if (typeof parsed?.cookie === 'string' && hasYouTubeSigningCookie(parsed.cookie)) {
+      cachedAuth = {
+        authType: 'cookie',
+        cookie: parsed.cookie,
+        profile: parsed.profile,
+        updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now(),
+      };
+      return cachedAuth;
+    }
+    cachedAuth = null;
+    return null;
   } catch {
     cachedAuth = null;
     return null;
   }
 }
 
+export function resetAuthCache(): void {
+  cachedAuth = undefined;
+}
+
+export function getAuthMode(): 'google' | 'cookie' | null {
+  return readStoredAuth()?.authType ?? null;
+}
+
 export function getActiveCookie(): string | undefined {
-  return readStoredAuth()?.cookie;
+  const stored = readStoredAuth();
+  return stored?.authType === 'cookie' ? stored.cookie : undefined;
+}
+
+export function getStoredGoogleAuth(): GoogleStoredAuth | null {
+  const stored = readStoredAuth();
+  return stored?.authType === 'google' ? stored : null;
 }
 
 export function getAuthState(): AuthState {
   const stored = readStoredAuth();
-  if (!stored) return { signedIn: false };
+  const oauthConfigured = isGoogleOAuthConfigured();
+  if (!stored) {
+    return { signedIn: false, oauthConfigured };
+  }
   return {
     signedIn: true,
-    name: stored.profile?.name ?? 'YouTube Music',
+    provider: stored.authType,
+    name: stored.profile?.name ?? (stored.authType === 'google' ? 'Google Account' : 'YouTube Music'),
     handle: stored.profile?.handle,
     avatarUrl: stored.profile?.avatarUrl,
+    oauthConfigured,
   };
 }
 
-export function saveLocalCookie(
-  rawCookie: string,
-  profile?: { name?: string; handle?: string; avatarUrl?: string },
-): AuthState {
+export function saveLocalCookie(rawCookie: string, profile?: AuthProfile): AuthState {
   const cookie = normalizeCookieString(rawCookie);
   if (!cookie || !hasYouTubeSigningCookie(cookie)) {
     throw new AuthValidationError(
       'Missing YouTube session cookies (SAPISID). Make sure you are signed in to music.youtube.com in your browser and use Copy as cURL.',
     );
   }
-  const payload: StoredAuth = {
+  writeStoredAuth({
+    authType: 'cookie',
     cookie,
     ...(profile && { profile }),
     updatedAt: Date.now(),
-  };
-  mkdirSync(dirname(AUTH_FILE), { recursive: true });
-  writeFileSync(AUTH_FILE, JSON.stringify(payload, null, 2), { mode: 0o600 });
-  cachedAuth = payload;
+  });
   return getAuthState();
 }
 
-export function updateStoredProfile(profile: { name?: string; handle?: string; avatarUrl?: string }): void {
+export function saveGoogleAuth(
+  tokens: { accessToken: string; refreshToken?: string; expiresAt: number; scope?: string },
+  profile?: AuthProfile,
+): AuthState {
+  if (!tokens.accessToken) {
+    throw new AuthValidationError('Missing Google access token.');
+  }
+  writeStoredAuth({
+    authType: 'google',
+    accessToken: tokens.accessToken,
+    ...(tokens.refreshToken && { refreshToken: tokens.refreshToken }),
+    expiresAt: tokens.expiresAt,
+    ...(tokens.scope && { scope: tokens.scope }),
+    ...(profile && { profile }),
+    updatedAt: Date.now(),
+  });
+  return getAuthState();
+}
+
+export function updateStoredGoogleTokens(patch: {
+  accessToken: string;
+  refreshToken?: string;
+  expiresAt: number;
+  scope?: string;
+}): void {
+  const current = getStoredGoogleAuth();
+  if (!current) return;
+  writeStoredAuth({
+    ...current,
+    accessToken: patch.accessToken,
+    refreshToken: patch.refreshToken ?? current.refreshToken,
+    expiresAt: patch.expiresAt,
+    scope: patch.scope ?? current.scope,
+    updatedAt: Date.now(),
+  });
+}
+
+export function updateStoredProfile(profile: AuthProfile): void {
   const current = readStoredAuth();
   if (!current) return;
-  const updated: StoredAuth = { ...current, profile };
-  mkdirSync(dirname(AUTH_FILE), { recursive: true });
-  writeFileSync(AUTH_FILE, JSON.stringify(updated, null, 2), { mode: 0o600 });
-  cachedAuth = updated;
+  writeStoredAuth({ ...current, profile, updatedAt: Date.now() });
 }
 
 export function clearLocalCookie(): AuthState {
@@ -179,5 +291,5 @@ export function clearLocalCookie(): AuthState {
       // Ignore missing/locked files.
     }
   }
-  return { signedIn: false };
+  return getAuthState();
 }

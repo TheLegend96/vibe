@@ -106,6 +106,13 @@ async function startLocalBackend() {
         distDir,
         fetch: desktopFetch,
         poTokenProvider: mintBotguardToken,
+        onAuthComplete: () => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            if (mainWindow.isMinimized()) mainWindow.restore();
+            mainWindow.show();
+            mainWindow.focus();
+          }
+        },
       });
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === 'EADDRINUSE' && port !== 0) continue;
@@ -188,6 +195,13 @@ function createMainWindow(appUrl: string): void {
 app.whenReady().then(async () => {
   buildAppMenu();
 
+  ipcMain.handle('vibe:open-external', (_event, rawUrl: string) => {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') {
+      throw new Error('Only HTTPS URLs can be opened externally');
+    }
+    return shell.openExternal(parsed.toString());
+  });
   ipcMain.handle('vibe:open-yt-music', () => shell.openExternal(YT_MUSIC_URL));
   ipcMain.handle('vibe:read-clipboard', () => clipboard.readText());
 

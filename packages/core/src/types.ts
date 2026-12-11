@@ -124,7 +124,9 @@ export interface ResolvedStream {
 
 export interface AuthState {
   signedIn: boolean;
+  provider?: 'google' | 'cookie';
   name?: string;
   handle?: string;
   avatarUrl?: string;
+  oauthConfigured?: boolean;
 }

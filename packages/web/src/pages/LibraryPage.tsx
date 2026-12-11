@@ -30,6 +30,7 @@ export function LibraryPage() {
   const playing = usePlayerStore((s) => s.playing);
   const playBestPartEntries = usePlayerStore((s) => s.playBestPartEntries);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const setAuthModalOpen = usePlayerStore((s) => s.setAuthModalOpen);
 
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
@@ -198,6 +199,25 @@ export function LibraryPage() {
             </section>
           )}
 
+          {auth.data?.signedIn && ytPlaylists.isError && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--bg-card)] px-4 py-3 text-[13px]">
+              <span className="text-[var(--text-secondary)]">
+                {ytPlaylists.error instanceof Error ? ytPlaylists.error.message : 'Could not load YouTube playlists.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="h-8 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-3.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/10"
+              >
+                Reconnect
+              </button>
+            </div>
+          )}
+
+          {auth.data?.signedIn && ytPlaylists.isPending && (
+            <p className="text-[13px] text-[var(--text-muted)]">Loading your YouTube playlists…</p>
+          )}
+
           <div className="vibe-auto-grid">
             {localPlaylists.map((pl) => (
               <Link
@@ -225,6 +245,21 @@ export function LibraryPage() {
               <MediaCard key={item.id} item={item} />
             ))}
           </div>
+
+          {!auth.data?.signedIn && !localPlaylists.length && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--bg-card)] px-5 py-4">
+              <div className="text-[13px] text-[var(--text-secondary)]">
+                Sign in with Google to bring in your YouTube playlists.
+              </div>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="h-9 rounded-full bg-[var(--accent-solid)] px-4 text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
+              >
+                Continue with Google
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -333,14 +368,50 @@ export function LibraryPage() {
       )}
 
       {tab === 'liked' && (
-        <div className="flex flex-col">
-          {mergedLiked.length > 0 ? (
-            mergedLiked.map((track, idx) => (
-              <TrackRow key={track.id} track={track} index={idx} contextQueue={mergedLiked} />
-            ))
-          ) : (
-            <p className="text-[14px] text-[var(--text-muted)]">No liked songs yet.</p>
+        <div className="flex flex-col gap-4">
+          {auth.data?.signedIn && ytLiked.isError && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--bg-card)] px-4 py-3 text-[13px]">
+              <span className="text-[var(--text-secondary)]">
+                {ytLiked.error instanceof Error ? ytLiked.error.message : 'Could not load liked songs.'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="h-8 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-3.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/10"
+              >
+                Reconnect
+              </button>
+            </div>
           )}
+
+          {auth.data?.signedIn && ytLiked.isPending && (
+            <p className="text-[13px] text-[var(--text-muted)]">Loading your liked songs…</p>
+          )}
+
+          {mergedLiked.length > 0 ? (
+            <div className="flex flex-col">
+              {mergedLiked.map((track, idx) => (
+                <TrackRow key={track.id} track={track} index={idx} contextQueue={mergedLiked} />
+              ))}
+            </div>
+          ) : !ytLiked.isPending ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--bg-card)] px-5 py-4">
+              <p className="text-[13px] text-[var(--text-secondary)]">
+                {auth.data?.signedIn
+                  ? 'No liked songs found on this account yet.'
+                  : 'No liked songs yet. Sign in with Google to load your YouTube likes.'}
+              </p>
+              {!auth.data?.signedIn && (
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="h-9 rounded-full bg-[var(--accent-solid)] px-4 text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
+                >
+                  Continue with Google
+                </button>
+              )}
+            </div>
+          ) : null}
         </div>
       )}
 

@@ -87,8 +87,15 @@ export const api = {
       signal,
     ),
   authStatus: (signal?: AbortSignal) => getJson<AuthState>('/api/auth/status', signal),
+  startGoogleAuth: () => postJson<{ authUrl: string; state: string }>('/api/auth/google/start', {}),
+  pollGoogleAuth: (state: string, signal?: AbortSignal) =>
+    getJson<{ status: 'pending' | 'complete' | 'error' | 'expired'; error?: string; auth?: AuthState }>(
+      `/api/auth/google/poll?state=${encodeURIComponent(state)}`,
+      signal,
+    ),
+  cancelGoogleAuth: (state: string) => postJson<{ ok: boolean }>('/api/auth/google/cancel', { state }),
   saveCookie: (cookie: string) => postJson<AuthState>('/api/auth/cookie', { cookie }),
-  signOut: () => postJson<AuthState>('/api/auth/cookie', {}, 'DELETE'),
+  signOut: () => postJson<AuthState>('/api/auth/session', {}, 'DELETE'),
 };
 
 export function formatTime(seconds: number): string {

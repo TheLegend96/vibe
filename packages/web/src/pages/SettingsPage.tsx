@@ -1,7 +1,7 @@
 import { ChevronDown, Download, RotateCcw, SlidersHorizontal, Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { EQ_PRESETS, type EqPresetId } from '@/audio/eqPresets';
-import { useAuthStatus } from '@/components/ConnectDialog';
+import { useAuthStatus, UserAvatar } from '@/components/ConnectDialog';
 import { RangeSlider } from '@/components/RangeSlider';
 import { useLibraryStore, usePlayerStore } from '@/state/store';
 import { FONT_CHOICE_LABELS, type FontChoice, TYPOGRAPHY_PRESETS } from '@/state/typography';
@@ -79,12 +79,19 @@ export function SettingsPage() {
       <section className="flex flex-col gap-2.5">
         <h2 className="text-[13px] font-medium text-[var(--text-secondary)] px-1">Account</h2>
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--hairline)] px-5 py-4">
-          <div>
-            <div className="text-[14px] font-medium text-[var(--text-primary)]">
-              {auth.data?.signedIn ? auth.data.name : 'YouTube Music'}
-            </div>
-            <div className="text-[13px] text-[var(--text-secondary)] mt-0.5">
-              {auth.data?.signedIn ? 'Connected' : 'Sync playlists and liked songs'}
+          <div className="flex items-center gap-3 min-w-0">
+            {auth.data?.signedIn ? (
+              <UserAvatar src={auth.data.avatarUrl} name={auth.data.name} sizeClass="size-9" />
+            ) : null}
+            <div className="min-w-0">
+              <div className="truncate text-[14px] font-medium text-[var(--text-primary)]">
+                {auth.data?.signedIn ? auth.data.name : 'Google Account'}
+              </div>
+              <div className="truncate text-[13px] text-[var(--text-secondary)] mt-0.5">
+                {auth.data?.signedIn
+                  ? auth.data.handle || 'Playlists and liked songs synced'
+                  : 'Sync YouTube playlists and liked songs'}
+              </div>
             </div>
           </div>
           <button
@@ -92,7 +99,7 @@ export function SettingsPage() {
             onClick={() => setAuthModalOpen(true)}
             className="shrink-0 h-9 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/12 transition-colors"
           >
-            {auth.data?.signedIn ? 'Manage' : 'Connect'}
+            {auth.data?.signedIn ? 'Manage' : 'Sign in'}
           </button>
         </div>
       </section>

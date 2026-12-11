@@ -456,6 +456,7 @@ interface PlayerState {
   fullScreen: boolean;
   fullScreenTab: 'lyrics' | 'queue' | 'best-parts' | 'eq';
   authModalOpen: boolean;
+  authModalTab: 'google' | 'cookie';
 
   playTrack: (track: MediaItem, contextQueue?: MediaItem[], startTimeSec?: number) => Promise<void>;
   playBestPartEntries: (entries: SavedBestPartEntry[], startIndex?: number, shuffle?: boolean) => Promise<void>;
@@ -475,7 +476,7 @@ interface PlayerState {
   closeSidePanel: () => void;
   setFullScreen: (open: boolean) => void;
   setFullScreenTab: (tab: 'lyrics' | 'queue' | 'best-parts' | 'eq') => void;
-  setAuthModalOpen: (open: boolean) => void;
+  setAuthModalOpen: (open: boolean, tab?: 'google' | 'cookie') => void;
   clearError: () => void;
 }
 
@@ -661,6 +662,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   fullScreen: false,
   fullScreenTab: 'lyrics',
   authModalOpen: false,
+  authModalTab: 'google',
 
   playTrack: async (track, contextQueue, startTimeSec = 0) => {
     const rawQueue = contextQueue?.length ? contextQueue : [track];
@@ -854,6 +856,10 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
   setFullScreen: (fullScreen) => set({ fullScreen }),
   setFullScreenTab: (fullScreenTab) => set({ fullScreenTab }),
-  setAuthModalOpen: (authModalOpen) => set({ authModalOpen }),
+  setAuthModalOpen: (authModalOpen, tab) =>
+    set((s) => ({
+      authModalOpen,
+      authModalTab: tab ?? (authModalOpen ? 'google' : s.authModalTab),
+    })),
   clearError: () => set({ error: null, errorCode: null }),
 }));

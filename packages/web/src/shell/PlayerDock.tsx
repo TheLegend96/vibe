@@ -106,11 +106,11 @@ export function PlayerDock() {
               type="button"
               onClick={() => {
                 clearError();
-                setAuthModalOpen(true);
+                setAuthModalOpen(true, 'cookie');
               }}
               className="shrink-0 h-8 rounded-lg bg-[var(--accent-solid)] px-3 text-[12px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
             >
-              Sign in
+              Browser cookie
             </button>
           )}
           <button

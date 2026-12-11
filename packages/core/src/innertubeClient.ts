@@ -1,4 +1,5 @@
 import { Innertube, Platform, type Types, UniversalCache } from 'youtubei.js';
+import { getValidGoogleAccessToken, revokeStoredGoogleToken } from './googleOAuth.js';
 import { detectLyricsChorusBestPart, lookupLyrics } from './lyricsService.js';
 import {
   extractHeatmapBestPart,
@@ -25,13 +26,16 @@ import type {
   SearchResponse,
 } from './types.js';
 import {
+  AuthValidationError,
   buildSapisidAuthHeader,
   clearLocalCookie,
   getActiveCookie,
+  getAuthMode,
   getAuthState,
   saveLocalCookie,
   updateStoredProfile,
 } from './ytAuth.js';
+import { fetchGoogleLikedTracks, fetchGooglePlaylistDetail, fetchGooglePlaylists } from './youtubeDataApi.js';
 
 export type PoTokenProvider = (binding: string) => Promise<string | undefined>;
 
@@ -167,7 +171,10 @@ export async function connectCookieAndSyncProfile(rawCookie: string): Promise<Au
   return getAuthState() ?? initial;
 }
 
-export function disconnectAuth(): AuthState {
+export async function disconnectAuth(): Promise<AuthState> {
+  if (getAuthMode() === 'google') {
+    await revokeStoredGoogleToken(upstreamFetch());
+  }
   resetAuthClients();
   return clearLocalCookie();
 }
@@ -217,6 +224,17 @@ export async function fetchAlbum(id: string): Promise<AlbumDetail> {
 }
 
 export async function fetchPlaylist(id: string): Promise<PlaylistDetail> {
+  if (getAuthMode() === 'google' && !id.startsWith('RD')) {
+    try {
+      const accessToken = await getValidGoogleAccessToken(upstreamFetch());
+      const detail = await fetchGooglePlaylistDetail(accessToken, id, upstreamFetch());
+      if (detail) return detail;
+    } catch (err) {
+      if (err instanceof AuthValidationError) {
+        // Fall through for public catalog playlists if local token expired.
+      }
+    }
+  }
   const { yt } = await getActiveClient();
   const raw = await yt.music.getPlaylist(id);
   return mapPlaylistDetail(id, raw as unknown as Record<string, unknown>);
@@ -231,6 +249,15 @@ export async function fetchUpNext(videoId: string): Promise<MediaItem[]> {
 }
 
 export async function fetchLibrarySection(section: 'liked' | 'history' | 'playlists'): Promise<MediaItem[]> {
+  const mode = getAuthMode();
+  if (mode === 'google') {
+    if (section === 'history') return [];
+    const accessToken = await getValidGoogleAccessToken(upstreamFetch());
+    return section === 'liked'
+      ? fetchGoogleLikedTracks(accessToken, upstreamFetch())
+      : fetchGooglePlaylists(accessToken, upstreamFetch());
+  }
+
   const { yt, signed } = await getActiveClient();
   if (!signed) return [];
   const browseMap = {
@@ -264,8 +291,11 @@ export async function fetchLibrarySection(section: 'liked' | 'history' | 'playli
 }
 
 export async function setTrackLiked(videoId: string, liked: boolean): Promise<void> {
+  if (getAuthMode() === 'google') {
+    throw new AuthValidationError('Google sign-in uses read-only access for playlists and liked songs.');
+  }
   const { yt, signed } = await getActiveClient();
-  if (!signed) throw new Error('Sign in with YouTube Music to sync liked songs');
+  if (!signed) throw new Error('Connect a YouTube Music session cookie to sync likes remotely');
   await yt.actions.execute(liked ? '/like/like' : '/like/removelike', {
     client: 'YTMUSIC',
     target: { videoId },
@@ -446,10 +476,10 @@ export async function resolveTrackStream(videoId: string, includeVideo: boolean)
   }
 
   if (sawAgeGate && !signed) {
-    throw new StreamResolutionError('This track is age-restricted. Sign in with YouTube Music to play it.', 'age_gate');
+    throw new StreamResolutionError('This track is age-restricted and requires a browser session cookie.', 'age_gate');
   }
   if (sawBotGate) {
-    throw new StreamResolutionError('YouTube asked for verification on this IP. Sign in with YouTube Music to continue playing.', 'bot_gate');
+    throw new StreamResolutionError('YouTube asked for verification on this IP.', 'bot_gate');
   }
   throw new StreamResolutionError(lastReason, 'unavailable');
 }

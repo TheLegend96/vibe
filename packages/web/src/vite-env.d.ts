@@ -3,6 +3,7 @@
 export interface VibeDesktopBridge {
   isMacApp: true;
   platform: string;
+  openExternal?: (url: string) => Promise<void>;
   openYouTubeMusic(): Promise<void>;
   readClipboardText(): Promise<string>;
 }

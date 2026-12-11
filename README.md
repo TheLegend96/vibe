@@ -34,7 +34,7 @@ A clean-room **macOS desktop** music player built from scratch for personal and 
 - **One-Tap Saved Moments & Section Looping**: Save favorite parts of any song, jump straight back to them from Home or Library (`Play moments`), loop sections seamlessly, and fine-tune start/end timestamps cleanly when needed.
 - **Simple Settings with Progressive Disclosure**: Clean everyday playback presets (`Sound profile`, `Crossfade`, switches, and JSON backup) with manual **10-Band Equalizer** and **Typography** customization tucked into **Advanced sound & display**.
 - **Auto-Responsive Mac Layout**: CSS container queries adapt cleanly down to `780×540` with isolated macOS window-drag zones, auto-compacting sidebar (`<= 1120px`), and `32–44px` interactive controls.
-- **Self-Contained `Vibe.app` (Apple Silicon `arm64`)**: Packages Electron, React UI, and the local range streaming proxy + Chromium upstream fetch + optional guided browser YouTube Music session connect (`~/.vibe/auth.json`) into a standalone macOS `.dmg` & `.zip`.
+- **Self-Contained `Vibe.app` (Apple Silicon `arm64`)**: Packages Electron, React UI, local range streaming proxy, Chromium upstream fetch, and 1-click Google OAuth (`~/.vibe/auth.json`) into a standalone macOS `.dmg` & `.zip`.
 
 ---
 
@@ -47,13 +47,12 @@ A clean-room **macOS desktop** music player built from scratch for personal and 
    ```
 3. Launch **Vibe** from Spotlight or `/Applications`.
 
-### Optional: Connect Your YouTube Music Account
+### Optional: Sync Playlists & Liked Songs with Google
 
-Google blocks sign-ins inside embedded Electron WebViews, so Vibe pairs cleanly with your regular signed-in browser (**Chrome**, **Safari**, or **Arc**):
+1. Click **Sign in** in the top bar (or open **Settings → Account**).
+2. Click **Continue with Google** — your default browser opens to sign in and approve read-only YouTube access (`youtube.readonly`), then Vibe connects automatically.
 
-1. Click **Sign in** in the top bar and select **Open `music.youtube.com`**.
-2. In your browser on `music.youtube.com`, open DevTools (`⌘⌥I`) → **Network** → reload once (`⌘R`) → right-click any `music.youtube.com` request → **Copy** → **Copy as cURL**.
-3. Click **Paste from clipboard** in Vibe and select **Connect account**. Your session stays local at `~/.vibe/auth.json` (`0600` permissions).
+If you build from source without a release DMG, copy `.env.example` to `.env.local` and add a **Desktop app** OAuth Client ID (`VIBE_GOOGLE_CLIENT_ID` / `VIBE_GOOGLE_CLIENT_SECRET`) from Google Cloud Console. A collapsed **Browser cookie (advanced)** option is also available in the modal for age-restricted tracks.
 
 ---
 

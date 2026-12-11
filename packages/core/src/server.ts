@@ -4,6 +4,12 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
 import {
+  cancelGoogleOAuth,
+  handleGoogleOAuthCallback,
+  pollGoogleOAuth,
+  startGoogleOAuth,
+} from './googleOAuth.js';
+import {
   configureCoreHooks,
   connectCookieAndSyncProfile,
   type CoreHooks,
@@ -19,6 +25,7 @@ import {
   fetchSearch,
   fetchSearchSuggestions,
   fetchUpNext,
+  resetAuthClients,
   resolveTrackStream,
   setTrackLiked,
   StreamResolutionError,
@@ -178,6 +185,7 @@ export interface ServerOptions extends CoreHooks {
   port?: number;
   host?: string;
   distDir?: string;
+  onAuthComplete?: () => void;
 }
 
 export async function startServer(options: ServerOptions = {}): Promise<{ server: Server; url: string }> {
@@ -191,10 +199,12 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
   const host = options.host ?? '127.0.0.1';
   const port = options.port ?? 5175;
   const distDir = options.distDir;
+  let resolvedPort = port;
 
   const server = createServer(async (req, res) => {
     const reqUrl = new URL(req.url ?? '/', `http://${req.headers.host ?? `${host}:${port}`}`);
     const path = reqUrl.pathname;
+    const loopbackOrigin = `http://127.0.0.1:${resolvedPort}`;
 
     try {
       if (path === '/proxy/stream') {
@@ -212,6 +222,43 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
         return;
       }
 
+      if (path === '/api/auth/google/start' && req.method === 'POST') {
+        sendJson(res, 200, startGoogleOAuth({ origin: loopbackOrigin }));
+        return;
+      }
+
+      if (path === '/api/auth/google/callback' && req.method === 'GET') {
+        const result = await handleGoogleOAuthCallback(
+          {
+            code: reqUrl.searchParams.get('code') ?? undefined,
+            state: reqUrl.searchParams.get('state') ?? undefined,
+            error: reqUrl.searchParams.get('error') ?? undefined,
+            errorDescription: reqUrl.searchParams.get('error_description') ?? undefined,
+          },
+          options.fetch,
+        );
+        if (result.ok) {
+          resetAuthClients();
+          options.onAuthComplete?.();
+        }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(result.html);
+        return;
+      }
+
+      if (path === '/api/auth/google/poll' && req.method === 'GET') {
+        const state = reqUrl.searchParams.get('state') ?? '';
+        sendJson(res, 200, pollGoogleOAuth(state));
+        return;
+      }
+
+      if (path === '/api/auth/google/cancel' && req.method === 'POST') {
+        const body = await readJsonBody<{ state?: string }>(req);
+        cancelGoogleOAuth(body.state);
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+
       if (path === '/api/auth/cookie' && req.method === 'POST') {
         const body = await readJsonBody<{ cookie?: string }>(req);
         const state = await connectCookieAndSyncProfile(body.cookie ?? '');
@@ -219,8 +266,8 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
         return;
       }
 
-      if (path === '/api/auth/cookie' && req.method === 'DELETE') {
-        sendJson(res, 200, disconnectAuth());
+      if ((path === '/api/auth/session' || path === '/api/auth/cookie') && req.method === 'DELETE') {
+        sendJson(res, 200, await disconnectAuth());
         return;
       }
 
@@ -337,6 +384,6 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
   });
 
   const addr = server.address();
-  const actualPort = typeof addr === 'object' && addr ? addr.port : port;
-  return { server, url: `http://${host}:${actualPort}` };
+  resolvedPort = typeof addr === 'object' && addr ? addr.port : port;
+  return { server, url: `http://${host}:${resolvedPort}` };
 }

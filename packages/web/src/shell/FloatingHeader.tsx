@@ -13,7 +13,7 @@ import {
 import { type FormEvent, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { useAuthStatus } from '@/components/ConnectDialog';
+import { useAuthStatus, UserAvatar } from '@/components/ConnectDialog';
 import { api, isDesktopApp } from '@/lib/api';
 import { viewNavigate } from '@/lib/viewTransition';
 import { usePlayerStore } from '@/state/store';
@@ -220,7 +220,11 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
           >
             {auth.data?.signedIn ? (
               <>
-                <UserCheck size={15} strokeWidth={1.5} className="text-white shrink-0" />
+                {auth.data.avatarUrl ? (
+                  <UserAvatar src={auth.data.avatarUrl} name={auth.data.name} sizeClass="size-5" textClass="text-[10px]" />
+                ) : (
+                  <UserCheck size={15} strokeWidth={1.5} className="text-white shrink-0" />
+                )}
                 <span className="vibe-auth-label max-w-28 truncate text-[var(--text-primary)]">{auth.data.name}</span>
               </>
             ) : (

@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,30 @@ if (!existsSync(join(appDistSource, 'index.html'))) {
 rmSync(distDir, { recursive: true, force: true });
 mkdirSync(distDir, { recursive: true });
 
+function loadBundledOAuthEnv() {
+  const fileValues = {};
+  for (const name of ['.env', '.env.local']) {
+    const filePath = join(repoRoot, name);
+    if (!existsSync(filePath)) continue;
+    const raw = readFileSync(filePath, 'utf8');
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx <= 0) continue;
+      const key = trimmed.slice(0, eqIdx).trim();
+      const val = trimmed.slice(eqIdx + 1).trim().replace(/^(['"])(.*)\1$/, '$2');
+      fileValues[key] = val;
+    }
+  }
+  return {
+    clientId: (process.env.VIBE_GOOGLE_CLIENT_ID ?? fileValues.VIBE_GOOGLE_CLIENT_ID ?? '').trim(),
+    clientSecret: (process.env.VIBE_GOOGLE_CLIENT_SECRET ?? fileValues.VIBE_GOOGLE_CLIENT_SECRET ?? '').trim(),
+  };
+}
+
+const bundledOAuth = loadBundledOAuthEnv();
+
 // Bundle main process + @vibe/core + youtubei.js into dist/main.mjs
 await esbuild.build({
   entryPoints: [join(desktopRoot, 'src/main.ts')],
@@ -31,6 +55,10 @@ await esbuild.build({
   external: ['electron'],
   alias: {
     '@vibe/core': join(repoRoot, 'packages/core/src/index.ts'),
+  },
+  define: {
+    __VIBE_BUNDLED_GOOGLE_CLIENT_ID__: JSON.stringify(bundledOAuth.clientId),
+    __VIBE_BUNDLED_GOOGLE_CLIENT_SECRET__: JSON.stringify(bundledOAuth.clientSecret),
   },
   banner: {
     js: "import { createRequire as __vibeCreateRequire } from 'node:module'; const require = __vibeCreateRequire(import.meta.url);",

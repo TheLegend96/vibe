@@ -453,6 +453,7 @@ export function NowPlayingOverlay() {
               scheduleHideControls();
               void togglePlay();
             }}
+            onDoubleClick={() => setImmersiveVideo((v) => !v)}
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {

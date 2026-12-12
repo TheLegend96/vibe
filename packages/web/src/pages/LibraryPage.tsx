@@ -86,39 +86,39 @@ export function LibraryPage() {
     }`;
 
   return (
-    <div className="vibe-page-inner pt-20 flex flex-col gap-8 animate-fade-enter">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
+    <div className="vibe-page-inner pt-20 flex flex-col gap-6 animate-fade-enter">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-4">
           <h1 className="vibe-heading text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">Library</h1>
-          <nav
-            aria-label="Library sections"
-            className="flex items-center gap-6 border-b border-white/[0.08]"
-          >
-            <NavLink to="/library/playlists" className={tabClass}>
-              Playlists
-            </NavLink>
-            <NavLink to="/library/best-parts" className={tabClass}>
-              Saved moments{allEntries.length > 0 ? ` (${allEntries.length})` : ''}
-            </NavLink>
-            <NavLink to="/library/liked" className={tabClass}>
-              Liked
-            </NavLink>
-            <NavLink to="/library/recent" className={tabClass}>
-              Recently played
-            </NavLink>
-          </nav>
+          {tab === 'playlists' && (
+            <button
+              type="button"
+              onClick={() => setCreating(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-3.5 text-[12.5px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
+            >
+              <Plus size={14} strokeWidth={1.75} />
+              <span>New playlist</span>
+            </button>
+          )}
         </div>
-
-        {tab === 'playlists' && (
-          <button
-            type="button"
-            onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10"
-          >
-            <Plus size={14} strokeWidth={1.5} />
-            <span>New playlist</span>
-          </button>
-        )}
+        <nav
+          aria-label="Library sections"
+          className="flex items-center gap-6 border-b border-white/[0.08]"
+        >
+          <NavLink to="/library/playlists" className={tabClass}>
+            Playlists
+          </NavLink>
+          <NavLink to="/library/best-parts" className={tabClass}>
+            Saved moments{allEntries.length > 0 ? ` (${allEntries.length})` : ''}
+          </NavLink>
+          <NavLink to="/library/liked" className={tabClass}>
+            Liked
+          </NavLink>
+          <NavLink to="/library/recent" className={tabClass}>
+            Recently played
+          </NavLink>
+        </nav>
+      </div>
 
         {tab === 'best-parts' && allEntries.length > 0 && (
           <div className="flex items-center gap-2">
@@ -140,7 +140,6 @@ export function LibraryPage() {
             </button>
           </div>
         )}
-      </div>
 
       {tab === 'playlists' && (
         <div className="flex flex-col gap-9">

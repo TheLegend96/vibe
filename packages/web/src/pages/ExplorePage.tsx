@@ -3,6 +3,20 @@ import { Link } from 'react-router';
 import { ShelfSection } from '@/components/ShelfSection';
 import { api } from '@/lib/api';
 
+const HOME_MOOD_LINK_MAP: Record<string, string> = {
+  chill: 'relax',
+  relax: 'relax',
+  commute: 'commute',
+  focus: 'focus',
+  energize: 'energize',
+  workout: 'workout',
+  party: 'party',
+  romance: 'romance',
+  'feel good': 'feel-good',
+  sleep: 'sleep',
+  decades: 'decades',
+};
+
 export function ExplorePage() {
   const query = useQuery({
     queryKey: ['music', 'explore'],
@@ -32,15 +46,21 @@ export function ExplorePage() {
         <section className="flex flex-col gap-3">
           <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Moods and genres</h2>
           <div className="vibe-moods-grid">
-            {query.data!.moods.slice(0, 20).map((mood) => (
-              <Link
-                key={mood.id}
-                to={`/search?q=${encodeURIComponent(mood.title)}`}
-                className="flex items-center h-12 px-4 rounded-xl bg-[var(--bg-card)] border border-[var(--hairline)] text-[14px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)] hover:border-[var(--hairline-strong)] transition-colors truncate"
-              >
-                <span className="truncate">{mood.title}</span>
-              </Link>
-            ))}
+            {query.data!.moods.slice(0, 24).map((mood) => {
+              const homeMood = HOME_MOOD_LINK_MAP[mood.title.trim().toLowerCase()];
+              const target = homeMood
+                ? `/home?mood=${encodeURIComponent(homeMood)}`
+                : `/search?q=${encodeURIComponent(mood.title)}`;
+              return (
+                <Link
+                  key={mood.id}
+                  to={target}
+                  className="flex items-center h-12 px-4 rounded-xl bg-[var(--bg-card)] border border-[var(--hairline)] text-[14px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-raised)] hover:border-[var(--hairline-strong)] transition-colors truncate"
+                >
+                  <span className="truncate">{mood.title}</span>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}

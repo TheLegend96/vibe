@@ -38,8 +38,22 @@ export interface Shelf {
   items: MediaItem[];
 }
 
+export interface HomeMoodChip {
+  id: string;
+  label: string;
+}
+
+export interface TasteSeed {
+  id: string;
+  title?: string;
+}
+
 export interface HomeResponse {
   shelves: Shelf[];
+  moods?: HomeMoodChip[];
+  activeMood?: string;
+  nextCursor?: string | null;
+  hasMore?: boolean;
 }
 
 export interface ExploreResponse {

@@ -1,12 +1,12 @@
 import { Innertube, Platform, type Types, UniversalCache } from 'youtubei.js';
 import { getValidGoogleAccessToken, revokeStoredGoogleToken } from './googleOAuth.js';
+import { fetchHomePage } from './homeDiscovery.js';
 import { detectLyricsChorusBestPart, lookupLyrics } from './lyricsService.js';
 import {
   extractHeatmapBestPart,
   mapAlbumDetail,
   mapArtistDetail,
   mapExploreFeed,
-  mapHomeFeed,
   mapPlaylistDetail,
   mapRawItem,
   mapSearchResponse,
@@ -24,6 +24,7 @@ import type {
   PlaylistDetail,
   ResolvedStream,
   SearchResponse,
+  TasteSeed,
 } from './types.js';
 import {
   AuthValidationError,
@@ -179,10 +180,15 @@ export async function disconnectAuth(): Promise<AuthState> {
   return clearLocalCookie();
 }
 
-export async function fetchHome(): Promise<HomeResponse> {
+export async function fetchHome(options: {
+  mood?: string;
+  cursor?: number;
+  seeds?: TasteSeed[];
+  hour?: number;
+  sessionKey?: string;
+} = {}): Promise<HomeResponse> {
   const { yt } = await getActiveClient();
-  const raw = await yt.music.getHomeFeed();
-  return mapHomeFeed(raw as unknown as { sections?: unknown[] });
+  return fetchHomePage(yt, options);
 }
 
 export async function fetchExplore(): Promise<ExploreResponse> {

@@ -3,12 +3,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { extname, join, normalize, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeReadableStream } from 'node:stream/web';
-import {
-  cancelGoogleOAuth,
-  handleGoogleOAuthCallback,
-  pollGoogleOAuth,
-  startGoogleOAuth,
-} from './googleOAuth.js';
+import { cancelGoogleOAuth, handleGoogleOAuthCallback, pollGoogleOAuth, startGoogleOAuth } from './googleOAuth.js';
+import { parseTasteSeeds } from './homeDiscovery.js';
 import {
   configureCoreHooks,
   connectCookieAndSyncProfile,
@@ -363,7 +359,13 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
       }
 
       if (path === '/api/music/home' && req.method === 'GET') {
-        sendJson(res, 200, await fetchHome());
+        const mood = reqUrl.searchParams.get('mood') ?? 'all';
+        const cursor = Number(reqUrl.searchParams.get('cursor') ?? '0') || 0;
+        const seeds = parseTasteSeeds(reqUrl.searchParams.get('seeds'));
+        const hourParam = reqUrl.searchParams.get('hour');
+        const hour = hourParam !== null && Number.isFinite(Number(hourParam)) ? Number(hourParam) : undefined;
+        const sessionKey = reqUrl.searchParams.get('session') ?? 'default';
+        sendJson(res, 200, await fetchHome({ mood, cursor, seeds, hour, sessionKey }));
         return;
       }
 

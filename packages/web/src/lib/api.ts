@@ -10,6 +10,7 @@ import type {
   PlaylistDetail,
   ResolvedStream,
   SearchResponse,
+  TasteSeed,
   UpdateState,
 } from '@/types';
 
@@ -48,7 +49,18 @@ async function postJson<T>(url: string, body: unknown, method: 'POST' | 'DELETE'
 }
 
 export const api = {
-  home: (signal?: AbortSignal) => getJson<HomeResponse>('/api/music/home', signal),
+  home: (
+    params?: { mood?: string; cursor?: number; seeds?: TasteSeed[]; hour?: number; session?: string },
+    signal?: AbortSignal,
+  ) => {
+    const u = new URL('/api/music/home', window.location.origin);
+    if (params?.mood && params.mood !== 'all') u.searchParams.set('mood', params.mood);
+    if (params?.cursor) u.searchParams.set('cursor', String(params.cursor));
+    if (params?.seeds?.length) u.searchParams.set('seeds', JSON.stringify(params.seeds));
+    if (params?.hour !== undefined) u.searchParams.set('hour', String(params.hour));
+    if (params?.session) u.searchParams.set('session', params.session);
+    return getJson<HomeResponse>(u.pathname + u.search, signal);
+  },
   explore: (signal?: AbortSignal) => getJson<ExploreResponse>('/api/music/explore', signal),
   search: (q: string, signal?: AbortSignal) =>
     getJson<SearchResponse>(`/api/music/search?q=${encodeURIComponent(q)}`, signal),

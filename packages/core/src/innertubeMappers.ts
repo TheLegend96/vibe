@@ -135,22 +135,34 @@ export function mapRawItem(raw: unknown, preferredThumbSize = 544): MediaItem | 
   };
 }
 
-export function mapHomeFeed(raw: { sections?: unknown[] }): HomeResponse {
+export function mapCarouselShelves(
+  rawSections: unknown[],
+  idPrefix: string,
+  options?: { defaultTitle?: string; preferListForSongs?: boolean; minSongsForList?: number },
+): Shelf[] {
+  const defaultTitle = options?.defaultTitle ?? 'Recommended';
+  const preferListForSongs = options?.preferListForSongs ?? true;
+  const minSongsForList = options?.minSongsForList ?? 7;
+
   const shelves: Shelf[] = [];
-  for (const [idx, sec] of (raw.sections ?? []).entries()) {
+  for (const [idx, sec] of (rawSections ?? []).entries()) {
     const section = sec as { header?: { title?: unknown }; title?: unknown; contents?: unknown[]; type?: string };
-    const title = readText(section.header?.title ?? section.title) || 'Recommended';
+    const title = readText(section.header?.title ?? section.title) || defaultTitle;
     const items = (section.contents ?? []).map((c) => mapRawItem(c)).filter((i): i is MediaItem => i !== null);
     if (!items.length) continue;
     const songsOnly = items.every((i) => i.kind === 'song' || i.kind === 'video');
     shelves.push({
-      id: `home-${idx}`,
+      id: `${idPrefix}-${idx}`,
       title,
-      layout: songsOnly && items.length > 6 ? 'list' : 'carousel',
+      layout: preferListForSongs && songsOnly && items.length >= minSongsForList ? 'list' : 'carousel',
       items,
     });
   }
-  return { shelves };
+  return shelves;
+}
+
+export function mapHomeFeed(raw: { sections?: unknown[] }, idPrefix = 'home'): HomeResponse {
+  return { shelves: mapCarouselShelves(raw.sections ?? [], idPrefix) };
 }
 
 export function mapExploreFeed(raw: { sections?: unknown[] }): ExploreResponse {

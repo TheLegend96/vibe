@@ -2,7 +2,7 @@
 
 A clean-room **macOS desktop** music player built from scratch for personal and educational exploration, featuring a **Pure Graphite Liquid Glass** interface, effortless **Saved Moments** bookmarking & looping, boxless floating lyrics, center-stage cinema video, and local range-proxy streaming.
 
-> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.2.1-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or [all release files](https://github.com/TheLegend96/vibe/releases)).
+> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.3.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or [all release files](https://github.com/TheLegend96/vibe/releases)).
 
 ---
 
@@ -29,6 +29,7 @@ A clean-room **macOS desktop** music player built from scratch for personal and 
 ## Highlights
 
 - **Pure Graphite Liquid Glass Interface**: Optical frosted floating header pills, minimal translucent player bar, native macOS SF Pro typography, and pure dark neutral surfaces so album covers and music videos supply all the color.
+- **Endless Personalized Home Discovery**: Continuous infinite-scroll recommendations (`Quick picks`, `"Because you listened to…"`, similar artists, time-of-day mixes) plus live **Relax**, **Commute**, **Focus**, **Workout**, **Party**, **Sleep**, and **Decades** (`2010s`–`1960s`) filter pills.
 - **Minimal Bottom Player Bar**: Essential playback (`Previous`, `Play`, `Next`), inline scrubber, `Save moment`, `Up Next`, and a compact Volume popover — keeping Lyrics, Shuffle, and Repeat inside immersive **Now Playing**.
 - **Center-Stage Cinema Video & Boxless Lyrics**: Full-screen **Now Playing** floats synced lyrics directly over blurred album art, while toggling **Music Video** opens a centered widescreen `16:9` theater view with collapsible overlays.
 - **One-Tap Saved Moments & Section Looping**: Save favorite parts of any song, jump straight back to them from Home or Library (`Play moments`), loop sections seamlessly, and fine-tune start/end timestamps cleanly when needed.
@@ -40,7 +41,7 @@ A clean-room **macOS desktop** music player built from scratch for personal and 
 
 ## Install (macOS Apple Silicon)
 
-1. Download **`Vibe-2.2.1-arm64.dmg`** directly from [GitHub Releases](https://github.com/TheLegend96/vibe/releases/latest) and drag **Vibe** into `/Applications`.
+1. Download **`Vibe-2.3.0-arm64.dmg`** directly from [GitHub Releases](https://github.com/TheLegend96/vibe/releases/latest) and drag **Vibe** into `/Applications`.
 2. Because this open-source build uses ad-hoc local signing rather than a paid Apple Developer certificate, clear macOS Gatekeeper quarantine once in Terminal:
    ```bash
    xattr -cr /Applications/Vibe.app

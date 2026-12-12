@@ -367,7 +367,15 @@ export function NowPlayingOverlay() {
 
       {/* Top Floating Liquid Glass Bar */}
       {desktop && <div className="relative z-20 h-3 w-full shrink-0 app-drag" aria-hidden="true" />}
-      <div className={`relative z-20 flex items-center justify-between gap-3 px-5 ${desktop ? 'pt-0.5' : 'pt-4'}`}>
+      <div
+        className={`relative z-20 flex items-center justify-between gap-3 px-5 transition-opacity duration-200 ${
+          desktop ? 'pt-0.5' : 'pt-4'
+        } ${
+          videoEnabled && immersiveVideo && !hoverControls && playing && !panelOpen
+            ? 'opacity-0 pointer-events-none'
+            : 'opacity-100'
+        }`}
+      >
         <div className="flex items-center gap-2 shrink-0 app-no-drag">
           {desktop && <div className="w-16 h-9 app-drag shrink-0" aria-hidden="true" />}
           <button
@@ -494,56 +502,170 @@ export function NowPlayingOverlay() {
             {/* Hover-Reveal On-Video Controls Overlay */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className={`absolute inset-x-0 bottom-0 z-20 flex flex-col gap-3 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-6 pb-5 pt-14 transition-opacity duration-200 ${
+              className={`absolute inset-x-0 bottom-0 z-20 flex flex-col gap-3 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-7 pb-6 pt-16 transition-opacity duration-200 ${
                 hoverControls || !playing || qualityMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
             >
-              {controlsCluster(true)}
-
-              <div className="relative mx-auto flex w-full max-w-2xl items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setImmersiveVideo((v) => !v)}
-                  aria-label={immersiveVideo ? 'Fit video to window' : 'Fill screen immersively'}
-                  title={immersiveVideo ? 'Fit to window' : 'Immersive full-bleed'}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-white/12 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/20 transition-colors"
-                >
-                  {immersiveVideo ? <Minimize2 size={13} strokeWidth={1.5} /> : <Maximize2 size={13} strokeWidth={1.5} />}
-                  <span>{immersiveVideo ? 'Fit' : 'Immersive'}</span>
-                </button>
-
-                {qualities.length > 0 && (
-                  <div className="relative">
+              <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
+                {/* Row 1: Title/Artist + Bookmark & Like */}
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="truncate text-[16px] font-semibold tracking-tight text-white">{track.title}</p>
+                    <p className="truncate text-[13px] text-white/70">{itemArtistText(track)}</p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => setQualityMenuOpen((v) => !v)}
-                      aria-label="Video resolution"
-                      className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-white/12 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/20 transition-colors tabular-nums"
+                      onClick={handleMarkHere}
+                      aria-label="Save moment at current time"
+                      className="flex size-8 items-center justify-center rounded-full text-white/75 hover:bg-white/12 hover:text-white transition-colors"
                     >
-                      <span>{activeHeight ? `${activeHeight}p` : 'Auto'}</span>
+                      <Bookmark size={16} strokeWidth={1.5} />
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleLike(track)}
+                      aria-label={isLiked ? 'Unlike track' : 'Like track'}
+                      aria-pressed={isLiked}
+                      className={`flex size-8 items-center justify-center rounded-full transition-colors ${
+                        isLiked ? 'text-[var(--accent)]' : 'text-white/75 hover:bg-white/12 hover:text-white'
+                      }`}
+                    >
+                      <Heart size={16} strokeWidth={1.5} fill={isLiked ? 'currentColor' : 'none'} />
+                    </button>
+                  </div>
+                </div>
 
-                    {qualityMenuOpen && (
-                      <div className="absolute right-0 bottom-9 z-30 min-w-[104px] rounded-xl border border-white/12 bg-[#141418]/95 p-1 shadow-xl backdrop-blur-xl">
-                        {qualities.map((q) => (
-                          <button
-                            key={q.height}
-                            type="button"
-                            onClick={() => handleSelectQuality(q.height, q.url)}
-                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] tabular-nums transition-colors ${
-                              activeHeight === q.height
-                                ? 'bg-white text-[#08080a] font-semibold'
-                                : 'text-white/80 hover:bg-white/10 hover:text-white'
-                            }`}
-                          >
-                            <span>{q.height}p</span>
-                            {q.height >= 1080 && <span className="text-[10px] opacity-70">HD</span>}
-                          </button>
-                        ))}
+                {/* Row 2: Scrubber */}
+                <div className="flex flex-col gap-1">
+                  <RangeSlider
+                    value={currentTime}
+                    max={duration || 1}
+                    step={0.25}
+                    alwaysThumb
+                    label="Playback progress"
+                    valueText={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+                    markers={markers}
+                    activeLoop={activeLoop && activeLoop.videoId === track.id ? activeLoop : null}
+                    onChange={seekTo}
+                  />
+                  <div className="flex justify-between text-[11.5px] tabular-nums text-white/55">
+                    <span>{formatTime(currentTime)}</span>
+                    <span>{formatRemaining(currentTime, duration)}</span>
+                  </div>
+                </div>
+
+                {/* Row 3: Unified 3-column bar (Audio/Video | Transport | Resolution & Fit) */}
+                <div className="grid grid-cols-3 items-center gap-2 pt-0.5">
+                  <div className="flex items-center justify-start">
+                    <button
+                      type="button"
+                      onClick={() => void toggleVideoMode()}
+                      aria-label="Switch to audio mode"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/18 transition-colors"
+                    >
+                      <Film size={14} strokeWidth={1.5} />
+                      <span>Audio</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={toggleShuffle}
+                      aria-label="Shuffle"
+                      className={`flex size-8 items-center justify-center rounded-full transition-colors ${
+                        shuffle ? 'bg-white/16 text-white' : 'text-white/60 hover:text-white'
+                      }`}
+                    >
+                      <Shuffle size={15} strokeWidth={1.5} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void prevTrack()}
+                      aria-label="Previous"
+                      className="flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
+                    >
+                      <SkipBack size={20} strokeWidth={1.5} fill="currentColor" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void togglePlay()}
+                      aria-label={playing ? 'Pause' : 'Play'}
+                      className="flex size-11 items-center justify-center rounded-full bg-white text-[#08080a] hover:scale-[1.03] active:scale-[0.98] transition-transform"
+                    >
+                      {playing ? (
+                        <Pause size={19} strokeWidth={1.75} fill="currentColor" />
+                      ) : (
+                        <Play size={19} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void nextTrack(false)}
+                      aria-label="Next"
+                      className="flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
+                    >
+                      <SkipForward size={20} strokeWidth={1.5} fill="currentColor" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={cycleRepeat}
+                      aria-label="Repeat"
+                      className={`flex size-8 items-center justify-center rounded-full transition-colors ${
+                        repeat !== 'off' ? 'bg-white/16 text-white' : 'text-white/60 hover:text-white'
+                      }`}
+                    >
+                      <RepeatIcon size={15} strokeWidth={1.5} />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-1.5">
+                    {qualities.length > 0 && (
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setQualityMenuOpen((v) => !v)}
+                          aria-label="Video resolution"
+                          className="inline-flex h-8 items-center rounded-lg bg-white/10 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/18 transition-colors tabular-nums"
+                        >
+                          <span>{activeHeight ? `${activeHeight}p` : 'Auto'}</span>
+                        </button>
+
+                        {qualityMenuOpen && (
+                          <div className="absolute right-0 bottom-10 z-30 min-w-[104px] rounded-xl border border-white/12 bg-[#141418]/95 p-1 shadow-xl backdrop-blur-xl">
+                            {qualities.map((q) => (
+                              <button
+                                key={q.height}
+                                type="button"
+                                onClick={() => handleSelectQuality(q.height, q.url)}
+                                className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] tabular-nums transition-colors ${
+                                  activeHeight === q.height
+                                    ? 'bg-white text-[#08080a] font-semibold'
+                                    : 'text-white/80 hover:bg-white/10 hover:text-white'
+                                }`}
+                              >
+                                <span>{q.height}p</span>
+                                {q.height >= 1080 && <span className="text-[10px] opacity-70">HD</span>}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => setImmersiveVideo((v) => !v)}
+                      aria-label={immersiveVideo ? 'Fit video to window' : 'Fill screen immersively'}
+                      title={immersiveVideo ? 'Fit to window' : 'Immersive full-bleed'}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/18 transition-colors"
+                    >
+                      {immersiveVideo ? <Minimize2 size={13} strokeWidth={1.5} /> : <Maximize2 size={13} strokeWidth={1.5} />}
+                      <span>{immersiveVideo ? 'Fit' : 'Fill'}</span>
+                    </button>
                   </div>
-                )}
+                </div>
               </div>
             </div>
           </div>

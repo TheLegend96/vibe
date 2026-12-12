@@ -154,21 +154,14 @@ body,
 
 /* Apple-inspired optical Liquid Glass surface & active capsule lens */
 .vibe-glass {
-  background: linear-gradient(180deg, rgba(40, 40, 46, 0.56) 0%, rgba(22, 22, 26, 0.56) 100%);
-  backdrop-filter: blur(32px) saturate(185%) brightness(0.95);
-  border: 1px solid rgba(255, 255, 255, 0.17);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -0.5px 0 rgba(255, 255, 255, 0.06),
-    0 12px 36px rgba(0, 0, 0, 0.48);
+  background: rgba(28, 28, 32, 0.72);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .vibe-glass-lens {
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -0.5px 0 rgba(0, 0, 0, 0.22),
-    0 2px 8px rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.13);
 }
 
 /* Subtle top fade so scrolled content glides calmly under floating Liquid Glass pills */

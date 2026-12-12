@@ -66,9 +66,9 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
   const navItemClass = ({ isActive }: { isActive: boolean }) =>
     `group relative flex items-center ${
       isCompact ? 'justify-center px-0 vibe-rail-tip' : 'justify-between px-2.5'
-    } h-9 rounded-xl text-[13px] font-medium transition-[background-color,color] duration-150 ${
+    } h-8 rounded-lg text-[13px] font-medium transition-[background-color,color] duration-150 ${
       isActive
-        ? 'vibe-glass-lens text-[var(--text-primary)]'
+        ? 'bg-white/10 text-[var(--text-primary)]'
         : 'text-[var(--text-secondary)] hover:bg-white/6 hover:text-[var(--text-primary)]'
     }`;
 
@@ -76,7 +76,7 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
     <>
       <aside
         aria-label="Your Collection"
-        className={`hidden md:flex shrink-0 flex-col m-2.5 mr-0 rounded-2xl bg-[rgba(14,14,17,0.78)] backdrop-blur-2xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_36px_rgba(0,0,0,0.45)] select-none overflow-hidden transition-[width] duration-200 ease-[var(--ease-out)] ${
+        className={`hidden md:flex shrink-0 flex-col m-2.5 mr-0 rounded-2xl bg-[rgba(16,16,19,0.72)] backdrop-blur-2xl border border-white/[0.06] select-none overflow-hidden transition-[width] duration-200 ease-[var(--ease-out)] ${
           isCompact ? 'w-[68px]' : 'w-[220px]'
         }`}
       >

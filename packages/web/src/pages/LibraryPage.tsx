@@ -79,8 +79,10 @@ export function LibraryPage() {
   }, [allEntries]);
 
   const tabClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors ${
-      isActive ? 'vibe-glass-lens text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+    `relative pb-2.5 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
+      isActive
+        ? 'text-[var(--text-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:rounded-full after:bg-[var(--text-primary)]'
+        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
     }`;
 
   return (
@@ -90,7 +92,7 @@ export function LibraryPage() {
           <h1 className="vibe-heading text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">Library</h1>
           <nav
             aria-label="Library sections"
-            className="flex items-center gap-1 rounded-full vibe-glass p-1"
+            className="flex items-center gap-6 border-b border-white/[0.08]"
           >
             <NavLink to="/library/playlists" className={tabClass}>
               Playlists

@@ -83,7 +83,7 @@ export function FloatingHeader({ onOpenMobileDrawer, searchInputRef }: FloatingH
             <Menu size={17} strokeWidth={1.5} />
           </button>
 
-          <div className="flex items-center rounded-full vibe-glass p-0.5">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
               onClick={() => viewNavigate(navigate, -1)}

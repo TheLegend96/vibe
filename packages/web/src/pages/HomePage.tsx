@@ -55,6 +55,7 @@ export function HomePage() {
   const likedTracks = useLibraryStore((s) => s.likedTracks);
   const bestPartsBySong = useLibraryStore((s) => s.bestPartsBySong);
   const bestPartTracks = useLibraryStore((s) => s.bestPartTracks);
+  const playTrack = usePlayerStore((s) => s.playTrack);
   const playBestPartEntries = usePlayerStore((s) => s.playBestPartEntries);
 
   const ytLiked = useQuery({
@@ -224,6 +225,69 @@ export function HomePage() {
         </div>
       </div>
 
+      {activeMood === 'all' && shelves.length > 0 && shelves[0]!.items.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Top Picks for You</h2>
+          <div className="shelf-scroll flex gap-4 overflow-x-auto py-1 px-0.5 -mx-1">
+            {shelves[0]!.items.slice(0, 5).map((item, idx) => {
+              const labels = ['Made for You', 'New Release', 'Picked for You', 'Featuring', 'Discovery'];
+              const label = labels[idx % labels.length];
+              const targetUrl =
+                item.kind === 'album' && item.id
+                  ? `/album/${encodeURIComponent(item.id)}`
+                  : item.kind === 'playlist' && item.id
+                    ? `/playlist/${encodeURIComponent(item.id)}`
+                    : item.kind === 'artist' && item.id
+                      ? `/artist/${encodeURIComponent(item.id)}`
+                      : null;
+
+              const cardInner = (
+                <div className="flex flex-col gap-1.5 w-[210px] sm:w-[228px] shrink-0 text-left group">
+                  <span className="text-[12px] font-medium text-[var(--text-secondary)] px-0.5 truncate">{label}</span>
+                  <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--bg-card)] shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
+                    <Artwork src={item.artworkUrl} alt={item.title} sizeClass="w-full h-full" className="rounded-2xl border-0" />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-3.5 pt-10">
+                      <p className="truncate text-[14px] font-semibold text-white leading-snug">{item.title}</p>
+                      <p className="truncate text-[12px] text-white/75 mt-0.5">{itemArtistText(item) || 'Vibe Selection'}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+
+              if (targetUrl) {
+                return (
+                  <Link key={`top-pick-${item.id}-${idx}`} to={targetUrl} className="shrink-0">
+                    {cardInner}
+                  </Link>
+                );
+              }
+
+              return (
+                <button
+                  key={`top-pick-${item.id}-${idx}`}
+                  type="button"
+                  onClick={() => void playTrack(item, shelves[0]!.items)}
+                  className="shrink-0"
+                >
+                  {cardInner}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {activeMood === 'all' && recentlyPlayed.length > 0 && (
+        <ShelfSection
+          shelf={{
+            id: 'local-recent',
+            title: 'Recently played',
+            layout: 'carousel',
+            items: recentlyPlayed.slice(0, 12),
+          }}
+        />
+      )}
+
       {activeMood === 'all' && savedEntries.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
@@ -266,17 +330,6 @@ export function HomePage() {
             ))}
           </div>
         </section>
-      )}
-
-      {activeMood === 'all' && recentlyPlayed.length > 0 && (
-        <ShelfSection
-          shelf={{
-            id: 'local-recent',
-            title: 'Recently played',
-            layout: 'carousel',
-            items: recentlyPlayed.slice(0, 12),
-          }}
-        />
       )}
 
       {query.isPending && (

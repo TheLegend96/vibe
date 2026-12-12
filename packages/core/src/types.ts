@@ -122,6 +122,12 @@ export interface AutoBestPart {
   confidence?: number;
 }
 
+export interface VideoQualityOption {
+  height: number;
+  url: string;
+  mime?: string;
+}
+
 export interface ResolvedStream {
   videoId: string;
   title?: string;
@@ -134,6 +140,7 @@ export interface ResolvedStream {
   videoUrl?: string;
   videoMime?: string;
   videoHeight?: number;
+  videoQualities?: VideoQualityOption[];
 }
 
 export interface AuthState {

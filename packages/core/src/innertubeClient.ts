@@ -445,6 +445,7 @@ export async function resolveTrackStream(videoId: string, includeVideo: boolean)
       let videoUrl: string | undefined;
       let videoMime: string | undefined;
       let videoHeight: number | undefined;
+      let videoQualities: Array<{ height: number; url: string; mime?: string }> | undefined;
       if (includeVideo) {
         const videoCandidates = formats
           .filter((f) => f.mimeType?.startsWith('video/') && (f.height ?? 0) <= 1080 && (f.url || f.signatureCipher || f.cipher))
@@ -456,11 +457,30 @@ export async function resolveTrackStream(videoId: string, includeVideo: boolean)
             const bAvc = b.mimeType?.includes('avc1') ? 1 : 0;
             return bAvc - aAvc;
           });
-        const pickedVideo = videoCandidates[0];
-        if (pickedVideo) {
-          videoUrl = await resolveFormatUrl(yt, pickedVideo, needsWebPo ? poToken : undefined);
-          videoMime = pickedVideo.mimeType;
-          videoHeight = pickedVideo.height;
+        const uniqueByHeight = new Map<number, RawAdaptiveFormat>();
+        for (const candidate of videoCandidates) {
+          const h = candidate.height ?? 0;
+          if (h > 0 && !uniqueByHeight.has(h)) {
+            uniqueByHeight.set(h, candidate);
+          }
+        }
+        const resolvedQualities = await Promise.all(
+          Array.from(uniqueByHeight.entries()).map(async ([height, candidate]) => {
+            const url = await resolveFormatUrl(yt, candidate, needsWebPo ? poToken : undefined);
+            return url
+              ? { height, url: `/proxy/stream?url=${encodeURIComponent(url)}`, mime: candidate.mimeType }
+              : null;
+          })
+        );
+        const validQualities = resolvedQualities.filter(
+          (q): q is { height: number; url: string; mime: string | undefined } => q !== null
+        );
+        if (validQualities.length) {
+          videoQualities = validQualities;
+          const primary = validQualities[0]!;
+          videoUrl = primary.url;
+          videoMime = primary.mime;
+          videoHeight = primary.height;
         }
       }
 
@@ -474,9 +494,10 @@ export async function resolveTrackStream(videoId: string, includeVideo: boolean)
         audioMime: pickedAudio.mimeType ?? 'audio/webm',
         audioBitrate: pickedAudio.bitrate,
         ...(videoUrl && {
-          videoUrl: `/proxy/stream?url=${encodeURIComponent(videoUrl)}`,
+          videoUrl,
           videoMime,
           videoHeight,
+          videoQualities,
         }),
       };
     } catch (err) {

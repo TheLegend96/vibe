@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { Play, Search, Shuffle } from 'lucide-react';
+import { LayoutGrid, List, Play, Search, Shuffle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Artwork } from '@/components/Artwork';
 import { TrackRow } from '@/components/TrackRow';
-import { api } from '@/lib/api';
+import { api, itemArtistText } from '@/lib/api';
 import { usePlayerStore } from '@/state/store';
 
 export function AlbumPage() {
@@ -12,6 +12,7 @@ export function AlbumPage() {
   const playTrack = usePlayerStore((s) => s.playTrack);
   const [filter, setFilter] = useState('');
   const [expanded, setExpanded] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
   const query = useQuery({
     queryKey: ['music', 'album', id],
@@ -52,13 +53,13 @@ export function AlbumPage() {
   return (
     <div className="vibe-page-inner pt-20 flex flex-col gap-8 animate-fade-enter">
       {/* Album Header */}
-      <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-end pt-2">
+      <div className="flex flex-col sm:flex-row gap-7 items-start sm:items-end pt-3">
         <Artwork
           src={album.artworkUrl}
           alt={album.title}
           eager
-          sizeClass="size-48"
-          className="rounded-2xl shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
+          sizeClass="size-52 sm:size-60 md:size-64"
+          className="rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.5)] shrink-0"
         />
 
         <div className="flex flex-col gap-2 min-w-0 flex-1">
@@ -129,25 +130,84 @@ export function AlbumPage() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 h-9 w-60 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--hairline)]">
-          <Search size={14} strokeWidth={1.5} className="shrink-0 text-[var(--text-muted)]" />
-          <input
-            type="search"
-            value={filter}
-            onChange={(e) => setFilter(e.currentTarget.value)}
-            placeholder="Search album"
-            aria-label="Filter album tracks"
-            className="w-full bg-transparent text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-          />
+        <div className="flex items-center gap-2">
+          <div
+            role="group"
+            aria-label="Track view mode"
+            className="inline-flex items-center gap-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--hairline)] p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              aria-label="List view"
+              aria-pressed={viewMode === 'list'}
+              className={`flex size-8 items-center justify-center rounded-full transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-[var(--bg-raised)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <List size={15} strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
+              className={`flex size-8 items-center justify-center rounded-full transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-[var(--bg-raised)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <LayoutGrid size={15} strokeWidth={1.5} />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 h-9 w-56 px-3 rounded-full bg-[var(--bg-card)] border border-[var(--hairline)]">
+            <Search size={14} strokeWidth={1.5} className="shrink-0 text-[var(--text-muted)]" />
+            <input
+              type="search"
+              value={filter}
+              onChange={(e) => setFilter(e.currentTarget.value)}
+              placeholder="Search album"
+              aria-label="Filter album tracks"
+              className="w-full bg-transparent text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
       {/* Tracklist */}
-      <div className="flex flex-col">
-        {visibleTracks.map((track, idx) => (
-          <TrackRow key={`${track.id}-${idx}`} track={track} index={idx} hideArtwork contextQueue={album.tracks} />
-        ))}
-      </div>
+      {viewMode === 'list' ? (
+        <div className="flex flex-col">
+          {visibleTracks.map((track, idx) => (
+            <TrackRow key={`${track.id}-${idx}`} track={track} index={idx} hideArtwork contextQueue={album.tracks} />
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {visibleTracks.map((track, idx) => (
+            <button
+              key={`${track.id}-${idx}`}
+              type="button"
+              onClick={() => void playTrack(track, album.tracks)}
+              className="group flex flex-col gap-2 text-left rounded-xl p-2 hover:bg-[var(--bg-card)] transition-colors"
+            >
+              <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[var(--bg-card)]">
+                <Artwork src={track.artworkUrl ?? album.artworkUrl} alt={track.title} sizeClass="w-full h-full" className="rounded-xl" />
+                <span className="absolute right-2.5 bottom-2.5 flex size-9 items-center justify-center rounded-full bg-[var(--accent-solid)] text-[var(--accent-ink)] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all shadow-lg">
+                  <Play size={14} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
+                </span>
+              </div>
+              <div className="min-w-0 px-0.5">
+                <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">{track.title}</p>
+                <p className="truncate text-[12px] text-[var(--text-secondary)]">{itemArtistText(track)}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

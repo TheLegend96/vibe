@@ -52,7 +52,8 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
 
   return (
     <div
-      className={`group relative flex items-center gap-3 h-14 px-3 rounded-xl transition-colors ${
+      onClick={handlePlay}
+      className={`group relative flex items-center gap-3 h-14 px-3 rounded-xl cursor-pointer transition-colors ${
         isCurrent ? 'bg-[var(--bg-raised)]' : 'hover:bg-[var(--bg-card)]'
       }`}
     >
@@ -122,6 +123,7 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
                 {artist.id ? (
                   <Link
                     to={`/artist/${encodeURIComponent(artist.id)}`}
+                    onClick={(e) => e.stopPropagation()}
                     className="hover:text-[var(--text-primary)] hover:underline"
                   >
                     {artist.name}
@@ -139,6 +141,7 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
               {(track.artists?.length || itemArtistText(track)) && ' · '}
               <Link
                 to={`/album/${encodeURIComponent(track.album.id)}`}
+                onClick={(e) => e.stopPropagation()}
                 className="hover:text-[var(--text-primary)] hover:underline"
               >
                 {track.album.title}
@@ -154,7 +157,7 @@ export function TrackRow({ track, index, contextQueue, hideArtwork = false, onRe
         </span>
       )}
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={() => toggleLike(track)}

@@ -113,12 +113,53 @@ export function NowPlayingOverlay() {
     return out;
   }, [autoBestPart, userParts]);
 
+  const [hoverControls, setHoverControls] = useState(true);
+  const [selectedHeight, setSelectedHeight] = useState<number | null>(null);
+  const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
+  const hideTimerRef = useRef<number | null>(null);
+
+  const scheduleHideControls = () => {
+    if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+    setHoverControls(true);
+    hideTimerRef.current = window.setTimeout(() => {
+      setHoverControls(false);
+      setQualityMenuOpen(false);
+    }, 2400);
+  };
+
+  useEffect(() => {
+    setSelectedHeight(null);
+    setQualityMenuOpen(false);
+  }, [track?.id]);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+    };
+  }, []);
+
   if (!track) return null;
 
   const isLiked = likedTracks.some((t) => t.id === track.id);
   const RepeatIcon = repeat === 'one' ? Repeat1 : Repeat;
   const artistId = track.artists?.[0]?.id;
   const isMomentsTab = tab === 'best-parts' || tab === 'eq';
+  const qualities = streamInfo?.videoQualities ?? [];
+  const activeHeight = selectedHeight ?? streamInfo?.videoHeight ?? qualities[0]?.height;
+
+  const handleSelectQuality = (height: number, url: string) => {
+    setSelectedHeight(height);
+    setQualityMenuOpen(false);
+    const el = videoRef.current;
+    if (!el) return;
+    const t = el.currentTime;
+    const wasPlaying = !el.paused;
+    el.src = url;
+    el.currentTime = t;
+    if (wasPlaying) {
+      void el.play().catch(() => {});
+    }
+  };
 
   const handleMarkHere = () => {
     const durMs = Math.round((duration || track.durationSec || 0) * 1000);
@@ -199,6 +240,20 @@ export function NowPlayingOverlay() {
             <Bookmark size={15} strokeWidth={1.5} />
           </button>
 
+          <button
+            type="button"
+            onClick={() => void toggleVideoMode()}
+            aria-label={videoEnabled ? 'Switch to audio mode' : 'Switch to video mode'}
+            aria-pressed={videoEnabled}
+            title={videoEnabled ? 'Audio mode' : 'Music video'}
+            className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+              videoEnabled
+                ? 'bg-white text-[#08080a]'
+                : 'vibe-glass text-white/75 hover:text-white'
+            }`}
+          >
+            <Film size={15} strokeWidth={1.5} />
+          </button>
           <button
             type="button"
             onClick={() => toggleLike(track)}
@@ -311,14 +366,15 @@ export function NowPlayingOverlay() {
       {desktop && <div className="relative z-20 h-3 w-full shrink-0 app-drag" aria-hidden="true" />}
       <div className={`relative z-20 flex items-center justify-between gap-3 px-5 ${desktop ? 'pt-0.5' : 'pt-4'}`}>
         <div className="flex items-center gap-2 shrink-0 app-no-drag">
-          {desktop && <div className="w-16 h-10 app-drag shrink-0" aria-hidden="true" />}
+          {desktop && <div className="w-16 h-9 app-drag shrink-0" aria-hidden="true" />}
           <button
             type="button"
             onClick={() => setFullScreen(false)}
             aria-label="Close Now Playing"
-            className="flex size-10 items-center justify-center rounded-full vibe-glass text-white transition-colors hover:brightness-110"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-white/75 hover:bg-white/10 hover:text-white transition-colors"
           >
-            <ChevronDown size={18} strokeWidth={1.5} />
+            <ChevronDown size={16} strokeWidth={1.5} />
+            <span className="hidden sm:inline">Minimize</span>
           </button>
         </div>
 
@@ -371,61 +427,96 @@ export function NowPlayingOverlay() {
         </div>
 
         <div className={desktop ? 'flex-1 h-10 app-drag min-w-2' : 'flex-1'} aria-hidden="true" />
-
-        <button
-          type="button"
-          onClick={() => void toggleVideoMode()}
-          aria-label="Toggle music video"
-          aria-pressed={videoEnabled}
-          className={`app-no-drag inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full text-[13px] font-medium transition-colors shrink-0 ${
-            videoEnabled
-              ? 'bg-[var(--accent-solid)] text-[var(--accent-ink)]'
-              : 'vibe-glass text-white/85 hover:text-white'
-          }`}
-        >
-          <Film size={15} strokeWidth={1.5} />
-          <span className="hidden sm:inline">Video</span>
-        </button>
+        <div className="w-24 shrink-0 hidden sm:block" aria-hidden="true" />
       </div>
 
-      {/* MUSIC VIDEO CENTER-STAGE THEATER */}
+      {/* MUSIC VIDEO CENTER-STAGE THEATER (Immersive On-Video Controls) */}
       {videoEnabled ? (
-        <div className="relative z-10 flex flex-1 min-h-0 flex-col items-center justify-between px-6 pb-5 pt-2">
-          <div className="flex flex-1 min-h-0 w-full items-center justify-center py-2">
+        <div className="relative z-10 flex flex-1 min-h-0 flex-col items-center justify-center px-5 pb-5 pt-2">
+          <div
+            onMouseMove={scheduleHideControls}
+            onMouseEnter={scheduleHideControls}
+            onMouseLeave={() => {
+              if (playing) setHoverControls(false);
+              setQualityMenuOpen(false);
+            }}
+            onClick={() => {
+              scheduleHideControls();
+              void togglePlay();
+            }}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                void togglePlay();
+              }
+            }}
+            aria-label={playing ? 'Pause music video' : 'Play music video'}
+            className="group relative flex h-full w-full max-w-[1360px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black shadow-[0_28px_84px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+          >
+            {showVideo ? (
+              <video ref={videoRef} muted playsInline className="h-full w-full object-contain bg-black" />
+            ) : (
+              <div className="relative flex h-full w-full items-center justify-center">
+                <Artwork
+                  src={track.artworkUrl}
+                  alt={track.title}
+                  eager
+                  sizeClass="h-full max-h-[80%] aspect-square"
+                  className="rounded-xl border-0 opacity-60"
+                />
+                <span className="absolute rounded-full vibe-glass px-3.5 py-1.5 text-[12px] font-medium text-white">
+                  {streamInfo ? 'Video unavailable for this song' : 'Loading video…'}
+                </span>
+              </div>
+            )}
+
+            {/* Hover-Reveal On-Video Controls Overlay */}
             <div
-              onClick={() => void togglePlay()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  void togglePlay();
-                }
-              }}
-              aria-label={playing ? 'Pause music video' : 'Play music video'}
-              style={{ width: 'min(100%, calc((100vh - 236px) * 16 / 9), 1240px)' }}
-              className="relative aspect-video w-full cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-black shadow-[0_28px_84px_rgba(0,0,0,0.85)] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              onClick={(e) => e.stopPropagation()}
+              className={`absolute inset-x-0 bottom-0 z-20 flex flex-col gap-3 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-6 pb-5 pt-14 transition-opacity duration-200 ${
+                hoverControls || !playing || qualityMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+              }`}
             >
-              {showVideo ? (
-                <video ref={videoRef} muted playsInline className="h-full w-full object-contain bg-black" />
-              ) : (
-                <div className="relative flex h-full w-full items-center justify-center">
-                  <Artwork
-                    src={track.artworkUrl}
-                    alt={track.title}
-                    eager
-                    sizeClass="h-full max-h-[80%] aspect-square"
-                    className="rounded-xl border-0 opacity-60"
-                  />
-                  <span className="absolute rounded-full vibe-glass px-3.5 py-1.5 text-[12px] font-medium text-white">
-                    {streamInfo ? 'Video unavailable for this song' : 'Loading video…'}
-                  </span>
+              {controlsCluster(true)}
+
+              {qualities.length > 0 && (
+                <div className="relative mx-auto flex w-full max-w-2xl items-center justify-end gap-2">
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setQualityMenuOpen((v) => !v)}
+                      aria-label="Video resolution"
+                      className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-white/12 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/20 transition-colors tabular-nums"
+                    >
+                      <span>{activeHeight ? `${activeHeight}p` : 'Auto'}</span>
+                    </button>
+
+                    {qualityMenuOpen && (
+                      <div className="absolute right-0 bottom-9 z-30 min-w-[104px] rounded-xl border border-white/12 bg-[#141418]/95 p-1 shadow-xl backdrop-blur-xl">
+                        {qualities.map((q) => (
+                          <button
+                            key={q.height}
+                            type="button"
+                            onClick={() => handleSelectQuality(q.height, q.url)}
+                            className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] tabular-nums transition-colors ${
+                              activeHeight === q.height
+                                ? 'bg-white text-[#08080a] font-semibold'
+                                : 'text-white/80 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <span>{q.height}p</span>
+                            {q.height >= 1080 && <span className="text-[10px] opacity-70">HD</span>}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
           </div>
-
-          <div className="w-full shrink-0 pt-2">{controlsCluster(true)}</div>
 
           {panelOpen && (
             <>
@@ -434,7 +525,7 @@ export function NowPlayingOverlay() {
                 onClick={() => setPanelOpen(false)}
                 className="fixed inset-0 z-25 bg-black/40"
               />
-              <div className="fixed right-5 top-16 bottom-36 z-30 flex w-[min(360px,calc(100vw-40px))] flex-col overflow-hidden rounded-2xl vibe-glass animate-fade-enter">
+              <div className="fixed right-5 top-16 bottom-24 z-30 flex w-[min(360px,calc(100vw-40px))] flex-col overflow-hidden rounded-2xl vibe-glass animate-fade-enter">
                 {renderPanelBody(true)}
               </div>
             </>
@@ -451,7 +542,13 @@ export function NowPlayingOverlay() {
         >
           <div className="flex flex-col items-center md:items-stretch gap-5 w-full max-w-[380px] md:max-w-[400px] mx-auto">
             <div className="relative aspect-square w-full max-h-[38vh] md:max-h-[46vh] lg:max-h-none overflow-hidden rounded-2xl bg-black/35 shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
-              <Artwork src={track.artworkUrl} alt={track.title} eager sizeClass="w-full h-full" className="rounded-2xl border-0" />
+              <Artwork
+                src={track.artworkUrl}
+                alt={track.title}
+                eager
+                sizeClass="w-full h-full"
+                className={`rounded-2xl border-0 transition-transform duration-700 ${playing ? 'vibe-motion-art' : ''}`}
+              />
             </div>
 
             {controlsCluster(false)}

@@ -719,3 +719,21 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
     position-try-fallbacks: flip-inline, flip-block;
   }
 }
+
+/* Subtle Motion Album Art breathing when playing */
+@keyframes vibe-motion-art-kf {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(0, -1.5%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.vibe-motion-art {
+  animation: vibe-motion-art-kf 18s ease-in-out infinite;
+  will-change: transform;
+}

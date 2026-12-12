@@ -4,7 +4,9 @@ import {
   Film,
   Heart,
   ListMusic,
+  Maximize2,
   MessageSquareQuote,
+  Minimize2,
   Pause,
   Play,
   Repeat,
@@ -114,6 +116,7 @@ export function NowPlayingOverlay() {
   }, [autoBestPart, userParts]);
 
   const [hoverControls, setHoverControls] = useState(true);
+  const [immersiveVideo, setImmersiveVideo] = useState(true);
   const [selectedHeight, setSelectedHeight] = useState<number | null>(null);
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
   const hideTimerRef = useRef<number | null>(null);
@@ -430,9 +433,15 @@ export function NowPlayingOverlay() {
         <div className="w-24 shrink-0 hidden sm:block" aria-hidden="true" />
       </div>
 
-      {/* MUSIC VIDEO CENTER-STAGE THEATER (Immersive On-Video Controls) */}
+      {/* MUSIC VIDEO CENTER-STAGE THEATER (Immersive Edge-to-Edge Default + Fit Toggle) */}
       {videoEnabled ? (
-        <div className="relative z-10 flex flex-1 min-h-0 flex-col items-center justify-center px-5 pb-5 pt-2">
+        <div
+          className={
+            immersiveVideo
+              ? 'fixed inset-0 z-10 flex flex-col items-center justify-center'
+              : 'relative z-10 flex flex-1 min-h-0 flex-col items-center justify-center px-5 pb-5 pt-2'
+          }
+        >
           <div
             onMouseMove={scheduleHideControls}
             onMouseEnter={scheduleHideControls}
@@ -453,10 +462,19 @@ export function NowPlayingOverlay() {
               }
             }}
             aria-label={playing ? 'Pause music video' : 'Play music video'}
-            className="group relative flex h-full w-full max-w-[1360px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-black shadow-[0_28px_84px_rgba(0,0,0,0.85)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            className={`group relative flex h-full w-full cursor-pointer items-center justify-center overflow-hidden bg-black focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${
+              immersiveVideo
+                ? ''
+                : 'max-w-[1360px] rounded-2xl border border-white/10 shadow-[0_28px_84px_rgba(0,0,0,0.85)]'
+            }`}
           >
             {showVideo ? (
-              <video ref={videoRef} muted playsInline className="h-full w-full object-contain bg-black" />
+              <video
+                ref={videoRef}
+                muted
+                playsInline
+                className={`h-full w-full bg-black ${immersiveVideo ? 'object-cover' : 'object-contain'}`}
+              />
             ) : (
               <div className="relative flex h-full w-full items-center justify-center">
                 <Artwork
@@ -481,8 +499,19 @@ export function NowPlayingOverlay() {
             >
               {controlsCluster(true)}
 
-              {qualities.length > 0 && (
-                <div className="relative mx-auto flex w-full max-w-2xl items-center justify-end gap-2">
+              <div className="relative mx-auto flex w-full max-w-2xl items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setImmersiveVideo((v) => !v)}
+                  aria-label={immersiveVideo ? 'Fit video to window' : 'Fill screen immersively'}
+                  title={immersiveVideo ? 'Fit to window' : 'Immersive full-bleed'}
+                  className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-white/12 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/20 transition-colors"
+                >
+                  {immersiveVideo ? <Minimize2 size={13} strokeWidth={1.5} /> : <Maximize2 size={13} strokeWidth={1.5} />}
+                  <span>{immersiveVideo ? 'Fit' : 'Immersive'}</span>
+                </button>
+
+                {qualities.length > 0 && (
                   <div className="relative">
                     <button
                       type="button"
@@ -513,8 +542,8 @@ export function NowPlayingOverlay() {
                       </div>
                     )}
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
 

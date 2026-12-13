@@ -75,7 +75,7 @@ export function SettingsPage() {
 
   return (
     <div className="vibe-page-inner max-w-2xl pt-20 pb-8 flex flex-col gap-7 animate-fade-enter">
-      <h1 className="vibe-heading text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">Settings</h1>
+      <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">Settings</h1>
 
       {/* Account */}
       <section className="flex flex-col gap-2.5">
@@ -99,7 +99,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => setAuthModalOpen(true)}
-            className="shrink-0 h-9 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/12 transition-colors"
+            className="shrink-0 h-9 rounded-full bg-white/[0.06] border border-[var(--hairline)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.11] transition-colors"
           >
             {auth.data?.signedIn ? 'Manage' : 'Sign in'}
           </button>

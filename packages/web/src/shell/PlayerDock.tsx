@@ -36,6 +36,7 @@ export function PlayerDock() {
   const activeLoop = usePlayerStore((s) => s.activeSectionLoop);
 
   const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const playTrack = usePlayerStore((s) => s.playTrack);
   const nextTrack = usePlayerStore((s) => s.nextTrack);
   const prevTrack = usePlayerStore((s) => s.prevTrack);
   const seekTo = usePlayerStore((s) => s.seekTo);
@@ -58,6 +59,7 @@ export function PlayerDock() {
 
   const volume = useLibraryStore((s) => s.volume);
   const muted = useLibraryStore((s) => s.muted);
+  const recentlyPlayed = useLibraryStore((s) => s.recentlyPlayed);
   const userParts = useLibraryStore((s) => (currentTrack ? s.bestPartsBySong[currentTrack.id] ?? EMPTY_PARTS : EMPTY_PARTS));
 
   const setVolume = useLibraryStore((s) => s.setVolume);
@@ -165,6 +167,23 @@ export function PlayerDock() {
         </div>
       )}
 
+      {!hasTrack ? (
+        recentlyPlayed[0] ? (
+          <button
+            type="button"
+            onClick={() => void playTrack(recentlyPlayed[0], recentlyPlayed)}
+            className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full vibe-glass pl-2 pr-3.5 py-1.5 text-[13px] text-[var(--text-primary)] hover:bg-white/10 transition-colors group shadow-lg"
+          >
+            <Artwork src={recentlyPlayed[0].artworkUrl} alt="" sizeClass="size-7" className="rounded-full" />
+            <span className="max-w-[220px] truncate text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+              Resume <strong className="font-medium text-[var(--text-primary)]">{recentlyPlayed[0].title}</strong>
+            </span>
+            <span className="flex size-6 items-center justify-center rounded-full bg-[var(--accent-solid)] text-[var(--accent-ink)]">
+              <Play size={11} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
+            </span>
+          </button>
+        ) : null
+      ) : (
       <footer
         aria-label="Player"
         className="pointer-events-auto w-full max-w-[780px] rounded-[24px] vibe-glass px-3.5 py-2"
@@ -351,6 +370,7 @@ export function PlayerDock() {
           </div>
         </div>
       </footer>
+      )}
     </div>
   );
 }

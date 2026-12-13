@@ -83,10 +83,10 @@
   --accent-ink: #0a0a0c;
   --accent-soft: rgba(255, 255, 255, 0.13);
 
-  /* Hairlines & Specular Glass Rim */
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-strong: rgba(255, 255, 255, 0.16);
-  --glass-specular: rgba(255, 255, 255, 0.26);
+  /* Ultra-fine Hairlines & Specular Glass Rim */
+  --hairline: rgba(255, 255, 255, 0.055);
+  --hairline-strong: rgba(255, 255, 255, 0.095);
+  --glass-specular: rgba(255, 255, 255, 0.14);
 
   /* Native macOS SF Pro Typography Defaults */
   --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
@@ -154,9 +154,9 @@ body,
 
 /* Apple-inspired optical Liquid Glass surface & active capsule lens */
 .vibe-glass {
-  background: rgba(28, 28, 32, 0.72);
+  background: rgba(26, 26, 30, 0.72);
   backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
@@ -729,4 +729,62 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
 .vibe-motion-art {
   animation: vibe-motion-art-kf 18s ease-in-out infinite;
   will-change: transform;
+}
+
+/* Vertical fluted-glass light refraction columns over dynamic artwork backdrops */
+.vibe-fluted-columns {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.045) 0px,
+    rgba(255, 255, 255, 0.01) 18px,
+    rgba(0, 0, 0, 0.14) 36px,
+    rgba(255, 255, 255, 0.03) 54px
+  );
+  backdrop-filter: blur(18px);
+}
+
+/* Spinning vinyl disc animation (paired with Vinyl Sleeve mode in Now Playing) */
+@keyframes vibe-vinyl-spin-kf {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vibe-vinyl-grooves {
+  background:
+    conic-gradient(
+      from 35deg,
+      rgba(255, 255, 255, 0.18) 0deg,
+      rgba(255, 255, 255, 0.02) 48deg,
+      rgba(255, 255, 255, 0.01) 145deg,
+      rgba(255, 255, 255, 0.16) 195deg,
+      rgba(255, 255, 255, 0.02) 250deg,
+      rgba(255, 255, 255, 0.01) 330deg,
+      rgba(255, 255, 255, 0.18) 360deg
+    ),
+    repeating-radial-gradient(
+      circle at center,
+      rgba(16, 16, 20, 0.96) 0px,
+      rgba(26, 26, 32, 0.96) 2px,
+      rgba(12, 12, 15, 0.96) 4px
+    );
+}
+
+.vibe-vinyl-spin {
+  animation: vibe-vinyl-spin-kf 14s linear infinite;
+  will-change: transform;
+}
+
+.vibe-vinyl-paused {
+  animation: vibe-vinyl-spin-kf 14s linear infinite;
+  animation-play-state: paused;
+}
+
+/* Radial edge melt so dark-studio 3D renders never show rectangular box edges */
+.vibe-3d-vignette {
+  -webkit-mask-image: radial-gradient(circle at center, black 46%, rgba(0, 0, 0, 0.7) 64%, transparent 80%);
+  mask-image: radial-gradient(circle at center, black 46%, rgba(0, 0, 0, 0.7) 64%, transparent 80%);
 }

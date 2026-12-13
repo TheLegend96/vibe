@@ -123,7 +123,7 @@ export function AlbumPage() {
               void playTrack(shuffled[0], shuffled);
             }}
             aria-label="Shuffle album"
-            className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10 disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-white/[0.06] border border-[var(--hairline)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.11] disabled:opacity-40 transition-colors"
           >
             <Shuffle size={14} strokeWidth={1.5} />
             <span>Shuffle</span>

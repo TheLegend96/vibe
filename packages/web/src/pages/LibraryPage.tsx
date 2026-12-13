@@ -28,6 +28,7 @@ export function LibraryPage() {
 
   const currentTrack = usePlayerStore((s) => s.currentTrack);
   const playing = usePlayerStore((s) => s.playing);
+  const playTrack = usePlayerStore((s) => s.playTrack);
   const playBestPartEntries = usePlayerStore((s) => s.playBestPartEntries);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
   const setAuthModalOpen = usePlayerStore((s) => s.setAuthModalOpen);
@@ -89,7 +90,7 @@ export function LibraryPage() {
     <div className="vibe-page-inner pt-20 flex flex-col gap-6 animate-fade-enter">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4">
-          <h1 className="vibe-heading text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">Library</h1>
+          <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">Library</h1>
           {tab === 'playlists' && (
             <button
               type="button"
@@ -103,7 +104,7 @@ export function LibraryPage() {
         </div>
         <nav
           aria-label="Library sections"
-          className="flex items-center gap-6 border-b border-white/[0.08]"
+          className="flex items-center gap-6 border-b border-[var(--hairline)]"
         >
           <NavLink to="/library/playlists" className={tabClass}>
             Playlists
@@ -390,10 +391,40 @@ export function LibraryPage() {
           )}
 
           {mergedLiked.length > 0 ? (
-            <div className="flex flex-col">
-              {mergedLiked.map((track, idx) => (
-                <TrackRow key={track.id} track={track} index={idx} contextQueue={mergedLiked} />
-              ))}
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
+                <p className="text-[13px] text-[var(--text-secondary)] tabular-nums">
+                  {mergedLiked.length} {mergedLiked.length === 1 ? 'song' : 'songs'}
+                </p>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void playTrack(mergedLiked[0], mergedLiked)}
+                    className="inline-flex h-9 items-center gap-2 rounded-full bg-[var(--accent-solid)] px-5 text-[13px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
+                  >
+                    <Play size={14} strokeWidth={1.5} fill="currentColor" />
+                    <span>Play</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const shuffled = [...mergedLiked].sort(() => Math.random() - 0.5);
+                      void playTrack(shuffled[0], shuffled);
+                    }}
+                    className="inline-flex h-9 items-center gap-2 rounded-full bg-white/[0.06] border border-[var(--hairline)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.11] transition-colors"
+                  >
+                    <Shuffle size={14} strokeWidth={1.5} />
+                    <span>Shuffle</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-col">
+                {mergedLiked.map((track, idx) => (
+                  <TrackRow key={track.id} track={track} index={idx} contextQueue={mergedLiked} />
+                ))}
+              </div>
             </div>
           ) : !ytLiked.isPending ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--bg-card)] px-5 py-4">

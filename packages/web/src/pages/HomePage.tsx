@@ -2,6 +2,9 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Loader2, Play, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import headphones3d from '@/assets/3d/headphones.jpg';
+import heart3d from '@/assets/3d/heart.jpg';
+import vinyl3d from '@/assets/3d/vinyl.jpg';
 import { Artwork } from '@/components/Artwork';
 import { useAuthStatus } from '@/components/ConnectDialog';
 import { ShelfSection } from '@/components/ShelfSection';
@@ -44,6 +47,19 @@ function collectTasteSeeds(
   return seeds.slice(0, 6);
 }
 
+function timeGreeting(hour: number, fullName?: string): string {
+  const firstName = fullName?.trim().split(/\s+/)[0];
+  const part = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  return firstName ? `${part}, ${firstName}` : part;
+}
+
+function mixTitleForHour(hour: number): { eyebrow: string; title: string } {
+  if (hour >= 5 && hour < 12) return { eyebrow: 'Made for You', title: 'Get Up! Mix' };
+  if (hour >= 12 && hour < 17) return { eyebrow: 'Made for You', title: 'Focus Flow Mix' };
+  if (hour >= 17 && hour < 22) return { eyebrow: 'Made for You', title: 'Evening Unwind' };
+  return { eyebrow: 'Made for You', title: 'Late Night Mix' };
+}
+
 export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialMood = (searchParams.get('mood') ?? 'all').trim().toLowerCase() || 'all';
@@ -63,6 +79,12 @@ export function HomePage() {
     enabled: Boolean(auth.data?.signedIn),
     queryFn: ({ signal }) => api.library('liked', signal),
     staleTime: 5 * 60_000,
+  });
+
+  const exploreQuery = useQuery({
+    queryKey: ['music', 'explore'],
+    queryFn: ({ signal }) => api.explore(signal),
+    staleTime: 10 * 60_000,
   });
 
   // Sync URL mood query parameter when navigated from Explore / New page
@@ -146,6 +168,147 @@ export function HomePage() {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
 
+  // Dynamic Apple Music-style Top Picks for You (distinct from Quick picks below)
+  const topPicks = useMemo(() => {
+    // Dynamic Apple Music-style Top Picks for You (distinct cards, zero sticker overlays)
+    const cards: Array<{
+      id: string;
+      eyebrow: string;
+      title: string;
+      subtitle: string;
+      variant: 'studio-3d' | 'album-clean' | 'artist-collage';
+      artworkUrl?: string;
+      secondaryArtworks?: string[];
+      asset3d?: string;
+      to?: string;
+      queue?: MediaItem[];
+    }> = [];
+
+    const firstShelfIds = new Set((shelves[0]?.items ?? []).slice(0, 6).map((x) => x.id));
+    const deepDiscovery = shelves
+      .slice(1)
+      .flatMap((s) => s.items)
+      .filter((x) => x.kind === 'song' || x.kind === 'video');
+    const likedPool = [...likedTracks, ...(ytLiked.data?.items ?? [])];
+    const personalPool = [...likedPool, ...recentlyPlayed];
+
+    // 1. Dynamic Time-of-Day Personalized Mix ("Made for You") — Dedicated 3D Studio Card
+    const mixPool: MediaItem[] = [];
+    const seenMix = new Set<string>();
+    for (const item of [...personalPool, ...deepDiscovery, ...(shelves[0]?.items ?? [])]) {
+      if (!item.id || seenMix.has(item.id)) continue;
+      if (item.kind !== 'song' && item.kind !== 'video') continue;
+      seenMix.add(item.id);
+      mixPool.push(item);
+      if (mixPool.length >= 25) break;
+    }
+    if (mixPool.length > 0) {
+      const mixMeta = mixTitleForHour(clientHour);
+      const artistNames = Array.from(
+        new Set(
+          mixPool
+            .map((t) => itemArtistText(t))
+            .filter(Boolean)
+        )
+      ).slice(0, 4);
+      cards.push({
+        id: `made-for-you-${refreshEpoch}`,
+        eyebrow: mixMeta.eyebrow,
+        title: mixMeta.title,
+        subtitle: artistNames.length ? `${artistNames.join(', ')} & more` : 'Personalized mix from your listening',
+        variant: 'studio-3d',
+        asset3d: clientHour >= 12 && clientHour < 17 ? headphones3d : vinyl3d,
+        queue: mixPool,
+      });
+    }
+
+    // 2. Real New Release Album/Single — Clean Full-Bleed Artwork (Zero Stickers)
+    const exploreAlbums = (exploreQuery.data?.shelves ?? [])
+      .flatMap((s) => s.items)
+      .filter((x) => x.kind === 'album' && !firstShelfIds.has(x.id));
+    const shelfAlbums = shelves
+      .flatMap((s) => s.items)
+      .filter((x) => x.kind === 'album' && !firstShelfIds.has(x.id));
+    const releasePool = exploreAlbums.length ? exploreAlbums : shelfAlbums;
+    const pickedRelease = releasePool[refreshEpoch % Math.max(1, Math.min(releasePool.length, 6))];
+    if (pickedRelease) {
+      cards.push({
+        id: `new-release-${pickedRelease.id}`,
+        eyebrow: 'New Release',
+        title: pickedRelease.title,
+        subtitle: itemArtistText(pickedRelease) || 'Fresh album release',
+        variant: 'album-clean',
+        artworkUrl: pickedRelease.artworkUrl,
+        to: `/album/${encodeURIComponent(pickedRelease.id)}`,
+      });
+    }
+
+    // 3. Featuring [Top Artist] & Similar — Apple Music-Style Circular Collage Card
+    const distinctArtistSeeds = personalPool.filter(
+      (t, idx, arr) => t.artists?.[0]?.name && arr.findIndex((x) => x.artists?.[0]?.name === t.artists?.[0]?.name) === idx
+    );
+    const spotlightSeed =
+      distinctArtistSeeds[(refreshEpoch + 1) % Math.max(1, Math.min(distinctArtistSeeds.length, 5))] ??
+      personalPool[0];
+    const spotlightArtist = spotlightSeed?.artists?.[0];
+    if (spotlightSeed && spotlightArtist?.name) {
+      const artistQueue = [
+        spotlightSeed,
+        ...mixPool.filter((t) => t.id !== spotlightSeed.id),
+      ].slice(0, 20);
+      const orbitArtworks = artistQueue
+        .slice(1, 5)
+        .map((t) => t.artworkUrl)
+        .filter((u): u is string => Boolean(u) && u !== spotlightSeed.artworkUrl)
+        .slice(0, 2);
+      cards.push({
+        id: `featuring-${spotlightArtist.id ?? spotlightArtist.name}`,
+        eyebrow: `Featuring ${spotlightArtist.name}`,
+        title: `${spotlightArtist.name} & Similar`,
+        subtitle: `Instant mix inspired by ${spotlightSeed.title}`,
+        variant: 'artist-collage',
+        artworkUrl: spotlightSeed.artworkUrl,
+        secondaryArtworks: orbitArtworks,
+        queue: artistQueue,
+      });
+    }
+
+    // 4. Heavy Rotation / Liked Essentials — Dedicated 3D Frosted Heart Studio Card
+    if (likedPool.length >= 2) {
+      const rotatedLiked = [...likedPool].sort(() => ((refreshEpoch % 2 === 0 ? 1 : -1) * (Math.random() - 0.5)));
+      const likedArtists = Array.from(new Set(rotatedLiked.map((t) => itemArtistText(t)).filter(Boolean))).slice(0, 3);
+      cards.push({
+        id: `heavy-rotation-${refreshEpoch}`,
+        eyebrow: 'Heavy Rotation',
+        title: 'Liked Essentials',
+        subtitle: likedArtists.length ? `${likedArtists.join(', ')} & favorites` : `${likedPool.length} loved tracks`,
+        variant: 'studio-3d',
+        asset3d: heart3d,
+        queue: rotatedLiked.slice(0, 25),
+      });
+    } else {
+      const curatedPlaylist = shelves
+        .slice(1)
+        .flatMap((s) => s.items)
+        .find((x) => (x.kind === 'playlist' || x.kind === 'album') && x.id !== pickedRelease?.id);
+      if (curatedPlaylist) {
+        cards.push({
+          id: `picked-${curatedPlaylist.id}`,
+          eyebrow: 'Picked for You',
+          title: curatedPlaylist.title,
+          subtitle: itemArtistText(curatedPlaylist) || 'Curated collection',
+          variant: 'album-clean',
+          artworkUrl: curatedPlaylist.artworkUrl,
+          to: curatedPlaylist.kind === 'album'
+            ? `/album/${encodeURIComponent(curatedPlaylist.id)}`
+            : `/playlist/${encodeURIComponent(curatedPlaylist.id)}`,
+        });
+      }
+    }
+
+    return cards;
+  }, [shelves, exploreQuery.data, recentlyPlayed, likedTracks, ytLiked.data, clientHour, refreshEpoch]);
+
   useEffect(() => {
     const node = sentinelRef.current;
     if (!node || !hasNextPage) return;
@@ -182,26 +345,28 @@ export function HomePage() {
 
   return (
     <div className="vibe-page-inner pt-20 flex flex-col gap-7 animate-fade-enter">
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4">
-          <h1 className="vibe-heading text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">Home</h1>
+          <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
+            {timeGreeting(clientHour, auth.data?.name)}
+          </h1>
           <button
             type="button"
             onClick={() => setRefreshEpoch((n) => n + 1)}
             disabled={query.isFetching}
+            aria-label="Refresh recommendations"
             title="Refresh recommendations"
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--bg-card)] px-3 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] disabled:opacity-50 transition-colors"
+            className="flex size-8 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-white/8 hover:text-[var(--text-primary)] disabled:opacity-50 transition-colors shrink-0"
           >
-            <RefreshCw size={13} strokeWidth={1.5} className={query.isFetching && !query.isFetchingNextPage ? 'animate-spin' : ''} />
-            <span>Refresh</span>
+            <RefreshCw size={15} strokeWidth={1.5} className={query.isFetching && !query.isFetchingNextPage ? 'animate-spin' : ''} />
           </button>
         </div>
 
-        {/* Mood, Activity & Decades Filter Chips */}
+        {/* Mood, Activity & Decades Filter Strip (borderless, low-chrome) */}
         <div
           role="tablist"
           aria-label="Moods and eras"
-          className="shelf-scroll flex items-center gap-1.5 overflow-x-auto pb-1 -mx-0.5 px-0.5"
+          className="shelf-scroll flex items-center gap-1 overflow-x-auto pb-1 -mx-1 px-1"
         >
           {moodChips.map((chip) => {
             const active = activeMood === chip.id;
@@ -212,10 +377,10 @@ export function HomePage() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectMood(chip.id)}
-                className={`h-8 shrink-0 rounded-full px-3 text-[12.5px] font-medium whitespace-nowrap transition-colors ${
+                className={`h-8 shrink-0 rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
                   active
-                    ? 'bg-[var(--accent-solid)] text-[var(--accent-ink)]'
-                    : 'bg-[var(--bg-card)] border border-[var(--hairline)] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)]'
+                    ? 'bg-white/14 text-[var(--text-primary)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.05]'
                 }`}
               >
                 {chip.label}
@@ -225,38 +390,89 @@ export function HomePage() {
         </div>
       </div>
 
-      {activeMood === 'all' && shelves.length > 0 && shelves[0]!.items.length > 0 && (
+      {activeMood === 'all' && topPicks.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Top Picks for You</h2>
-          <div className="shelf-scroll flex gap-4 overflow-x-auto py-1 px-0.5 -mx-1">
-            {shelves[0]!.items.slice(0, 5).map((item, idx) => {
-              const labels = ['Made for You', 'New Release', 'Picked for You', 'Featuring', 'Discovery'];
-              const label = labels[idx % labels.length];
-              const targetUrl =
-                item.kind === 'album' && item.id
-                  ? `/album/${encodeURIComponent(item.id)}`
-                  : item.kind === 'playlist' && item.id
-                    ? `/playlist/${encodeURIComponent(item.id)}`
-                    : item.kind === 'artist' && item.id
-                      ? `/artist/${encodeURIComponent(item.id)}`
-                      : null;
-
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-1">
+            {topPicks.map((card) => {
               const cardInner = (
-                <div className="flex flex-col gap-1.5 w-[210px] sm:w-[228px] shrink-0 text-left group">
-                  <span className="text-[12px] font-medium text-[var(--text-secondary)] px-0.5 truncate">{label}</span>
-                  <div className="relative aspect-[4/4.6] w-full overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--bg-card)] shadow-[0_12px_32px_rgba(0,0,0,0.28)]">
-                    <Artwork src={item.artworkUrl} alt={item.title} sizeClass="w-full h-full" className="rounded-2xl border-0" />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-3.5 pt-10">
-                      <p className="truncate text-[14px] font-semibold text-white leading-snug">{item.title}</p>
-                      <p className="truncate text-[12px] text-white/75 mt-0.5">{itemArtistText(item) || 'Vibe Selection'}</p>
+                <div className="flex flex-col gap-1.5 w-full min-w-0 text-left group">
+                  <span className="text-[12px] font-medium text-[var(--text-secondary)] px-0.5 truncate">{card.eyebrow}</span>
+                  <div className="relative aspect-[4/4.5] w-full overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[#0a0a0c] shadow-[0_14px_36px_rgba(0,0,0,0.34)]">
+                    {card.variant === 'studio-3d' && card.asset3d && (
+                      <>
+                        <div className="pointer-events-none absolute inset-0 vibe-fluted-columns opacity-25" aria-hidden="true" />
+                        <div className="absolute inset-x-0 top-2 bottom-20 flex items-center justify-center p-4">
+                          <img
+                            src={card.asset3d}
+                            alt=""
+                            className="h-full max-h-[156px] w-auto object-contain vibe-3d-vignette transition-transform duration-500 group-hover:scale-105"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {card.variant === 'album-clean' && card.artworkUrl && (
+                      <img
+                        src={card.artworkUrl}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    )}
+
+                    {card.variant === 'artist-collage' && (
+                      <div className="absolute inset-0 bg-[#141418] flex items-center justify-center pb-16">
+                        {card.artworkUrl && (
+                          <img
+                            src={card.artworkUrl}
+                            alt=""
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover scale-150 blur-3xl opacity-35"
+                          />
+                        )}
+                        <div className="relative flex items-center justify-center">
+                          {card.secondaryArtworks?.[0] && (
+                            <img
+                              src={card.secondaryArtworks[0]}
+                              alt=""
+                              className="absolute -left-10 -top-4 size-14 rounded-full object-cover border border-white/15 shadow-lg transition-transform duration-500 group-hover:-translate-x-1"
+                            />
+                          )}
+                          {card.artworkUrl && (
+                            <img
+                              src={card.artworkUrl}
+                              alt=""
+                              className="relative z-10 size-28 rounded-full object-cover border border-white/20 shadow-[0_16px_40px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:scale-105"
+                            />
+                          )}
+                          {card.secondaryArtworks?.[1] && (
+                            <img
+                              src={card.secondaryArtworks[1]}
+                              alt=""
+                              className="absolute -right-9 bottom-0 size-12 rounded-full object-cover border border-white/15 shadow-lg transition-transform duration-500 group-hover:translate-x-1"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#08080a] via-[#08080a]/85 to-transparent" />
+
+                    <div className="absolute inset-x-0 bottom-0 z-10 p-4 flex items-end justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-[17px] font-semibold tracking-tight text-white leading-tight">{card.title}</p>
+                        <p className="line-clamp-2 text-[12px] text-white/70 mt-1 leading-snug">{card.subtitle}</p>
+                      </div>
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#08080a] opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all shadow-lg">
+                        <Play size={14} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
+                      </span>
                     </div>
                   </div>
                 </div>
               );
 
-              if (targetUrl) {
+              if (card.to) {
                 return (
-                  <Link key={`top-pick-${item.id}-${idx}`} to={targetUrl} className="shrink-0">
+                  <Link key={card.id} to={card.to} className="min-w-0 block">
                     {cardInner}
                   </Link>
                 );
@@ -264,10 +480,10 @@ export function HomePage() {
 
               return (
                 <button
-                  key={`top-pick-${item.id}-${idx}`}
+                  key={card.id}
                   type="button"
-                  onClick={() => void playTrack(item, shelves[0]!.items)}
-                  className="shrink-0"
+                  onClick={() => card.queue && void playTrack(card.queue[0], card.queue)}
+                  className="min-w-0 w-full text-left"
                 >
                   {cardInner}
                 </button>

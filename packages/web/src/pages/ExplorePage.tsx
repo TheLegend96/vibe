@@ -26,7 +26,9 @@ export function ExplorePage() {
 
   return (
     <div className="vibe-page-inner pt-20 flex flex-col gap-9 animate-fade-enter">
-      <h1 className="vibe-heading text-[30px] font-semibold tracking-tight text-[var(--text-primary)]">New</h1>
+      <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
+        New
+      </h1>
 
       {query.isPending && (
         <div className="flex flex-col gap-8">

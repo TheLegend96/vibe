@@ -48,8 +48,8 @@ export function SideDrawer() {
       inert={!isOpen}
       className={
         isOverlay
-          ? 'fixed top-2.5 right-2.5 bottom-2.5 z-40 flex w-[min(340px,calc(100vw-20px))] flex-col rounded-2xl bg-[rgba(18,18,22,0.84)] backdrop-blur-2xl border border-white/[0.14] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_24px_60px_rgba(0,0,0,0.68)] overflow-hidden animate-fade-enter'
-          : `vibe-studio-drawer flex shrink-0 flex-col rounded-2xl bg-[rgba(16,16,20,0.8)] backdrop-blur-2xl border border-white/[0.09] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_14px_40px_rgba(0,0,0,0.45)] overflow-hidden ${
+          ? 'fixed top-2.5 right-2.5 bottom-2.5 z-40 flex w-[min(340px,calc(100vw-20px))] flex-col rounded-2xl bg-[rgba(18,18,22,0.84)] backdrop-blur-2xl border border-white/[0.06] shadow-[0_24px_60px_rgba(0,0,0,0.68)] overflow-hidden animate-fade-enter'
+          : `vibe-studio-drawer flex shrink-0 flex-col rounded-2xl bg-[rgba(16,16,20,0.78)] backdrop-blur-2xl border border-white/[0.06] overflow-hidden ${
               isOpen
                 ? 'w-[320px] my-2.5 mr-2.5 ml-0 opacity-100 translate-x-0'
                 : 'w-0 my-2.5 mr-0 ml-0 opacity-0 translate-x-4 border-transparent pointer-events-none'

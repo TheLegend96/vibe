@@ -1,6 +1,7 @@
 import {
   Bookmark,
   ChevronDown,
+  Disc3,
   Film,
   Heart,
   ListMusic,
@@ -16,6 +17,7 @@ import {
   SkipForward,
   X,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { playerEngine } from '@/audio/playerEngine';
@@ -25,7 +27,7 @@ import { EqualizerStudio } from '@/components/EqualizerStudio';
 import { QueueList } from '@/components/QueueList';
 import { RangeSlider, type ScrubberMarker } from '@/components/RangeSlider';
 import { SyncedLyrics } from '@/components/SyncedLyrics';
-import { formatRemaining, formatTime, isDesktopApp, itemArtistText } from '@/lib/api';
+import { api, formatRemaining, formatTime, isDesktopApp, itemArtistText } from '@/lib/api';
 import { useLibraryStore, usePlayerStore } from '@/state/store';
 import type { UserBestPart } from '@/types';
 
@@ -67,12 +69,37 @@ export function NowPlayingOverlay() {
   const showVideo = Boolean(isOpen && videoEnabled && streamInfo?.videoUrl);
 
   // In Music Video mode, hide side drawer by default so video owns center stage;
-  // in Audio mode, show Lyrics cleanly beside the album sleeve.
+  // in Audio mode, show Lyrics when available, otherwise center the Vinyl stage cleanly.
   const [panelOpen, setPanelOpen] = useState(!videoEnabled);
+  const manualPanelRef = useRef(false);
+
+  const lyricsProbe = useQuery({
+    queryKey: ['lyrics', track?.id],
+    enabled: Boolean(isOpen && track),
+    staleTime: 30 * 60_000,
+    queryFn: ({ signal }) =>
+      api.lyrics(
+        {
+          videoId: track!.id,
+          title: track!.title,
+          artist: track ? itemArtistText(track) : '',
+          durationSec: track?.durationSec,
+        },
+        signal,
+      ),
+  });
 
   useEffect(() => {
+    manualPanelRef.current = false;
     setPanelOpen(!videoEnabled);
-  }, [videoEnabled, isOpen]);
+  }, [videoEnabled, isOpen, track?.id]);
+
+  useEffect(() => {
+    if (videoEnabled || !isOpen || manualPanelRef.current) return;
+    if (tab === 'lyrics' && lyricsProbe.isFetched && !(lyricsProbe.data?.lines?.length)) {
+      setPanelOpen(false);
+    }
+  }, [videoEnabled, isOpen, tab, lyricsProbe.isFetched, lyricsProbe.data]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -117,6 +144,7 @@ export function NowPlayingOverlay() {
 
   const [hoverControls, setHoverControls] = useState(true);
   const [immersiveVideo, setImmersiveVideo] = useState(true);
+  const [vinylMode, setVinylMode] = useState(true);
   const [selectedHeight, setSelectedHeight] = useState<number | null>(null);
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
   const hideTimerRef = useRef<number | null>(null);
@@ -165,6 +193,7 @@ export function NowPlayingOverlay() {
   };
 
   const handleMarkHere = () => {
+    manualPanelRef.current = true;
     const durMs = Math.round((duration || track.durationSec || 0) * 1000);
     saveBestPart(track, { startMs: Math.round(currentTime * 1000) }, durMs);
     setFullScreenTab('best-parts');
@@ -172,6 +201,7 @@ export function NowPlayingOverlay() {
   };
 
   const handleModeTabClick = (targetTab: 'lyrics' | 'queue' | 'moments') => {
+    manualPanelRef.current = true;
     const matchesCurrent = targetTab === 'moments' ? isMomentsTab : tab === targetTab;
     if (matchesCurrent && panelOpen) {
       setPanelOpen(false);
@@ -359,8 +389,9 @@ export function NowPlayingOverlay() {
           <img
             src={track.artworkUrl}
             alt=""
-            className="h-full w-full object-cover scale-125 blur-[110px] brightness-[0.34] saturate-150 transition-opacity duration-500"
+            className="h-full w-full object-cover scale-125 blur-[110px] brightness-[0.38] saturate-150 transition-opacity duration-500"
           />
+          <div className="absolute inset-0 vibe-fluted-columns opacity-55" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/20 to-black/65" />
         </div>
       )}
@@ -693,15 +724,79 @@ export function NowPlayingOverlay() {
           }`}
         >
           <div className="flex flex-col items-center md:items-stretch gap-5 w-full max-w-[380px] md:max-w-[400px] mx-auto">
-            <div className="relative aspect-square w-full max-h-[38vh] md:max-h-[46vh] lg:max-h-none overflow-hidden rounded-2xl bg-black/35 shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
-              <Artwork
-                src={track.artworkUrl}
-                alt={track.title}
-                eager
-                sizeClass="w-full h-full"
-                className={`rounded-2xl border-0 transition-transform duration-700 ${playing ? 'vibe-motion-art' : ''}`}
-              />
-            </div>
+            {vinylMode ? (
+              <div className="group/art relative w-full aspect-[5/4] flex items-center">
+                {/* Spinning Translucent Grooved Vinyl Disc */}
+                <div
+                  className={`absolute right-0 top-1/2 -translate-y-1/2 aspect-square w-[70%] rounded-full border border-white/15 vibe-vinyl-grooves shadow-[0_18px_48px_rgba(0,0,0,0.75)] flex items-center justify-center transition-transform duration-700 ease-out ${
+                    playing ? 'translate-x-0' : '-translate-x-12'
+                  }`}
+                >
+                  <div
+                    className={`relative aspect-square w-[42%] rounded-full overflow-hidden border border-white/25 shadow-inner ${
+                      playing ? 'vibe-vinyl-spin' : 'vibe-vinyl-paused'
+                    }`}
+                  >
+                    <Artwork src={track.artworkUrl} alt="" eager sizeClass="w-full h-full" className="rounded-full border-0" />
+                    <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-3 rounded-full bg-[#0a0a0c] border border-white/30" />
+                  </div>
+                </div>
+
+                {/* Front Album Sleeve */}
+                <div
+                  onClick={() => void togglePlay()}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      void togglePlay();
+                    }
+                  }}
+                  aria-label={playing ? 'Pause playback' : 'Resume playback'}
+                  className="relative z-10 aspect-square w-[72%] cursor-pointer overflow-hidden rounded-2xl bg-black/40 border border-white/10 shadow-[0_24px_64px_rgba(0,0,0,0.75)]"
+                >
+                  <Artwork
+                    src={track.artworkUrl}
+                    alt={track.title}
+                    eager
+                    sizeClass="w-full h-full"
+                    className="rounded-2xl border-0"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setVinylMode(false)}
+                  aria-label="Switch to full cover art"
+                  title="Switch to full cover art"
+                  className="absolute left-2.5 top-2.5 z-20 inline-flex h-7 items-center gap-1 rounded-full vibe-glass px-2.5 text-[11px] font-medium text-white/85 opacity-0 group-hover/art:opacity-100 focus-visible:opacity-100 hover:text-white transition-opacity"
+                >
+                  <Disc3 size={12} strokeWidth={1.6} />
+                  <span>Vinyl</span>
+                </button>
+              </div>
+            ) : (
+              <div className="group/art relative aspect-square w-full max-h-[38vh] md:max-h-[46vh] lg:max-h-none overflow-hidden rounded-2xl bg-black/35 shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
+                <Artwork
+                  src={track.artworkUrl}
+                  alt={track.title}
+                  eager
+                  sizeClass="w-full h-full"
+                  className={`rounded-2xl border-0 transition-transform duration-700 ${playing ? 'vibe-motion-art' : ''}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setVinylMode(true)}
+                  aria-label="Switch to vinyl sleeve mode"
+                  title="Switch to vinyl sleeve mode"
+                  className="absolute left-2.5 top-2.5 z-20 inline-flex h-7 items-center gap-1 rounded-full vibe-glass px-2.5 text-[11px] font-medium text-white/85 opacity-0 group-hover/art:opacity-100 focus-visible:opacity-100 hover:text-white transition-opacity"
+                >
+                  <Disc3 size={12} strokeWidth={1.6} />
+                  <span>Cover</span>
+                </button>
+              </div>
+            )}
 
             {controlsCluster(false)}
           </div>

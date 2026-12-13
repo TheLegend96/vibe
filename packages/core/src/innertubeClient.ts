@@ -199,9 +199,9 @@ const HIDDEN_EXPLORE_MOOD_RE = /\b(hanukkah|chanukah|christmas|kwanzaa|holiday|r
 export type ExploreRegion = 'worldwide' | 'india' | 'usa';
 
 const REGION_EXPLORE_QUERIES: Record<ExploreRegion, { label: string; query: string }> = {
-  worldwide: { label: 'New & Trending Worldwide', query: 'Global Top 50 hits' },
-  india: { label: 'New & Trending in India', query: 'Top Hindi Indie hits India' },
-  usa: { label: 'New & Trending in USA', query: 'Billboard Hot 100 Top US hits' },
+  worldwide: { label: 'New & Trending Worldwide', query: 'Top English Pop hits Global' },
+  india: { label: 'New & Trending in India', query: 'Top Hindi English Indie hits India' },
+  usa: { label: 'New & Trending in USA', query: 'US Top 50 Billboard Hot 100 hits' },
 };
 
 export async function fetchExplore(region: ExploreRegion = 'worldwide'): Promise<ExploreResponse> {

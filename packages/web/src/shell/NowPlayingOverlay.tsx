@@ -1,7 +1,6 @@
 import {
   Bookmark,
   ChevronDown,
-  Disc3,
   Film,
   Heart,
   ListMusic,
@@ -145,7 +144,6 @@ export function NowPlayingOverlay() {
 
   const [hoverControls, setHoverControls] = useState(true);
   const [immersiveVideo, setImmersiveVideo] = useState(true);
-  const [vinylMode, setVinylMode] = useState(true);
   const [selectedHeight, setSelectedHeight] = useState<number | null>(null);
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
   const hideTimerRef = useRef<number | null>(null);
@@ -240,19 +238,20 @@ export function NowPlayingOverlay() {
   );
 
   const controlsCluster = (centeredWide: boolean) => (
-    <div className={`flex flex-col ${centeredWide ? 'gap-2.5 w-full max-w-4xl mx-auto' : 'gap-4'}`}>
+    <div className={`flex flex-col ${centeredWide ? 'gap-2.5 w-full max-w-4xl mx-auto' : 'gap-3.5'}`}>
+      {/* Row 1: Title/Artist + Standardized Quick Actions (identical across Audio, Cover Flow, Video) */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className={centeredWide ? 'flex items-baseline gap-2.5 min-w-0 flex-wrap' : 'flex flex-col gap-0.5 min-w-0'}>
-            <h1 className={`vibe-heading truncate tracking-tight font-semibold text-white ${centeredWide ? 'text-[19px]' : 'text-[22px]'}`}>
+            <h1 className={`vibe-heading truncate tracking-tight font-semibold text-white ${centeredWide ? 'text-[18px]' : 'text-[21px]'}`}>
               {track.title}
             </h1>
-            <div className="flex items-center gap-2 truncate text-[14px] text-white/70">
+            <div className="flex items-center gap-2 truncate text-[13.5px] text-white/70">
               {artistId ? (
                 <Link
                   to={`/artist/${encodeURIComponent(artistId)}`}
                   onClick={() => setFullScreen(false)}
-                  className="inline-flex h-7 items-center truncate hover:text-white hover:underline"
+                  className="inline-flex h-6 items-center truncate hover:text-white hover:underline"
                 >
                   {itemArtistText(track)}
                 </Link>
@@ -269,32 +268,19 @@ export function NowPlayingOverlay() {
             onClick={handleMarkHere}
             title="Save current moment"
             aria-label="Save current moment"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full vibe-glass text-white/80 hover:text-white transition-colors"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white/75 hover:bg-white/[0.14] hover:text-white transition-colors"
           >
             <Bookmark size={15} strokeWidth={1.5} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void toggleVideoMode()}
-            aria-label={videoEnabled ? 'Switch to audio mode' : 'Switch to video mode'}
-            aria-pressed={videoEnabled}
-            title={videoEnabled ? 'Audio mode' : 'Music video'}
-            className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${
-              videoEnabled
-                ? 'bg-white text-[#08080a]'
-                : 'vibe-glass text-white/75 hover:text-white'
-            }`}
-          >
-            <Film size={15} strokeWidth={1.5} />
           </button>
           <button
             type="button"
             onClick={() => toggleLike(track)}
             aria-label={isLiked ? 'Unlike track' : 'Like track'}
             aria-pressed={isLiked}
-            className={`flex size-9 shrink-0 items-center justify-center rounded-full vibe-glass transition-colors ${
-              isLiked ? 'text-white' : 'text-white/75 hover:text-white'
+            className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+              isLiked
+                ? 'bg-white/[0.16] text-white'
+                : 'bg-white/[0.06] text-white/75 hover:bg-white/[0.14] hover:text-white'
             }`}
           >
             <Heart size={15} strokeWidth={1.5} fill={isLiked ? 'currentColor' : 'none'} />
@@ -302,6 +288,7 @@ export function NowPlayingOverlay() {
         </div>
       </div>
 
+      {/* Row 2: Scrubber */}
       <div className="flex flex-col gap-1">
         <RangeSlider
           value={currentTime}
@@ -314,64 +301,134 @@ export function NowPlayingOverlay() {
           activeLoop={activeLoop && activeLoop.videoId === track.id ? activeLoop : null}
           onChange={seekTo}
         />
-        <div className="flex justify-between text-[12px] tabular-nums text-white/55">
+        <div className="flex justify-between text-[11.5px] tabular-nums text-white/55">
           <span>{formatTime(currentTime)}</span>
           <span>{formatRemaining(currentTime, duration)}</span>
         </div>
       </div>
 
-      <div className={`flex items-center justify-center ${centeredWide ? 'gap-4' : 'gap-5 pt-1'}`}>
-        <button
-          type="button"
-          onClick={toggleShuffle}
-          aria-label="Shuffle"
-          aria-pressed={shuffle}
-          className={`flex size-9 items-center justify-center rounded-full transition-colors ${
-            shuffle ? 'vibe-glass-lens text-white' : 'text-white/60 hover:text-white'
-          }`}
-        >
-          <Shuffle size={17} strokeWidth={1.5} />
-        </button>
-        <button
-          type="button"
-          onClick={() => void prevTrack()}
-          aria-label="Previous"
-          className="flex size-10 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
-        >
-          <SkipBack size={22} strokeWidth={1.5} fill="currentColor" />
-        </button>
-        <button
-          type="button"
-          onClick={() => void togglePlay()}
-          aria-label={playing ? 'Pause' : 'Play'}
-          className={`flex items-center justify-center rounded-full bg-[var(--accent-solid)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] active:scale-95 transition-[background-color,transform] ${
-            centeredWide ? 'size-12' : 'size-14'
-          }`}
-        >
-          {playing ? (
-            <Pause size={centeredWide ? 20 : 24} strokeWidth={1.75} fill="currentColor" />
-          ) : (
-            <Play size={centeredWide ? 20 : 24} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
+      {/* Row 3: Standardized 3-Column Bar (Audio/Video Mode | Transport | Stage Controls) */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-0.5">
+        <div className="flex items-center justify-start">
+          <button
+            type="button"
+            onClick={() => void toggleVideoMode()}
+            aria-label={videoEnabled ? 'Switch to audio mode' : 'Switch to music video'}
+            aria-pressed={videoEnabled}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors ${
+              videoEnabled
+                ? 'bg-white text-[#08080a]'
+                : 'bg-white/[0.07] text-white/85 hover:bg-white/[0.14] hover:text-white'
+            }`}
+          >
+            <Film size={13} strokeWidth={1.5} />
+            <span>{videoEnabled ? 'Audio' : 'Video'}</span>
+          </button>
+        </div>
+
+        <div className={`flex items-center justify-center ${centeredWide ? 'gap-3' : 'gap-2.5'}`}>
+          <button
+            type="button"
+            onClick={toggleShuffle}
+            aria-label="Shuffle"
+            aria-pressed={shuffle}
+            className={`flex size-8 items-center justify-center rounded-full transition-colors ${
+              shuffle ? 'bg-white/[0.14] text-white' : 'text-white/60 hover:text-white'
+            }`}
+          >
+            <Shuffle size={15} strokeWidth={1.5} />
+          </button>
+          <button
+            type="button"
+            onClick={() => void prevTrack()}
+            aria-label="Previous"
+            className="flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
+          >
+            <SkipBack size={19} strokeWidth={1.5} fill="currentColor" />
+          </button>
+          <button
+            type="button"
+            onClick={() => void togglePlay()}
+            aria-label={playing ? 'Pause' : 'Play'}
+            className={`flex items-center justify-center rounded-full bg-[var(--accent-solid)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] active:scale-95 transition-[background-color,transform] ${
+              centeredWide ? 'size-11' : 'size-12'
+            }`}
+          >
+            {playing ? (
+              <Pause size={centeredWide ? 19 : 21} strokeWidth={1.75} fill="currentColor" />
+            ) : (
+              <Play size={centeredWide ? 19 : 21} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => void nextTrack(false)}
+            aria-label="Next"
+            className="flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
+          >
+            <SkipForward size={19} strokeWidth={1.5} fill="currentColor" />
+          </button>
+          <button
+            type="button"
+            onClick={cycleRepeat}
+            aria-label="Repeat"
+            className={`flex size-8 items-center justify-center rounded-full transition-colors ${
+              repeat !== 'off' ? 'bg-white/[0.14] text-white' : 'text-white/60 hover:text-white'
+            }`}
+          >
+            <RepeatIcon size={15} strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-end gap-1.5">
+          {videoEnabled && (
+            <>
+              {qualities.length > 0 && (
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setQualityMenuOpen((v) => !v)}
+                    aria-label="Video resolution"
+                    className="inline-flex h-8 items-center rounded-full bg-white/[0.07] px-3 text-[12px] font-medium text-white/85 hover:bg-white/[0.14] hover:text-white transition-colors tabular-nums"
+                  >
+                    <span>{activeHeight ? `${activeHeight}p` : 'Auto'}</span>
+                  </button>
+
+                  {qualityMenuOpen && (
+                    <div className="absolute right-0 bottom-10 z-30 min-w-[104px] rounded-xl border border-white/12 bg-[#141418]/95 p-1 shadow-xl backdrop-blur-xl">
+                      {qualities.map((q) => (
+                        <button
+                          key={q.height}
+                          type="button"
+                          onClick={() => handleSelectQuality(q.height, q.url)}
+                          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] tabular-nums transition-colors ${
+                            activeHeight === q.height
+                              ? 'bg-white text-[#08080a] font-semibold'
+                              : 'text-white/80 hover:bg-white/10 hover:text-white'
+                          }`}
+                        >
+                          <span>{q.height}p</span>
+                          {q.height >= 1080 && <span className="text-[10px] opacity-70">HD</span>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setImmersiveVideo((v) => !v)}
+                aria-label={immersiveVideo ? 'Fit video to window' : 'Fill screen immersively'}
+                title={immersiveVideo ? 'Fit to window' : 'Immersive full-bleed'}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/[0.07] px-3 text-[12px] font-medium text-white/85 hover:bg-white/[0.14] hover:text-white transition-colors"
+              >
+                {immersiveVideo ? <Minimize2 size={13} strokeWidth={1.5} /> : <Maximize2 size={13} strokeWidth={1.5} />}
+                <span>{immersiveVideo ? 'Fit' : 'Fill'}</span>
+              </button>
+            </>
           )}
-        </button>
-        <button
-          type="button"
-          onClick={() => void nextTrack(false)}
-          aria-label="Next"
-          className="flex size-10 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
-        >
-          <SkipForward size={22} strokeWidth={1.5} fill="currentColor" />
-        </button>
-        <button
-          type="button"
-          onClick={cycleRepeat}
-          aria-label="Repeat"
-          className={`flex size-9 items-center justify-center rounded-full transition-colors ${
-            repeat !== 'off' ? 'vibe-glass-lens text-white' : 'text-white/60 hover:text-white'
-          }`}
-        >
-          <RepeatIcon size={17} strokeWidth={1.5} />
-        </button>
+        </div>
       </div>
     </div>
   );
@@ -384,16 +441,40 @@ export function NowPlayingOverlay() {
       data-open={isOpen ? 'true' : 'false'}
       className="vibe-now-playing fixed inset-0 z-50 flex flex-col bg-[#08080a] text-[var(--text-primary)] overflow-hidden"
     >
-      {/* Dynamic Artwork Atmosphere (artwork supplies all color) */}
-      {track.artworkUrl && (
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {/* Living Artwork Atmosphere (soothing slow GPU drift with recognizable artwork echo) */}
+      {track.artworkUrl && !(videoEnabled && playing) && (
+        <div
+          data-playing={playing ? 'true' : 'false'}
+          className="vibe-ambient-backdrop pointer-events-none absolute inset-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          {/* Base ambient color wash anchored to the cover palette */}
           <img
             src={track.artworkUrl}
             alt=""
-            className="h-full w-full object-cover scale-125 blur-[110px] brightness-[0.38] saturate-150 transition-opacity duration-500"
+            className="vibe-bg-field absolute inset-0 h-full w-full object-cover blur-[88px] brightness-[0.38] saturate-[1.35] transition-opacity duration-700"
           />
-          <div className="absolute inset-0 vibe-fluted-columns opacity-55" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/20 to-black/65" />
+
+          {/* Soft visible artwork silhouette drifting calmly behind center stage */}
+          <img
+            src={track.artworkUrl}
+            alt=""
+            className={`vibe-bg-ghost absolute inset-0 h-full w-full object-cover blur-[24px] brightness-[0.54] saturate-[1.2] transition-opacity duration-700 ${
+              playing ? 'opacity-[0.26]' : 'opacity-[0.16]'
+            }`}
+          />
+
+          {/* Counter-orbiting chromatic layer catching soft highlights through fluted glass */}
+          <img
+            src={track.artworkUrl}
+            alt=""
+            className={`vibe-bg-wash absolute inset-0 h-full w-full object-cover blur-[72px] brightness-[0.48] saturate-[1.55] mix-blend-screen transition-opacity duration-700 ${
+              playing ? 'opacity-[0.26]' : 'opacity-[0.14]'
+            }`}
+          />
+
+          <div className="absolute inset-0 vibe-fluted-columns opacity-35" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/22 via-black/18 to-black/68" />
         </div>
       )}
 
@@ -531,174 +612,14 @@ export function NowPlayingOverlay() {
               </div>
             )}
 
-            {/* Hover-Reveal On-Video Controls Overlay */}
+            {/* Hover-Reveal On-Video Controls Overlay (same standardized controlsCluster) */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className={`absolute inset-x-0 bottom-0 z-20 flex flex-col gap-3 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-7 pb-6 pt-16 transition-opacity duration-200 ${
+              className={`absolute inset-x-0 bottom-0 z-20 flex flex-col bg-gradient-to-t from-black/92 via-black/60 to-transparent px-7 pb-6 pt-16 transition-opacity duration-200 ${
                 hoverControls || !playing || qualityMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
             >
-              <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
-                {/* Row 1: Title/Artist + Bookmark & Like */}
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="truncate text-[16px] font-semibold tracking-tight text-white">{track.title}</p>
-                    <p className="truncate text-[13px] text-white/70">{itemArtistText(track)}</p>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleMarkHere}
-                      aria-label="Save moment at current time"
-                      className="flex size-8 items-center justify-center rounded-full text-white/75 hover:bg-white/12 hover:text-white transition-colors"
-                    >
-                      <Bookmark size={16} strokeWidth={1.5} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleLike(track)}
-                      aria-label={isLiked ? 'Unlike track' : 'Like track'}
-                      aria-pressed={isLiked}
-                      className={`flex size-8 items-center justify-center rounded-full transition-colors ${
-                        isLiked ? 'text-[var(--accent)]' : 'text-white/75 hover:bg-white/12 hover:text-white'
-                      }`}
-                    >
-                      <Heart size={16} strokeWidth={1.5} fill={isLiked ? 'currentColor' : 'none'} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Row 2: Scrubber */}
-                <div className="flex flex-col gap-1">
-                  <RangeSlider
-                    value={currentTime}
-                    max={duration || 1}
-                    step={0.25}
-                    alwaysThumb
-                    label="Playback progress"
-                    valueText={`${formatTime(currentTime)} of ${formatTime(duration)}`}
-                    markers={markers}
-                    activeLoop={activeLoop && activeLoop.videoId === track.id ? activeLoop : null}
-                    onChange={seekTo}
-                  />
-                  <div className="flex justify-between text-[11.5px] tabular-nums text-white/55">
-                    <span>{formatTime(currentTime)}</span>
-                    <span>{formatRemaining(currentTime, duration)}</span>
-                  </div>
-                </div>
-
-                {/* Row 3: Unified 3-column bar (Audio/Video | Transport | Resolution & Fit) */}
-                <div className="grid grid-cols-3 items-center gap-2 pt-0.5">
-                  <div className="flex items-center justify-start">
-                    <button
-                      type="button"
-                      onClick={() => void toggleVideoMode()}
-                      aria-label="Switch to audio mode"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/18 transition-colors"
-                    >
-                      <Film size={14} strokeWidth={1.5} />
-                      <span>Audio</span>
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={toggleShuffle}
-                      aria-label="Shuffle"
-                      className={`flex size-8 items-center justify-center rounded-full transition-colors ${
-                        shuffle ? 'bg-white/16 text-white' : 'text-white/60 hover:text-white'
-                      }`}
-                    >
-                      <Shuffle size={15} strokeWidth={1.5} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void prevTrack()}
-                      aria-label="Previous"
-                      className="flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
-                    >
-                      <SkipBack size={20} strokeWidth={1.5} fill="currentColor" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void togglePlay()}
-                      aria-label={playing ? 'Pause' : 'Play'}
-                      className="flex size-11 items-center justify-center rounded-full bg-white text-[#08080a] hover:scale-[1.03] active:scale-[0.98] transition-transform"
-                    >
-                      {playing ? (
-                        <Pause size={19} strokeWidth={1.75} fill="currentColor" />
-                      ) : (
-                        <Play size={19} strokeWidth={1.75} fill="currentColor" className="ml-0.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void nextTrack(false)}
-                      aria-label="Next"
-                      className="flex size-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
-                    >
-                      <SkipForward size={20} strokeWidth={1.5} fill="currentColor" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={cycleRepeat}
-                      aria-label="Repeat"
-                      className={`flex size-8 items-center justify-center rounded-full transition-colors ${
-                        repeat !== 'off' ? 'bg-white/16 text-white' : 'text-white/60 hover:text-white'
-                      }`}
-                    >
-                      <RepeatIcon size={15} strokeWidth={1.5} />
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-end gap-1.5">
-                    {qualities.length > 0 && (
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={() => setQualityMenuOpen((v) => !v)}
-                          aria-label="Video resolution"
-                          className="inline-flex h-8 items-center rounded-lg bg-white/10 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/18 transition-colors tabular-nums"
-                        >
-                          <span>{activeHeight ? `${activeHeight}p` : 'Auto'}</span>
-                        </button>
-
-                        {qualityMenuOpen && (
-                          <div className="absolute right-0 bottom-10 z-30 min-w-[104px] rounded-xl border border-white/12 bg-[#141418]/95 p-1 shadow-xl backdrop-blur-xl">
-                            {qualities.map((q) => (
-                              <button
-                                key={q.height}
-                                type="button"
-                                onClick={() => handleSelectQuality(q.height, q.url)}
-                                className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-[12px] tabular-nums transition-colors ${
-                                  activeHeight === q.height
-                                    ? 'bg-white text-[#08080a] font-semibold'
-                                    : 'text-white/80 hover:bg-white/10 hover:text-white'
-                                }`}
-                              >
-                                <span>{q.height}p</span>
-                                {q.height >= 1080 && <span className="text-[10px] opacity-70">HD</span>}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setImmersiveVideo((v) => !v)}
-                      aria-label={immersiveVideo ? 'Fit video to window' : 'Fill screen immersively'}
-                      title={immersiveVideo ? 'Fit to window' : 'Immersive full-bleed'}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/10 px-2.5 text-[12px] font-medium text-white/90 hover:bg-white/18 transition-colors"
-                    >
-                      {immersiveVideo ? <Minimize2 size={13} strokeWidth={1.5} /> : <Maximize2 size={13} strokeWidth={1.5} />}
-                      <span>{immersiveVideo ? 'Fit' : 'Fill'}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
+              {controlsCluster(true)}
             </div>
           </div>
 
@@ -737,8 +658,7 @@ export function NowPlayingOverlay() {
           }`}
         >
           <div className="flex flex-col items-center md:items-stretch gap-5 w-full max-w-[380px] md:max-w-[400px] mx-auto">
-            {vinylMode ? (
-              <div className="group/art relative w-full aspect-[5/4] flex items-center">
+            <div className="group/art relative w-full aspect-[5/4] flex items-center">
                 {/* Spinning Translucent Grooved Vinyl Disc */}
                 <div
                   className={`absolute right-0 top-1/2 -translate-y-1/2 aspect-square w-[70%] rounded-full border border-white/15 vibe-vinyl-grooves shadow-[0_18px_48px_rgba(0,0,0,0.75)] flex items-center justify-center transition-transform duration-700 ease-out ${
@@ -777,39 +697,7 @@ export function NowPlayingOverlay() {
                     className="rounded-2xl border-0"
                   />
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setVinylMode(false)}
-                  aria-label="Switch to full cover art"
-                  title="Switch to full cover art"
-                  className="absolute left-2.5 top-2.5 z-20 inline-flex h-7 items-center gap-1 rounded-full vibe-glass px-2.5 text-[11px] font-medium text-white/85 opacity-0 group-hover/art:opacity-100 focus-visible:opacity-100 hover:text-white transition-opacity"
-                >
-                  <Disc3 size={12} strokeWidth={1.6} />
-                  <span>Vinyl</span>
-                </button>
               </div>
-            ) : (
-              <div className="group/art relative aspect-square w-full max-h-[38vh] md:max-h-[46vh] lg:max-h-none overflow-hidden rounded-2xl bg-black/35 shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
-                <Artwork
-                  src={track.artworkUrl}
-                  alt={track.title}
-                  eager
-                  sizeClass="w-full h-full"
-                  className={`rounded-2xl border-0 transition-transform duration-700 ${playing ? 'vibe-motion-art' : ''}`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setVinylMode(true)}
-                  aria-label="Switch to vinyl sleeve mode"
-                  title="Switch to vinyl sleeve mode"
-                  className="absolute left-2.5 top-2.5 z-20 inline-flex h-7 items-center gap-1 rounded-full vibe-glass px-2.5 text-[11px] font-medium text-white/85 opacity-0 group-hover/art:opacity-100 focus-visible:opacity-100 hover:text-white transition-opacity"
-                >
-                  <Disc3 size={12} strokeWidth={1.6} />
-                  <span>Cover</span>
-                </button>
-              </div>
-            )}
 
             {controlsCluster(false)}
           </div>

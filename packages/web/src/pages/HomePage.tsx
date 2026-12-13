@@ -47,12 +47,6 @@ function collectTasteSeeds(
   return seeds.slice(0, 6);
 }
 
-function timeGreeting(hour: number, fullName?: string): string {
-  const firstName = fullName?.trim().split(/\s+/)[0];
-  const part = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  return firstName ? `${part}, ${firstName}` : part;
-}
-
 function mixTitleForHour(hour: number): { eyebrow: string; title: string } {
   if (hour >= 5 && hour < 12) return { eyebrow: 'Made for You', title: 'Get Up! Mix' };
   if (hour >= 12 && hour < 17) return { eyebrow: 'Made for You', title: 'Focus Flow Mix' };
@@ -347,8 +341,8 @@ export function HomePage() {
     <div className="vibe-page-inner pt-20 pb-28 flex flex-col gap-10 animate-fade-enter">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4">
-          <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
-            {timeGreeting(clientHour, auth.data?.name)}
+          <h1 className="vibe-heading text-[28px] md:text-[32px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
+            Home
           </h1>
           <button
             type="button"
@@ -578,7 +572,7 @@ export function HomePage() {
           <button
             type="button"
             onClick={() => void query.refetch()}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-3.5 py-2 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-full bg-white/[0.07] px-3.5 py-2 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
           >
             <RefreshCw size={14} strokeWidth={1.5} />
             <span>Retry</span>
@@ -602,7 +596,7 @@ export function HomePage() {
             <button
               type="button"
               onClick={() => void fetchNextPage()}
-              className="inline-flex h-9 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/12 transition-colors"
+              className="inline-flex h-9 items-center rounded-full bg-white/[0.07] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
             >
               Load more
             </button>

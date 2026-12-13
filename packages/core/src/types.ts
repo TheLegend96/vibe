@@ -50,7 +50,7 @@ export interface HomeResponse {
 
 export interface ExploreResponse {
   shelves: Shelf[];
-  moods: Array<{ id: string; title: string; color?: string }>;
+  moods: Array<{ id: string; title: string; color?: string; artworkUrl?: string }>;
 }
 
 export interface SearchResponse {

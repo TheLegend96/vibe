@@ -198,7 +198,7 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
                 <button
                   type="button"
                   onClick={() => setNewPlOpen(true)}
-                  className="flex items-center gap-2.5 rounded-xl border border-dashed border-[var(--hairline)] px-2.5 py-2 text-left text-[12px] text-[var(--text-muted)] hover:border-[var(--hairline-strong)] hover:text-[var(--text-secondary)] transition-colors"
+                  className="flex items-center gap-2.5 rounded-xl bg-white/[0.04] px-2.5 py-2 text-left text-[12px] text-[var(--text-muted)] hover:bg-white/[0.09] hover:text-[var(--text-secondary)] transition-colors"
                 >
                   <Plus size={14} strokeWidth={1.5} />
                   <span>New playlist</span>

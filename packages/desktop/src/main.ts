@@ -221,6 +221,13 @@ function createMainWindow(appUrl: string): void {
 }
 
 app.whenReady().then(async () => {
+  if (!app.isPackaged && process.platform === 'darwin') {
+    try {
+      app.dock?.setIcon(resolve(here, '../build/icon.png'));
+    } catch {
+      // Packaged builds load build/icon.icns automatically.
+    }
+  }
   buildAppMenu();
 
   ipcMain.handle('vibe:open-external', (_event, rawUrl: string) => {

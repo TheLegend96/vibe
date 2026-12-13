@@ -729,12 +729,83 @@ input[type="range"].vibe-range.vibe-range-always::-webkit-slider-thumb {
 .vibe-fluted-columns {
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.045) 0px,
-    rgba(255, 255, 255, 0.01) 18px,
-    rgba(0, 0, 0, 0.14) 36px,
-    rgba(255, 255, 255, 0.03) 54px
+    rgba(255, 255, 255, 0.036) 0px,
+    rgba(255, 255, 255, 0.008) 18px,
+    rgba(0, 0, 0, 0.09) 36px,
+    rgba(255, 255, 255, 0.024) 54px
   );
   backdrop-filter: blur(18px);
+}
+
+/* Slow, soothing multi-layer living album backdrop (GPU transform-only) */
+@keyframes vibe-bg-field-kf {
+  0% {
+    transform: scale(1.22) translate3d(-2%, -1.5%, 0) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.30) translate3d(2%, 1.5%, 0) rotate(2.5deg);
+  }
+  100% {
+    transform: scale(1.22) translate3d(-2%, -1.5%, 0) rotate(0deg);
+  }
+}
+
+@keyframes vibe-bg-ghost-kf {
+  0% {
+    transform: scale(1.06) translate3d(-1.5%, 1%, 0) rotate(-1.2deg);
+  }
+  33% {
+    transform: scale(1.13) translate3d(1.8%, -1.2%, 0) rotate(1.1deg);
+  }
+  66% {
+    transform: scale(1.09) translate3d(0.4%, 1.6%, 0) rotate(-0.4deg);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-1.5%, 1%, 0) rotate(-1.2deg);
+  }
+}
+
+@keyframes vibe-bg-wash-kf {
+  0% {
+    transform: scale(1.34) translate3d(3%, -2%, 0) rotate(174deg);
+  }
+  50% {
+    transform: scale(1.44) translate3d(-3%, 2.5%, 0) rotate(196deg);
+  }
+  100% {
+    transform: scale(1.34) translate3d(3%, -2%, 0) rotate(174deg);
+  }
+}
+
+.vibe-bg-field {
+  animation: vibe-bg-field-kf 32s ease-in-out infinite;
+  will-change: transform;
+}
+
+.vibe-bg-ghost {
+  animation: vibe-bg-ghost-kf 26s ease-in-out infinite;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(ellipse 80% 76% at 50% 46%, rgba(0, 0, 0, 0.9) 18%, rgba(0, 0, 0, 0.42) 56%, transparent 92%);
+  mask-image: radial-gradient(ellipse 80% 76% at 50% 46%, rgba(0, 0, 0, 0.9) 18%, rgba(0, 0, 0, 0.42) 56%, transparent 92%);
+}
+
+.vibe-bg-wash {
+  animation: vibe-bg-wash-kf 38s ease-in-out infinite;
+  will-change: transform;
+}
+
+.vibe-ambient-backdrop[data-playing="false"] .vibe-bg-field,
+.vibe-ambient-backdrop[data-playing="false"] .vibe-bg-ghost,
+.vibe-ambient-backdrop[data-playing="false"] .vibe-bg-wash {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibe-bg-field,
+  .vibe-bg-ghost,
+  .vibe-bg-wash {
+    animation: none;
+  }
 }
 
 /* Spinning vinyl disc animation (paired with Vinyl Sleeve mode in Now Playing) */

@@ -88,7 +88,7 @@ export function UpdatePanel({ inModal = false }: { inModal?: boolean }) {
   });
 
   const status = data?.status ?? 'idle';
-  const currentVersion = data?.currentVersion ?? '2.2.0';
+  const currentVersion = data?.currentVersion ?? '2.7.0';
   const latest = data?.update;
   const errorText = localError ?? data?.error;
 
@@ -153,7 +153,7 @@ export function UpdatePanel({ inModal = false }: { inModal?: boolean }) {
               type="button"
               onClick={() => cancelMut.mutate()}
               disabled={cancelMut.isPending}
-              className="inline-flex h-9 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 text-[13px] font-medium text-[var(--text-secondary)] hover:bg-white/10 hover:text-[var(--text-primary)] transition-colors"
+              className="inline-flex h-9 items-center rounded-full bg-white/[0.07] px-4 text-[13px] font-medium text-[var(--text-secondary)] hover:bg-white/[0.13] hover:text-[var(--text-primary)] transition-colors"
             >
               Cancel
             </button>
@@ -208,7 +208,7 @@ export function UpdatePanel({ inModal = false }: { inModal?: boolean }) {
               type="button"
               onClick={() => checkMut.mutate()}
               disabled={isChecking}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/12 disabled:opacity-50 transition-colors"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.07] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] disabled:opacity-50 transition-colors"
             >
               {isChecking ? <Loader2 size={14} strokeWidth={1.75} className="animate-spin" /> : <RefreshCw size={14} strokeWidth={1.5} />}
               <span>{isChecking ? 'Checking…' : 'Check for updates'}</span>
@@ -288,7 +288,7 @@ export function UpdateDialog() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="inline-flex h-9 items-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10 transition-colors"
+            className="inline-flex h-9 items-center rounded-full bg-white/[0.07] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
           >
             Close
           </button>

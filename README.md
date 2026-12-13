@@ -1,59 +1,95 @@
+<p align="left">
+  <img src="docs/vibe-icon.png" width="84" height="84" alt="Vibe macOS App Icon" align="left" />
+</p>
+
 # Vibe
 
-A clean-room **macOS desktop** music player built from scratch for personal and educational exploration, featuring a **Pure Graphite Liquid Glass** interface, effortless **Saved Moments** bookmarking & looping, boxless floating lyrics, center-stage cinema video, and local range-proxy streaming.
+A clean-room **macOS desktop music player** built from scratch for personal and educational API exploration — featuring a **Pure Graphite Liquid Glass** interface, a subtle animated album-art atmosphere, **3D Cover Flow** queue browsing, **Synced Lyrics**, **1080p Cinema Video**, and one-tap **Saved Moments** section looping.
 
-> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.3.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or [all release files](https://github.com/TheLegend96/vibe/releases)).
+> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.7.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or view [all releases](https://github.com/TheLegend96/vibe/releases)).
 
----
-
-## Screenshots
-
-| Home & Best Parts Studio | Full-Screen Center-Stage Video |
-| --- | --- |
-| ![Vibe Home with collection rail and Studio drawer](docs/screenshots/home-best-parts-studio.png) | ![Vibe Now Playing big centered widescreen music video theater](docs/screenshots/now-playing-video-center.png) |
-
-| Full-Screen Now Playing & Lyrics | Collapsed Rail & Audio EQ |
-| --- | --- |
-| ![Vibe Now Playing with live spectrum, beat markers, and BetterLyrics](docs/screenshots/now-playing-lyrics.png) | ![Vibe compact icon rail and 10-band WebAudio Equalizer](docs/screenshots/collapsed-rail-eq.png) |
-
-| Saved Best Parts Library | Settings & Typography Studio |
-| --- | --- |
-| ![Vibe Library Best parts grouped songs and hooks](docs/screenshots/best-parts-library.png) | ![Vibe Typography Studio, crossfade, and local backup settings](docs/screenshots/settings-typography.png) |
-
-| Laptop Overlay Studio (`1100×760`) | Compact Window Adaptation (`820×640`) |
-| --- | --- |
-| ![Vibe responsive laptop view with overlay Studio drawer](docs/screenshots/responsive-laptop-1100.png) | ![Vibe compact window auto-scaled without overlap](docs/screenshots/responsive-compact-820.png) |
+<br clear="left" />
 
 ---
 
-## Highlights
+## Visual Tour
 
-- **Pure Graphite Liquid Glass Interface**: Optical frosted floating header pills, minimal translucent player bar, native macOS SF Pro typography, and pure dark neutral surfaces so album covers and music videos supply all the color.
-- **Endless Personalized Home Discovery**: Continuous infinite-scroll recommendations (`Quick picks`, `"Because you listened to…"`, similar artists, time-of-day mixes) plus live **Relax**, **Commute**, **Focus**, **Workout**, **Party**, **Sleep**, and **Decades** (`2010s`–`1960s`) filter pills.
-- **Minimal Bottom Player Bar**: Essential playback (`Previous`, `Play`, `Next`), inline scrubber, `Save moment`, `Up Next`, and a compact Volume popover — keeping Lyrics, Shuffle, and Repeat inside immersive **Now Playing**.
-- **Center-Stage Cinema Video & Boxless Lyrics**: Full-screen **Now Playing** floats synced lyrics directly over blurred album art, while toggling **Music Video** opens a centered widescreen `16:9` theater view with collapsible overlays.
-- **One-Tap Saved Moments & Section Looping**: Save favorite parts of any song, jump straight back to them from Home or Library (`Play moments`), loop sections seamlessly, and fine-tune start/end timestamps cleanly when needed.
-- **Simple Settings with Progressive Disclosure**: Clean everyday playback presets (`Sound profile`, `Crossfade`, switches, and JSON backup) with manual **10-Band Equalizer** and **Typography** customization tucked into **Advanced sound & display**.
-- **Auto-Responsive Mac Layout**: CSS container queries adapt cleanly down to `780×540` with isolated macOS window-drag zones, auto-compacting sidebar (`<= 1120px`), and `32–44px` interactive controls.
-- **Self-Contained `Vibe.app` + Built-In In-App Updates**: Packages Electron, React UI, local range streaming proxy, Chromium upstream fetch, 1-click Google OAuth (`~/.vibe/auth.json`), and a GitHub Releases OTA updater (`Settings → Updates` or `Vibe → Check for Updates…`) into a standalone macOS `.dmg` & `.zip`.
+> *Note: GitHub README Markdown disables client-side JavaScript carousels, so the reel below auto-cycles through every screen at a glance, followed by full-resolution views below.*
+
+<p align="center">
+  <img src="docs/screenshots/vibe-tour.gif" alt="Vibe macOS v2.7.0 walkthrough reel across Now Playing, 3D Cover Flow, Lyrics, Video, Home, Explore, Library, and Settings" width="920" />
+</p>
+
+### Inside Now Playing
+
+| Living Album Atmosphere & Vinyl Sleeve | 3D Cover Flow Up Next |
+| --- | --- |
+| ![Now Playing living artwork backdrop and vinyl sleeve](docs/screenshots/now-playing-cover.png) | ![3D Cover Flow Up Next with searchable slide-out queue](docs/screenshots/now-playing-coverflow.png) |
+| *Three-layer GPU artwork backdrop drifts calmly while playing and settles on pause.* | *Scroll or drag horizontally through queued vinyls, with a slide-out search list (`Find in`).* |
+
+| Synced Full-Screen Lyrics | 1080p Center-Stage Cinema Video |
+| --- | --- |
+| ![Synced BetterLyrics scrolling over animated album art](docs/screenshots/now-playing-lyrics.png) | ![Full-bleed widescreen music video theater with Fit and Fill controls](docs/screenshots/now-playing-video.png) |
+| *Large synced typography highlights the current line while past lines fade cleanly back.* | *Switch seamlessly between Audio and Video (`1080p`), toggle `Fit` or full-bleed `Fill`, and hover for auto-hiding controls.* |
+
+### Browsing, Discovery & Settings
+
+| Personalized Home & Quick Picks | Moods & Genres Artwork Grid |
+| --- | --- |
+| ![Home discovery with Top Picks 3D glass cards and Quick picks](docs/screenshots/home-discovery.png) | ![Explore Moods and genres cards with per-category artwork](docs/screenshots/explore-moods.png) |
+| *Continuous discovery rows, category filters (`Relax`, `Focus`, `Decades`), and matte 3D playlist cards.* | *Curated mood and genre rooms paired dynamically with real artwork from each shelf.* |
+
+| Library & YouTube Playlists | Minimal Settings & In-App Updates |
+| --- | --- |
+| ![Library playlists and Saved moments tabs](docs/screenshots/library-view.png) | ![Settings with borderless controls, crossfade, and OTA updates](docs/screenshots/settings-studio.png) |
+| *Inspect synced YouTube playlists, Liked songs, Recently played, and timestamped Saved moments.* | *Sound profiles, crossfade timing, JSON backup, hidden Advanced Equalizer/Typography controls, and 1-click updates.* |
 
 ---
 
-## Install (macOS Apple Silicon)
+## How to Use Vibe on Your Mac
 
-1. Download **`Vibe-2.3.0-arm64.dmg`** directly from [GitHub Releases](https://github.com/TheLegend96/vibe/releases/latest) and drag **Vibe** into `/Applications`.
-2. Because this open-source build uses ad-hoc local signing rather than a paid Apple Developer certificate, clear macOS Gatekeeper quarantine once in Terminal:
+### 1. Install (Apple Silicon `arm64`)
+1. Download [**`Vibe-2.7.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest).
+2. Open the DMG and drag **Vibe** into your **Applications** folder.
+3. Since this open-source build uses ad-hoc signing instead of a paid Apple Developer ID, run this one-time Terminal command so macOS opens it cleanly:
    ```bash
    xattr -cr /Applications/Vibe.app
    ```
-3. Launch **Vibe** from Spotlight or `/Applications`.
+4. Launch **Vibe** from Spotlight (`⌘ Space`) or **Applications**.
 
-### Optional: Sync Playlists & Liked Songs with Google
+### 2. Listen Right Away or Sync Your Library
+- **Instant Playback**: Start playing immediately from **Home**, **New**, or **Search** (`⌘K`) — no account required.
+- **Sync Playlists & Liked Songs (Optional)**: Click **Sign in** in the top-right pill (or **Settings → Account**), select **Continue with Google**, sign in via your default browser with read-only YouTube access (`youtube.readonly`), and return to Vibe.
+- **Stay Up to Date**: Vibe checks GitHub Releases automatically (`Settings → Updates` or **Vibe → Check for Updates…**) to download and apply new releases directly in place.
 
-1. Click **Sign in** in the top bar (or open **Settings → Account**).
-2. Click **Continue with Google** — your default browser opens to sign in and approve read-only YouTube access (`youtube.readonly`), then Vibe connects automatically.
+<details>
+<summary><strong>Keyboard Shortcuts & Quick Controls</strong></summary>
 
-If you build from source without a release DMG, copy `.env.example` to `.env.local` and add a **Desktop app** OAuth Client ID (`VIBE_GOOGLE_CLIENT_ID` / `VIBE_GOOGLE_CLIENT_SECRET`) from Google Cloud Console. A collapsed **Browser cookie (advanced)** option is also available in the modal for age-restricted tracks.
+| Key | Action |
+| --- | --- |
+| `Space` | Play / Pause |
+| `F` | Toggle Full-Screen Now Playing |
+| `V` | Toggle Audio / Music Video mode |
+| `L` | Open / Toggle Synced Lyrics |
+| `B` | Save a Moment at current timestamp |
+| `E` | Open 10-Band Equalizer drawer |
+| `N` / `P` | Next / Previous track |
+| `←` / `→` | Seek `-5s` / `+5s` |
+| `⌘K` or `/` | Jump to Search |
+| `⌘\` | Collapse / Expand sidebar |
+| `?` | Show all shortcuts |
+
+</details>
+
+---
+
+## Key Capabilities
+
+- **Pure Graphite Liquid Glass Chrome**: Borderless hover-fill controls, translucent floating navigation pills, macOS squircle containers (`corner-shape: squircle`), and zero unnecessary strokes or badge noise.
+- **Subtle Living Now Playing Backdrop**: A 3-layer GPU transform-composited backdrop (base color field, soft visible artwork silhouette, and counter-orbiting highlight wash behind subtle fluted glass) that moves while music plays, settles smoothly when paused, and honors Reduced Motion.
+- **3D Apple Cover Flow Queue**: Drag or wheel-flip through queued album art while a floating right-side finder drawer lets you search long queues without shifting the centered vinyl.
+- **One-Tap Saved Moments & Section Loops**: Bookmark favorite hooks from any song, jump straight to saved timestamps (`Play moments`), or loop a section continuously.
+- **Self-Contained Local Engine**: Bundles Electron, the React UI, a local HTTP range-proxy audio/video server, Chromium upstream transport, 10-band WebAudio equalizer, crossfade math, and GitHub OTA updater.
 
 ---
 
@@ -74,6 +110,6 @@ npm run desktop:dist
 ## License, Disclaimer & Credits
 
 Released under the **MIT License** ([LICENSE](LICENSE)) strictly for **educational and personal API experimentation**.  
-This clean-room codebase does not copy proprietary binaries or assets and uses publicly accessible endpoints for testing playback, WebAudio DSP, and responsive desktop UI patterns. It is not affiliated with, endorsed by, or sponsored by YouTube or Google; all audio/video streams, album artwork, lyrics, and trademarks remain the property of their respective copyright holders.
+This clean-room codebase does not copy proprietary binaries or assets and uses publicly accessible endpoints to explore audio playback, WebAudio DSP, and responsive macOS desktop UI design. It is not affiliated with, endorsed by, or sponsored by YouTube or Google; all audio/video streams, album artwork, lyrics, and trademarks remain the property of their respective copyright holders.
 
 Conceptual architecture and visual inspiration credit: **[BitChord](https://github.com/kushagrasinghx/BitChord)** and clean-room **Cadence**.

@@ -56,7 +56,7 @@ export function SearchPage() {
 
   const searchBar = (
     <div className="flex flex-col gap-4">
-      <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
+      <h1 className="vibe-heading text-[28px] md:text-[32px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
         Search
       </h1>
       <div className="relative max-w-xl">
@@ -127,7 +127,7 @@ export function SearchPage() {
                 key={term}
                 type="button"
                 onClick={() => setParams({ q: term })}
-                className="h-9 rounded-full bg-[var(--bg-card)] border border-[var(--hairline)] px-4 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--bg-raised)] hover:text-[var(--text-primary)] transition-colors"
+                className="h-9 rounded-full bg-white/[0.06] px-4 text-[13px] text-[var(--text-secondary)] hover:bg-white/[0.12] hover:text-[var(--text-primary)] transition-colors"
               >
                 {term}
               </button>

@@ -293,7 +293,7 @@ export function ConnectDialog() {
               type="button"
               onClick={() => signOutMutation.mutate()}
               disabled={busy}
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10 disabled:opacity-50 transition-colors"
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-white/[0.07] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] disabled:opacity-50 transition-colors"
             >
               <LogOut size={15} strokeWidth={1.5} />
               Sign out
@@ -330,7 +330,7 @@ export function ConnectDialog() {
                 <button
                   type="button"
                   onClick={() => void openExternalUrl(pendingGoogle.authUrl)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-3.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/10 transition-colors"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.07] px-3.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
                 >
                   <ExternalLink size={13} strokeWidth={1.5} />
                   Reopen browser
@@ -406,7 +406,7 @@ export function ConnectDialog() {
                     type="button"
                     onClick={() => void handlePasteClipboard()}
                     disabled={pasting || busy}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-2.5 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-white/10 hover:text-[var(--text-primary)] disabled:opacity-50 transition-colors"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white/[0.07] px-2.5 text-[12px] font-medium text-[var(--text-secondary)] hover:bg-white/[0.13] hover:text-[var(--text-primary)] disabled:opacity-50 transition-colors"
                   >
                     <ClipboardPaste size={13} strokeWidth={1.5} />
                     Paste clipboard
@@ -430,7 +430,7 @@ export function ConnectDialog() {
                   <button
                     type="submit"
                     disabled={busy || !cookieInput.trim()}
-                    className="inline-flex h-9 items-center justify-center rounded-full border border-[var(--hairline-strong)] bg-[var(--bg-raised)] px-4 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/12 disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                    className="inline-flex h-9 items-center justify-center rounded-full bg-white/[0.07] px-4 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                   >
                     {saveCookieMutation.isPending ? 'Connecting…' : 'Connect cookie'}
                   </button>

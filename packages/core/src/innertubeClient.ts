@@ -6,6 +6,7 @@ import {
   extractHeatmapBestPart,
   mapAlbumDetail,
   mapArtistDetail,
+  mapCarouselShelves,
   mapExploreFeed,
   mapPlaylistDetail,
   mapRawItem,
@@ -191,10 +192,65 @@ export async function fetchHome(options: {
   return fetchHomePage(yt, options);
 }
 
+const moodArtworkCache = new Map<string, { url?: string; at: number }>();
+const MOOD_ART_TTL_MS = 30 * 60_000;
+const HIDDEN_EXPLORE_MOOD_RE = /\b(hanukkah|chanukah|christmas|kwanzaa|holiday|ramadan|diwali|seasonal)\b/i;
+
 export async function fetchExplore(): Promise<ExploreResponse> {
-  const { yt } = await getActiveClient();
+  const { yt, signed } = await getActiveClient();
   const raw = await yt.music.getExplore();
-  return mapExploreFeed(raw as unknown as { sections?: unknown[] });
+  const mapped = mapExploreFeed(raw as unknown as { sections?: unknown[] });
+  const visibleMoods = mapped.moods.filter((m) => !HIDDEN_EXPLORE_MOOD_RE.test(m.title)).slice(0, 20);
+
+  const enrichedMoods = await Promise.all(
+    visibleMoods.map(async (mood) => {
+      const cacheKey = `${signed ? 'signed' : 'guest'}:${mood.id}`;
+      const cached = moodArtworkCache.get(cacheKey);
+      if (cached && Date.now() - cached.at < MOOD_ART_TTL_MS) {
+        return cached.url ? { ...mood, artworkUrl: cached.url } : mood;
+      }
+
+      const [browseId, params] = mood.id.split(':');
+      if (!browseId) return mood;
+
+      try {
+        const res = await Promise.race([
+          yt.actions.execute('/browse', {
+            browseId,
+            ...(params && { params }),
+            client: 'YTMUSIC',
+            parse: true,
+          }),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
+        ]);
+        const parsed = res as {
+          contents_memo?: Map<string, unknown[]>;
+          sections?: unknown[];
+        } | null;
+        const memoShelves = parsed?.contents_memo?.get?.('MusicCarouselShelf');
+        const sections = memoShelves?.length ? memoShelves : (parsed?.sections ?? []);
+        let artUrl: string | undefined;
+        if (Array.isArray(sections) && sections.length) {
+          const shelves = mapCarouselShelves(sections, `mood-${mood.title}`);
+          for (const s of shelves) {
+            const found = s.items.find((i) => i.artworkUrl);
+            if (found?.artworkUrl) {
+              artUrl = found.artworkUrl;
+              break;
+            }
+          }
+        }
+        if (parsed !== null) {
+          moodArtworkCache.set(cacheKey, { url: artUrl, at: Date.now() });
+        }
+        return artUrl ? { ...mood, artworkUrl: artUrl } : mood;
+      } catch {
+        return mood;
+      }
+    }),
+  );
+
+  return { shelves: mapped.shelves, moods: enrichedMoods };
 }
 
 export async function fetchSearch(query: string): Promise<SearchResponse> {

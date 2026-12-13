@@ -75,7 +75,7 @@ export function SettingsPage() {
 
   return (
     <div className="vibe-page-inner max-w-2xl pt-20 pb-8 flex flex-col gap-7 animate-fade-enter">
-      <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">Settings</h1>
+      <h1 className="vibe-heading text-[28px] md:text-[32px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">Settings</h1>
 
       {/* Account */}
       <section className="flex flex-col gap-2.5">
@@ -99,7 +99,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={() => setAuthModalOpen(true)}
-            className="shrink-0 h-9 rounded-full bg-white/[0.06] border border-[var(--hairline)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.11] transition-colors"
+            className="shrink-0 h-9 rounded-full bg-white/[0.07] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
           >
             {auth.data?.signedIn ? 'Manage' : 'Sign in'}
           </button>
@@ -192,7 +192,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={handleExport}
-              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-3.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-white/[0.07] px-3.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
             >
               <Download size={14} strokeWidth={1.5} />
               <span>Export</span>
@@ -207,7 +207,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-3.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 h-9 rounded-full bg-white/[0.07] px-3.5 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
             >
               <Upload size={14} strokeWidth={1.5} />
               <span>Import</span>
@@ -241,7 +241,7 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => toggleSidePanel('eq')}
-                className="inline-flex items-center gap-1.5 h-8 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-3 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/12 transition-colors"
+                className="inline-flex items-center gap-1.5 h-8 rounded-full bg-white/[0.07] px-3 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
               >
                 <SlidersHorizontal size={13} strokeWidth={1.5} />
                 <span>Open 10-band equalizer</span>
@@ -303,10 +303,10 @@ export function SettingsPage() {
                     key={p.id}
                     type="button"
                     onClick={() => setTypographyPreset(p.id)}
-                    className={`rounded-xl border p-2.5 text-left transition-colors ${
+                    className={`rounded-xl p-2.5 text-left transition-colors ${
                       active
-                        ? 'vibe-glass-lens border-white/25'
-                        : 'bg-[var(--bg-page)]/60 border-[var(--hairline)] hover:bg-white/5'
+                        ? 'vibe-glass-lens text-[var(--text-primary)]'
+                        : 'bg-white/[0.04] hover:bg-white/[0.09]'
                     }`}
                   >
                     <div className="text-[12.5px] font-medium text-[var(--text-primary)]">{p.label}</div>
@@ -416,7 +416,7 @@ export function SettingsPage() {
       </section>
 
       <div className="px-1 text-[12px] text-[var(--text-muted)]">
-        Vibe {updateState?.currentVersion ?? '2.2.0'} · MIT License
+        Vibe {updateState?.currentVersion ?? '2.7.0'} · MIT License
       </div>
     </div>
   );

@@ -133,16 +133,16 @@ export function SyncedLyrics({ fullScreen = false }: { fullScreen?: boolean }) {
                 type="button"
                 onClick={() => synced && seekTo(line.startMs / 1000)}
                 disabled={!synced}
-                className={`block flex-1 text-left rounded-xl px-2 py-1 min-h-9 transition-[color,opacity,transform] duration-200 ${
-                  fullScreen ? 'text-[26px] md:text-[30px] leading-[1.34] font-semibold tracking-tight' : 'text-[16px] leading-[1.42] font-medium'
+                className={`block flex-1 text-left rounded-xl px-2 py-1.5 min-h-9 transition-[color,opacity,transform] duration-300 ${
+                  fullScreen ? 'text-[30px] md:text-[36px] leading-[1.26] font-semibold tracking-tight' : 'text-[16px] leading-[1.42] font-medium'
                 } ${
                   !synced
                     ? 'text-[var(--text-primary)] cursor-default'
                     : isActive
                       ? 'text-white opacity-100'
                       : isPast
-                        ? 'text-white opacity-35 hover:opacity-80'
-                        : 'text-white opacity-32 hover:opacity-80'
+                        ? 'text-white opacity-[0.12] hover:opacity-50'
+                        : 'text-white opacity-45 hover:opacity-85'
                 }`}
               >
                 {line.words?.length ? (

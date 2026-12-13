@@ -106,7 +106,7 @@ export function ArtistPage() {
                 onClick={() => handlePlayAll(true)}
                 disabled={!artist.topSongs.length}
                 aria-label="Shuffle artist songs"
-                className="inline-flex items-center justify-center size-9 rounded-full bg-white/12 backdrop-blur-md border border-white/15 text-white hover:bg-white/20 disabled:opacity-40 transition-colors"
+                className="inline-flex items-center justify-center size-9 rounded-full bg-white/[0.10] backdrop-blur-md text-white hover:bg-white/[0.18] disabled:opacity-40 transition-colors"
               >
                 <Shuffle size={15} strokeWidth={1.5} />
               </button>

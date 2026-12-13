@@ -90,7 +90,7 @@ export function LibraryPage() {
     <div className="vibe-page-inner pt-20 flex flex-col gap-6 animate-fade-enter">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4">
-          <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">Library</h1>
+          <h1 className="vibe-heading text-[28px] md:text-[32px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">Library</h1>
           {tab === 'playlists' && (
             <button
               type="button"
@@ -134,7 +134,7 @@ export function LibraryPage() {
             <button
               type="button"
               onClick={() => void playBestPartEntries(allEntries, 0, true)}
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/10 transition-colors"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-white/[0.07] text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
             >
               <Shuffle size={14} strokeWidth={1.5} />
               <span>Shuffle</span>
@@ -209,7 +209,7 @@ export function LibraryPage() {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="h-8 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-3.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/10"
+                className="h-8 rounded-full bg-white/[0.07] px-3.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
               >
                 Reconnect
               </button>
@@ -379,7 +379,7 @@ export function LibraryPage() {
               <button
                 type="button"
                 onClick={() => setAuthModalOpen(true)}
-                className="h-8 rounded-full bg-[var(--bg-raised)] border border-[var(--hairline-strong)] px-3.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/10"
+                className="h-8 rounded-full bg-white/[0.07] px-3.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
               >
                 Reconnect
               </button>
@@ -412,7 +412,7 @@ export function LibraryPage() {
                       const shuffled = [...mergedLiked].sort(() => Math.random() - 0.5);
                       void playTrack(shuffled[0], shuffled);
                     }}
-                    className="inline-flex h-9 items-center gap-2 rounded-full bg-white/[0.06] border border-[var(--hairline)] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.11] transition-colors"
+                    className="inline-flex h-9 items-center gap-2 rounded-full bg-white/[0.07] px-4 text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] transition-colors"
                   >
                     <Shuffle size={14} strokeWidth={1.5} />
                     <span>Shuffle</span>

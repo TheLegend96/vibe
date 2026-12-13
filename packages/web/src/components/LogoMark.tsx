@@ -8,10 +8,10 @@ export function LogoMark({ size = 22, className = '' }: { size?: number; classNa
       aria-hidden="true"
       className={`shrink-0 text-[var(--text-primary)] select-none ${className}`}
     >
-      <rect x="3" y="8" width="2.5" height="8" rx="1.25" fill="currentColor" opacity="0.55" />
-      <rect x="7.5" y="4.5" width="2.5" height="15" rx="1.25" fill="currentColor" opacity="0.88" />
-      <rect x="12" y="7" width="2.5" height="13" rx="1.25" fill="currentColor" />
-      <rect x="16.5" y="4" width="2.5" height="13" rx="1.25" fill="currentColor" opacity="0.72" />
+      <rect x="3.5" y="7.5" width="2.8" height="9" rx="1.4" fill="currentColor" opacity="0.56" />
+      <rect x="8.2" y="3" width="2.8" height="17.5" rx="1.4" fill="currentColor" opacity="0.84" />
+      <rect x="13" y="5.2" width="2.8" height="15.3" rx="1.4" fill="currentColor" />
+      <rect x="17.7" y="2.6" width="2.8" height="15.3" rx="1.4" fill="currentColor" opacity="0.88" />
     </svg>
   );
 }

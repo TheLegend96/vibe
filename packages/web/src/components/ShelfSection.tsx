@@ -37,7 +37,7 @@ export function ShelfSection({ shelf }: { shelf: Shelf }) {
             type="button"
             onClick={() => scrollByAmount(-1)}
             aria-label={`Scroll ${shelf.title} left`}
-            className="flex size-8 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors"
+            className="flex size-8 items-center justify-center rounded-full bg-white/[0.04] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.10] transition-colors"
           >
             <ChevronLeft size={16} strokeWidth={1.5} />
           </button>
@@ -45,7 +45,7 @@ export function ShelfSection({ shelf }: { shelf: Shelf }) {
             type="button"
             onClick={() => scrollByAmount(1)}
             aria-label={`Scroll ${shelf.title} right`}
-            className="flex size-8 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-raised)] transition-colors"
+            className="flex size-8 items-center justify-center rounded-full bg-white/[0.04] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.10] transition-colors"
           >
             <ChevronRight size={16} strokeWidth={1.5} />
           </button>

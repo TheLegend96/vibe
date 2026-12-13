@@ -73,7 +73,7 @@ export function PlaylistPage() {
                   const shuffled = [...tracks].sort(() => Math.random() - 0.5);
                   void playTrack(shuffled[0], shuffled);
                 }}
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-white/[0.06] border border-[var(--hairline)] text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.11] disabled:opacity-40 transition-colors"
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-white/[0.07] text-[13px] font-medium text-[var(--text-primary)] hover:bg-white/[0.13] disabled:opacity-40 transition-colors"
               >
                 <Shuffle size={14} strokeWidth={1.5} />
                 <span>Shuffle</span>
@@ -86,7 +86,7 @@ export function PlaylistPage() {
                     viewNavigate(navigate, '/library/playlists');
                   }}
                   aria-label="Delete playlist"
-                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-[var(--hairline)] text-[13px] text-[var(--text-secondary)] hover:text-red-400 hover:bg-white/6"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-[13px] text-[var(--text-secondary)] hover:text-red-400 hover:bg-white/[0.08] transition-colors"
                 >
                   <Trash2 size={14} strokeWidth={1.5} />
                   <span>Delete</span>

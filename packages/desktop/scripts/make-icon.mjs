@@ -55,8 +55,8 @@ const innerDefsAndBody = `
     <rect x="102" y="102" width="820" height="820" rx="184" stroke="url(#rim)" stroke-width="4"/>
   </g>`;
 
-// macOS Dock / Finder icon (824x824 squircle centered on 1024x1024 canvas)
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">${innerDefsAndBody}
+// Full-bleed edge-to-edge 1024x1024 icon so macOS clips cleanly without adding a white border
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="100 100 824 824" fill="none">${innerDefsAndBody}
 </svg>`;
 
 // Tightly-cropped icon for web favicon and GitHub README (no outer Dock margin)

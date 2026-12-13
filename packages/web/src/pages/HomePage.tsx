@@ -77,7 +77,7 @@ export function HomePage() {
 
   const exploreQuery = useQuery({
     queryKey: ['music', 'explore'],
-    queryFn: ({ signal }) => api.explore(signal),
+    queryFn: ({ signal }) => api.explore('worldwide', signal),
     staleTime: 10 * 60_000,
   });
 

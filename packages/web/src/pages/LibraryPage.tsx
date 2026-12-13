@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, ListMusic, Pause, Play, Plus, Shuffle, Trash2 } from 'lucide-react';
+import { Bookmark, Disc3, LayoutGrid, ListMusic, Pause, Play, Plus, Shuffle, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate, useParams } from 'react-router';
 import { Artwork } from '@/components/Artwork';
@@ -7,6 +7,7 @@ import { useAuthStatus } from '@/components/ConnectDialog';
 import { MediaCard } from '@/components/MediaCard';
 import { Modal } from '@/components/Modal';
 import { TrackRow } from '@/components/TrackRow';
+import { VinylCrate, type VinylCrateItem } from '@/components/VinylCrate';
 import { api, formatTime, itemArtistText } from '@/lib/api';
 import { viewNavigate } from '@/lib/viewTransition';
 import { buildSavedBestPartEntries, formatRangeMs } from '@/state/bestPartsMath';
@@ -34,6 +35,7 @@ export function LibraryPage() {
   const setAuthModalOpen = usePlayerStore((s) => s.setAuthModalOpen);
 
   const [creating, setCreating] = useState(false);
+  const [crateView, setCrateView] = useState(false);
   const [name, setName] = useState('');
 
   const ytLiked = useQuery({
@@ -92,14 +94,42 @@ export function LibraryPage() {
         <div className="flex items-center justify-between gap-4">
           <h1 className="vibe-heading text-[28px] md:text-[32px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">Library</h1>
           {tab === 'playlists' && (
-            <button
-              type="button"
-              onClick={() => setCreating(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-3.5 text-[12.5px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
-            >
-              <Plus size={14} strokeWidth={1.75} />
-              <span>New playlist</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex items-center rounded-full bg-white/[0.06] p-0.5" role="group" aria-label="Playlist layout">
+                <button
+                  type="button"
+                  onClick={() => setCrateView(false)}
+                  aria-pressed={!crateView}
+                  title="Grid view"
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors ${
+                    !crateView ? 'bg-white/[0.14] text-white' : 'text-[var(--text-secondary)] hover:text-white'
+                  }`}
+                >
+                  <LayoutGrid size={13} strokeWidth={1.5} />
+                  <span>Grid</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCrateView(true)}
+                  aria-pressed={crateView}
+                  title="3D Vinyl Crate view"
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12px] font-medium transition-colors ${
+                    crateView ? 'bg-white/[0.14] text-white' : 'text-[var(--text-secondary)] hover:text-white'
+                  }`}
+                >
+                  <Disc3 size={13} strokeWidth={1.5} />
+                  <span>Crate</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreating(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-3.5 text-[12.5px] font-medium text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors"
+              >
+                <Plus size={14} strokeWidth={1.75} />
+                <span>New playlist</span>
+              </button>
+            </div>
           )}
         </div>
         <nav
@@ -220,6 +250,26 @@ export function LibraryPage() {
             <p className="text-[13px] text-[var(--text-muted)]">Loading your YouTube playlists…</p>
           )}
 
+          {crateView ? (
+            <VinylCrate
+              items={[
+                ...localPlaylists.map<VinylCrateItem>((pl) => ({
+                  id: pl.id,
+                  title: pl.name,
+                  subtitle: `${pl.tracks.length} ${pl.tracks.length === 1 ? 'song' : 'songs'}`,
+                  artworkUrl: pl.tracks[0]?.artworkUrl,
+                  to: `/playlist/${encodeURIComponent(pl.id)}`,
+                })),
+                ...(ytPlaylists.data?.items ?? []).map<VinylCrateItem>((pl) => ({
+                  id: pl.id,
+                  title: pl.title,
+                  subtitle: pl.subtitle || 'YouTube Playlist',
+                  artworkUrl: pl.artworkUrl,
+                  to: `/playlist/${encodeURIComponent(pl.id)}`,
+                })),
+              ]}
+            />
+          ) : (
           <div className="vibe-auto-grid">
             {localPlaylists.map((pl) => (
               <Link
@@ -247,6 +297,7 @@ export function LibraryPage() {
               <MediaCard key={item.id} item={item} />
             ))}
           </div>
+          )}
 
           {!auth.data?.signedIn && !localPlaylists.length && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--bg-card)] px-5 py-4">

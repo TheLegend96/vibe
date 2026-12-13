@@ -416,7 +416,7 @@ export function SettingsPage() {
       </section>
 
       <div className="px-1 text-[12px] text-[var(--text-muted)]">
-        Vibe {updateState?.currentVersion ?? '2.7.0'} · MIT License
+        VYBE Music {updateState?.currentVersion ?? '2.8.0'} · MIT License
       </div>
     </div>
   );

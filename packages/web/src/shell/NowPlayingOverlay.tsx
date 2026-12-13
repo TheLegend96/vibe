@@ -279,7 +279,7 @@ export function NowPlayingOverlay() {
             aria-pressed={isLiked}
             className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${
               isLiked
-                ? 'bg-white/[0.16] text-white'
+                ? 'bg-[#a78bfa]/15 text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.38)]'
                 : 'bg-white/[0.06] text-white/75 hover:bg-white/[0.14] hover:text-white'
             }`}
           >
@@ -332,11 +332,14 @@ export function NowPlayingOverlay() {
             onClick={toggleShuffle}
             aria-label="Shuffle"
             aria-pressed={shuffle}
-            className={`flex size-8 items-center justify-center rounded-full transition-colors ${
-              shuffle ? 'bg-white/[0.14] text-white' : 'text-white/60 hover:text-white'
+            className={`relative flex size-8 items-center justify-center rounded-full transition-colors ${
+              shuffle
+                ? 'text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.42)]'
+                : 'text-white/60 hover:text-white'
             }`}
           >
             <Shuffle size={15} strokeWidth={1.5} />
+            {shuffle && <span className="absolute bottom-1 size-1 rounded-full bg-[#a78bfa]" aria-hidden="true" />}
           </button>
           <button
             type="button"
@@ -372,11 +375,14 @@ export function NowPlayingOverlay() {
             type="button"
             onClick={cycleRepeat}
             aria-label="Repeat"
-            className={`flex size-8 items-center justify-center rounded-full transition-colors ${
-              repeat !== 'off' ? 'bg-white/[0.14] text-white' : 'text-white/60 hover:text-white'
+            className={`relative flex size-8 items-center justify-center rounded-full transition-colors ${
+              repeat !== 'off'
+                ? 'text-[#a78bfa] drop-shadow-[0_0_8px_rgba(167,139,250,0.42)]'
+                : 'text-white/60 hover:text-white'
             }`}
           >
             <RepeatIcon size={15} strokeWidth={1.5} />
+            {repeat !== 'off' && <span className="absolute bottom-1 size-1 rounded-full bg-[#a78bfa]" aria-hidden="true" />}
           </button>
         </div>
 

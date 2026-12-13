@@ -55,15 +55,6 @@ export function CoverFlowQueue() {
     [clearHideTimer],
   );
 
-  const revealFinderTemporarily = useCallback(() => {
-    setDrawerOpen(true);
-    if (!pointerInsideRef.current && !searchFocusedRef.current && !filterRef.current.trim()) {
-      scheduleAutoTuck(SCROLL_GRACE_MS);
-    } else {
-      clearHideTimer();
-    }
-  }, [scheduleAutoTuck, clearHideTimer]);
-
   useEffect(() => {
     return () => clearHideTimer();
   }, [clearHideTimer]);
@@ -102,11 +93,10 @@ export function CoverFlowQueue() {
     });
   };
 
-  // Smooth delta-accumulated scrolling: avoids jerky jumps and never moves the Cover Flow box horizontally
+  // Smooth delta-accumulated scrolling: avoids jerky jumps and never opens the queue drawer unprompted
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     const primaryDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (Math.abs(primaryDelta) < 2) return;
-    revealFinderTemporarily();
     wheelAccumRef.current += primaryDelta;
     if (Math.abs(wheelAccumRef.current) >= WHEEL_THRESHOLD) {
       const dir = wheelAccumRef.current > 0 ? 1 : -1;
@@ -126,7 +116,6 @@ export function CoverFlowQueue() {
     if (Math.abs(dx) >= 44) {
       draggedRef.current = true;
       dragStartXRef.current = e.clientX;
-      revealFinderTemporarily();
       stepFocus(dx < 0 ? 1 : -1);
     }
   };
@@ -271,20 +260,18 @@ export function CoverFlowQueue() {
             {itemArtistText(focusedTrack)}
           </p>
 
-          <div className="flex items-center gap-2.5 pt-2 text-[11.5px] text-white/40">
-            <span>Scroll or drag to flip</span>
-            <span aria-hidden="true">·</span>
+          <div className="flex items-center justify-center pt-3">
             <button
               type="button"
               onClick={() => {
-                pointerInsideRef.current = false;
+                clearHideTimer();
                 setDrawerOpen((open) => !open);
-                if (!drawerOpen) scheduleAutoTuck(SCROLL_GRACE_MS);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-2.5 py-1 text-[11.5px] font-medium text-white/75 hover:bg-white/[0.14] hover:text-white transition-colors"
+              aria-expanded={drawerOpen}
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-white/[0.11] px-4 text-[13px] font-medium text-white hover:bg-white/[0.18] transition-colors"
             >
-              <Search size={11} strokeWidth={1.6} />
-              <span>Find in {queue.length}</span>
+              <Search size={14} strokeWidth={1.6} />
+              <span>Search queue · {queue.length} {queue.length === 1 ? 'song' : 'songs'}</span>
             </button>
           </div>
         </div>

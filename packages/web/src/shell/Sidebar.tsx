@@ -93,8 +93,8 @@ export function Sidebar({ onOpenShortcuts }: SidebarProps) {
           >
             <LogoMark size={20} />
             {!isCompact && (
-              <span className="vibe-heading text-[17px] font-semibold tracking-tight text-[var(--text-primary)]">
-                Vibe
+              <span className="vibe-heading text-[16px] font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap">
+                VYBE Music
               </span>
             )}
           </NavLink>

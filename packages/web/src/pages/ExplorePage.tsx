@@ -1,7 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { ShelfSection } from '@/components/ShelfSection';
 import { api } from '@/lib/api';
+
+type ExploreRegion = 'worldwide' | 'india' | 'usa';
+
+const REGION_OPTIONS: Array<{ id: ExploreRegion; label: string }> = [
+  { id: 'worldwide', label: 'Worldwide' },
+  { id: 'india', label: 'India' },
+  { id: 'usa', label: 'USA' },
+];
 
 const HOME_MOOD_LINK_MAP: Record<string, string> = {
   chill: 'relax',
@@ -29,9 +38,10 @@ const MOOD_TONES = [
 ];
 
 export function ExplorePage() {
+  const [region, setRegion] = useState<ExploreRegion>('worldwide');
   const query = useQuery({
-    queryKey: ['music', 'explore'],
-    queryFn: ({ signal }) => api.explore(signal),
+    queryKey: ['music', 'explore', region],
+    queryFn: ({ signal }) => api.explore(region, signal),
     staleTime: 5 * 60_000,
   });
 
@@ -41,9 +51,28 @@ export function ExplorePage() {
 
   return (
     <div className="vibe-page-inner pt-20 pb-28 flex flex-col gap-11 animate-fade-enter">
-      <h1 className="vibe-heading text-[28px] md:text-[32px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
-        New
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="vibe-heading text-[28px] md:text-[32px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
+          New
+        </h1>
+        <div className="inline-flex items-center rounded-full bg-white/[0.06] p-0.5" role="group" aria-label="New music region">
+          {REGION_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setRegion(opt.id)}
+              aria-pressed={region === opt.id}
+              className={`h-8 rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+                region === opt.id
+                  ? 'bg-white/[0.14] text-white'
+                  : 'text-[var(--text-secondary)] hover:text-white'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {query.isPending && (
         <div className="flex flex-col gap-8">

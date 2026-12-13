@@ -76,12 +76,13 @@
   --text-secondary: rgba(245, 245, 247, 0.68);
   --text-muted: rgba(245, 245, 247, 0.44);
 
-  /* Crisp White Control Accent on Dark Graphite */
-  --accent: #f5f5f7;
+  /* Subtle Muted Violet Accent for active micro-states + Crisp White Primary Controls */
+  --accent: #a78bfa;
+  --accent-glow: rgba(167, 139, 250, 0.38);
   --accent-solid: #f5f5f7;
   --accent-hover: #ffffff;
   --accent-ink: #0a0a0c;
-  --accent-soft: rgba(255, 255, 255, 0.13);
+  --accent-soft: rgba(167, 139, 250, 0.14);
 
   /* Ultra-fine Hairlines & Specular Glass Rim */
   --hairline: rgba(255, 255, 255, 0.055);
@@ -422,7 +423,7 @@ input[type="range"].vibe-range {
   --slider-track-size: 4px;
   --slider-thumb-size: 12px;
   --slider-track-color: rgba(241, 239, 247, 0.16);
-  --slider-fill-color: var(--text-primary);
+  --slider-fill-color: var(--accent);
   --slider-thumb-color: var(--text-primary);
   --attr-min: 0;
   --attr-max: 100;

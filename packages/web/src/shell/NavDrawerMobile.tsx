@@ -136,7 +136,7 @@ export function NavDrawerMobile({ open, onClose, onOpenShortcuts }: NavDrawerMob
             <div className={`flex items-center justify-between ${desktop ? 'pt-8' : 'pt-2'}`}>
               <button type="button" onClick={() => navGo('/home')} className="flex h-9 items-center gap-2.5 px-1 rounded-lg">
                 <LogoMark size={20} />
-                <span className="vibe-heading text-[17px] font-semibold tracking-tight">Vibe</span>
+                <span className="vibe-heading text-[16px] font-semibold tracking-tight">VYBE Music</span>
               </button>
               <button
                 type="button"

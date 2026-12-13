@@ -196,11 +196,33 @@ const moodArtworkCache = new Map<string, { url?: string; at: number }>();
 const MOOD_ART_TTL_MS = 30 * 60_000;
 const HIDDEN_EXPLORE_MOOD_RE = /\b(hanukkah|chanukah|christmas|kwanzaa|holiday|ramadan|diwali|seasonal)\b/i;
 
-export async function fetchExplore(): Promise<ExploreResponse> {
+export type ExploreRegion = 'worldwide' | 'india' | 'usa';
+
+const REGION_EXPLORE_QUERIES: Record<ExploreRegion, { label: string; query: string }> = {
+  worldwide: { label: 'New & Trending Worldwide', query: 'Global Top 50 hits' },
+  india: { label: 'New & Trending in India', query: 'Top Hindi Indie hits India' },
+  usa: { label: 'New & Trending in USA', query: 'Billboard Hot 100 Top US hits' },
+};
+
+export async function fetchExplore(region: ExploreRegion = 'worldwide'): Promise<ExploreResponse> {
   const { yt, signed } = await getActiveClient();
-  const raw = await yt.music.getExplore();
+  const regionSpec = REGION_EXPLORE_QUERIES[region] ?? REGION_EXPLORE_QUERIES.worldwide;
+  const [raw, regionalSearch] = await Promise.all([
+    yt.music.getExplore(),
+    yt.music.search(regionSpec.query).catch(() => null),
+  ]);
   const mapped = mapExploreFeed(raw as unknown as { sections?: unknown[] });
   const visibleMoods = mapped.moods.filter((m) => !HIDDEN_EXPLORE_MOOD_RE.test(m.title)).slice(0, 20);
+  const regionalShelves = regionalSearch
+    ? mapSearchResponse(regionSpec.query, regionalSearch as unknown as { contents?: unknown[] }).shelves
+        .filter((s) => s.items.length > 0)
+        .slice(0, 2)
+        .map((s, i) => ({
+          ...s,
+          id: `explore-${region}-${i}`,
+          title: i === 0 ? regionSpec.label : s.title,
+        }))
+    : [];
 
   const enrichedMoods = await Promise.all(
     visibleMoods.map(async (mood) => {
@@ -250,7 +272,7 @@ export async function fetchExplore(): Promise<ExploreResponse> {
     }),
   );
 
-  return { shelves: mapped.shelves, moods: enrichedMoods };
+  return { shelves: regionalShelves.length ? regionalShelves : mapped.shelves, moods: enrichedMoods };
 }
 
 export async function fetchSearch(query: string): Promise<SearchResponse> {

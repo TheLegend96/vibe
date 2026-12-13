@@ -198,7 +198,7 @@ function readPackageVersion(): string {
   } catch {
     // Bundled builds pass explicit appVersion.
   }
-  return '2.7.0';
+  return '2.8.0';
 }
 
 function createFallbackUpdater(currentVersion: string, fetcher?: typeof globalThis.fetch): DesktopUpdaterBridge {
@@ -370,7 +370,9 @@ export async function startServer(options: ServerOptions = {}): Promise<{ server
       }
 
       if (path === '/api/music/explore' && req.method === 'GET') {
-        sendJson(res, 200, await fetchExplore());
+        const regionParam = new URL(req.url ?? '/', 'http://127.0.0.1').searchParams.get('region');
+        const region = regionParam === 'india' || regionParam === 'usa' ? regionParam : 'worldwide';
+        sendJson(res, 200, await fetchExplore(region));
         return;
       }
 

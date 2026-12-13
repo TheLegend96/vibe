@@ -61,7 +61,8 @@ export const api = {
     if (params?.session) u.searchParams.set('session', params.session);
     return getJson<HomeResponse>(u.pathname + u.search, signal);
   },
-  explore: (signal?: AbortSignal) => getJson<ExploreResponse>('/api/music/explore', signal),
+  explore: (region: 'worldwide' | 'india' | 'usa' = 'worldwide', signal?: AbortSignal) =>
+    getJson<ExploreResponse>(`/api/music/explore?region=${encodeURIComponent(region)}`, signal),
   search: (q: string, signal?: AbortSignal) =>
     getJson<SearchResponse>(`/api/music/search?q=${encodeURIComponent(q)}`, signal),
   suggest: (q: string, signal?: AbortSignal) =>

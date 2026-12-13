@@ -104,7 +104,16 @@ export function FloatingHeader({ onOpenMobileDrawer }: FloatingHeaderProps) {
                     const active = isActive || (isLibraryLink && location.pathname.startsWith('/library'));
                     return (
                       <>
-                        <Icon size={15} strokeWidth={1.5} className={active ? 'text-white shrink-0' : 'shrink-0'} aria-hidden="true" />
+                        <Icon
+                          size={15}
+                          strokeWidth={1.5}
+                          className={
+                            active
+                              ? 'text-[#a78bfa] drop-shadow-[0_0_6px_rgba(167,139,250,0.38)] shrink-0'
+                              : 'shrink-0'
+                          }
+                          aria-hidden="true"
+                        />
                         <span className="vibe-header-nav-label">{label}</span>
                       </>
                     );

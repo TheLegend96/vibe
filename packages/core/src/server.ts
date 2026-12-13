@@ -198,7 +198,7 @@ function readPackageVersion(): string {
   } catch {
     // Bundled builds pass explicit appVersion.
   }
-  return '2.8.0';
+  return '2.8.1';
 }
 
 function createFallbackUpdater(currentVersion: string, fetcher?: typeof globalThis.fetch): DesktopUpdaterBridge {

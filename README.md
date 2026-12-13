@@ -2,7 +2,7 @@
   <img src="docs/vibe-icon.png" width="84" height="84" alt="Vibe macOS App Icon" />
   <h1>VYBE Music</h1>
   <p>A clean-room <strong>macOS desktop music player</strong> built from scratch for personal and educational API exploration — featuring a <strong>Pure Graphite Liquid Glass</strong> interface, a subtle animated album-art atmosphere, <strong>3D Cover Flow</strong> queue browsing, <strong>Synced Lyrics</strong>, <strong>1080p Cinema Video</strong>, and one-tap <strong>Saved Moments</strong> section looping.</p>
-  <p><strong>Download for macOS (Apple Silicon <code>arm64</code>):</strong> <a href="https://github.com/TheLegend96/vibe/releases/latest"><strong><code>Vibe-2.8.0-arm64.dmg</code></strong></a> · <a href="https://github.com/TheLegend96/vibe/releases">All releases</a></p>
+  <p><strong>Download for macOS (Apple Silicon <code>arm64</code>):</strong> <a href="https://github.com/TheLegend96/vibe/releases/latest"><strong><code>Vibe-2.8.1-arm64.dmg</code></strong></a> · <a href="https://github.com/TheLegend96/vibe/releases">All releases</a></p>
 </div>
 
 ---
@@ -44,7 +44,7 @@
 ## How to Use Vibe on Your Mac
 
 ### 1. Install (Apple Silicon `arm64`)
-1. Download [**`Vibe-2.8.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest).
+1. Download [**`Vibe-2.8.1-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest).
 2. Open the DMG and drag **Vibe** into your **Applications** folder.
 3. Since this open-source build uses ad-hoc signing instead of a paid Apple Developer ID, run this one-time Terminal command so macOS opens it cleanly:
    ```bash

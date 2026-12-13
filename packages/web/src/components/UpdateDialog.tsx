@@ -88,7 +88,7 @@ export function UpdatePanel({ inModal = false }: { inModal?: boolean }) {
   });
 
   const status = data?.status ?? 'idle';
-  const currentVersion = data?.currentVersion ?? '2.8.0';
+  const currentVersion = data?.currentVersion ?? '2.8.1';
   const latest = data?.update;
   const errorText = localError ?? data?.error;
 

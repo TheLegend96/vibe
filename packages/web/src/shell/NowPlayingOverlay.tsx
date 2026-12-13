@@ -147,14 +147,28 @@ export function NowPlayingOverlay() {
   const [selectedHeight, setSelectedHeight] = useState<number | null>(null);
   const [qualityMenuOpen, setQualityMenuOpen] = useState(false);
   const hideTimerRef = useRef<number | null>(null);
+  const controlsHoveredRef = useRef(false);
 
   const scheduleHideControls = () => {
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
     setHoverControls(true);
+    if (controlsHoveredRef.current) return;
     hideTimerRef.current = window.setTimeout(() => {
+      if (controlsHoveredRef.current) return;
       setHoverControls(false);
       setQualityMenuOpen(false);
     }, 2400);
+  };
+
+  const holdControlsVisible = () => {
+    controlsHoveredRef.current = true;
+    if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+    setHoverControls(true);
+  };
+
+  const releaseControlsVisible = () => {
+    controlsHoveredRef.current = false;
+    scheduleHideControls();
   };
 
   useEffect(() => {
@@ -487,6 +501,8 @@ export function NowPlayingOverlay() {
       {/* Top Floating Liquid Glass Bar */}
       {desktop && <div className="relative z-20 h-3 w-full shrink-0 app-drag" aria-hidden="true" />}
       <div
+        onMouseEnter={holdControlsVisible}
+        onMouseLeave={releaseControlsVisible}
         className={`relative z-20 flex items-center justify-between gap-3 px-5 transition-opacity duration-200 ${
           desktop ? 'pt-0.5' : 'pt-4'
         } ${
@@ -572,10 +588,6 @@ export function NowPlayingOverlay() {
           <div
             onMouseMove={scheduleHideControls}
             onMouseEnter={scheduleHideControls}
-            onMouseLeave={() => {
-              if (playing) setHoverControls(false);
-              setQualityMenuOpen(false);
-            }}
             onClick={() => {
               scheduleHideControls();
               void togglePlay();

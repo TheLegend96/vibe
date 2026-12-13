@@ -118,7 +118,7 @@ export function SearchPage() {
 
   if (!q) {
     return (
-      <div className="vibe-page-inner pt-20 flex flex-col gap-8 animate-fade-enter">
+      <div className="vibe-page-inner pt-20 pb-28 flex flex-col gap-10 animate-fade-enter">
         <section className="flex flex-col gap-4">
           {searchBar}
           <div className="flex flex-wrap gap-2">
@@ -136,8 +136,8 @@ export function SearchPage() {
         </section>
 
         {recent.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Recent tracks</h2>
+          <section className="flex flex-col gap-4">
+            <h2 className="vibe-heading text-[22px] md:text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">Recent tracks</h2>
             <div className="vibe-track-grid">
               {recent.slice(0, 8).map((track) => (
                 <TrackRow key={track.id} track={track} contextQueue={recent} />
@@ -150,7 +150,7 @@ export function SearchPage() {
   }
 
   return (
-    <div className="vibe-page-inner pt-20 flex flex-col gap-9 animate-fade-enter">
+    <div className="vibe-page-inner pt-20 pb-28 flex flex-col gap-10 animate-fade-enter">
       {searchBar}
       {query.isPending && (
         <div className="flex flex-col gap-4">

@@ -344,7 +344,7 @@ export function HomePage() {
   };
 
   return (
-    <div className="vibe-page-inner pt-20 flex flex-col gap-7 animate-fade-enter">
+    <div className="vibe-page-inner pt-20 pb-28 flex flex-col gap-10 animate-fade-enter">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-4">
           <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
@@ -391,8 +391,8 @@ export function HomePage() {
       </div>
 
       {activeMood === 'all' && topPicks.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Top Picks for You</h2>
+        <section className="flex flex-col gap-4">
+          <h2 className="vibe-heading text-[22px] md:text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">Top Picks for You</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-1">
             {topPicks.map((card) => {
               const cardInner = (
@@ -505,9 +505,9 @@ export function HomePage() {
       )}
 
       {activeMood === 'all' && savedEntries.length > 0 && (
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Saved moments</h2>
+            <h2 className="vibe-heading text-[22px] md:text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">Saved moments</h2>
             <Link
               to="/library/best-parts"
               className="inline-flex h-8 items-center px-2 rounded-lg text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
@@ -516,7 +516,7 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="shelf-scroll flex gap-3 overflow-x-auto py-1 px-0.5 -mx-1">
+          <div className="shelf-scroll flex gap-4 overflow-x-auto py-1 px-0.5 -mx-1">
             {savedEntries.slice(0, 10).map((entry, idx) => (
               <button
                 key={entry.part.id}

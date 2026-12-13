@@ -17,8 +17,8 @@ export function ShelfSection({ shelf }: { shelf: Shelf }) {
   if (shelf.layout === 'list') {
     const visible = shelf.items.slice(0, 12);
     return (
-      <section className="flex flex-col gap-3">
-        <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">{shelf.title}</h2>
+      <section className="flex flex-col gap-4">
+        <h2 className="vibe-heading text-[22px] md:text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">{shelf.title}</h2>
         <div className="vibe-track-grid">
           {visible.map((item) => (
             <TrackRow key={item.id} track={item} contextQueue={shelf.items} />
@@ -29,9 +29,9 @@ export function ShelfSection({ shelf }: { shelf: Shelf }) {
   }
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">{shelf.title}</h2>
+        <h2 className="vibe-heading text-[22px] md:text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">{shelf.title}</h2>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -52,7 +52,7 @@ export function ShelfSection({ shelf }: { shelf: Shelf }) {
         </div>
       </div>
 
-      <div ref={scrollerRef} className="shelf-scroll flex gap-3 overflow-x-auto py-1 px-0.5 -mx-1">
+      <div ref={scrollerRef} className="shelf-scroll flex gap-4 overflow-x-auto py-1 px-0.5 -mx-1">
         {shelf.items.map((item, idx) => (
           <MediaCard key={`${item.id}-${idx}`} item={item} contextQueue={shelf.items} />
         ))}

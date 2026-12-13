@@ -25,7 +25,7 @@ export function ExplorePage() {
   });
 
   return (
-    <div className="vibe-page-inner pt-20 flex flex-col gap-9 animate-fade-enter">
+    <div className="vibe-page-inner pt-20 pb-28 flex flex-col gap-11 animate-fade-enter">
       <h1 className="vibe-heading text-[34px] md:text-[42px] font-semibold tracking-tight leading-none text-[var(--text-primary)]">
         New
       </h1>
@@ -45,8 +45,8 @@ export function ExplorePage() {
       ))}
 
       {(query.data?.moods?.length ?? 0) > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="vibe-heading text-[19px] tracking-tight text-[var(--text-primary)]">Moods and genres</h2>
+        <section className="flex flex-col gap-4">
+          <h2 className="vibe-heading text-[22px] md:text-[24px] font-semibold tracking-tight text-[var(--text-primary)]">Moods and genres</h2>
           <div className="vibe-moods-grid">
             {query.data!.moods.slice(0, 24).map((mood) => {
               const homeMood = HOME_MOOD_LINK_MAP[mood.title.trim().toLowerCase()];

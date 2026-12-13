@@ -23,6 +23,7 @@ import { Link } from 'react-router';
 import { playerEngine } from '@/audio/playerEngine';
 import { Artwork } from '@/components/Artwork';
 import { BestPartsStudio } from '@/components/BestPartsStudio';
+import { CoverFlowQueue } from '@/components/CoverFlowQueue';
 import { EqualizerStudio } from '@/components/EqualizerStudio';
 import { QueueList } from '@/components/QueueList';
 import { RangeSlider, type ScrubberMarker } from '@/components/RangeSlider';
@@ -231,7 +232,7 @@ export function NowPlayingOverlay() {
       )}
       <div className="flex-1 min-h-0 flex flex-col">
         {tab === 'lyrics' && <SyncedLyrics fullScreen />}
-        {tab === 'queue' && <QueueList />}
+        {tab === 'queue' && <QueueList variant="vinyl-crate" />}
         {tab === 'best-parts' && <BestPartsStudio />}
         {tab === 'eq' && <EqualizerStudio />}
       </div>
@@ -701,21 +702,33 @@ export function NowPlayingOverlay() {
             </div>
           </div>
 
-          {panelOpen && (
-            <>
-              <div
-                aria-hidden="true"
-                onClick={() => setPanelOpen(false)}
-                className="fixed inset-0 z-25 bg-black/40"
-              />
-              <div className="fixed right-5 top-16 bottom-24 z-30 flex w-[min(360px,calc(100vw-40px))] flex-col overflow-hidden rounded-2xl vibe-glass animate-fade-enter">
-                {renderPanelBody(true)}
+          {panelOpen &&
+            (tab === 'queue' ? (
+              <div className="fixed inset-0 z-15 flex flex-col justify-between bg-black/80 backdrop-blur-2xl px-6 pt-16 pb-6 animate-fade-enter">
+                <CoverFlowQueue />
+                <div className="shrink-0">{controlsCluster(true)}</div>
               </div>
-            </>
-          )}
+            ) : (
+              <>
+                <div
+                  aria-hidden="true"
+                  onClick={() => setPanelOpen(false)}
+                  className="fixed inset-0 z-25 bg-black/40"
+                />
+                <div className="fixed right-5 top-16 bottom-24 z-30 flex w-[min(390px,calc(100vw-40px))] flex-col overflow-hidden rounded-2xl vibe-glass vibe-slide-in-right">
+                  {renderPanelBody(true)}
+                </div>
+              </>
+            ))}
+        </div>
+      ) : panelOpen && tab === 'queue' ? (
+        /* AUDIO MODE UP NEXT: 3D Apple Cover Flow Vinyl Crate */
+        <div className="relative z-10 flex flex-1 min-h-0 flex-col justify-between px-6 pb-6 pt-2 animate-fade-enter">
+          <CoverFlowQueue />
+          <div className="shrink-0">{controlsCluster(true)}</div>
         </div>
       ) : (
-        /* AUDIO MODE: Album cover on left + Boxless Lyrics directly over ambient art on right */
+        /* AUDIO MODE: Vinyl Sleeve on left + Boxless Lyrics directly over ambient art on right */
         <div
           className={`relative z-10 mx-auto w-full max-w-6xl flex-1 min-h-0 px-6 lg:px-10 py-5 ${
             panelOpen
@@ -807,7 +820,7 @@ export function NowPlayingOverlay() {
                 {renderPanelBody(false)}
               </div>
             ) : (
-              <div className="flex min-h-[280px] md:min-h-0 h-full flex-col overflow-hidden rounded-2xl vibe-glass">
+              <div className="flex min-h-[280px] md:min-h-0 h-full flex-col overflow-hidden rounded-2xl vibe-glass vibe-slide-in-right">
                 {renderPanelBody(true)}
               </div>
             ))}

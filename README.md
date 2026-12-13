@@ -1,14 +1,9 @@
-<p align="left">
-  <img src="docs/vibe-icon.png" width="84" height="84" alt="Vibe macOS App Icon" align="left" />
-</p>
-
-# Vibe
-
-A clean-room **macOS desktop music player** built from scratch for personal and educational API exploration — featuring a **Pure Graphite Liquid Glass** interface, a subtle animated album-art atmosphere, **3D Cover Flow** queue browsing, **Synced Lyrics**, **1080p Cinema Video**, and one-tap **Saved Moments** section looping.
-
-> **Download for macOS (Apple Silicon `arm64`)**: Get [**`Vibe-2.7.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest) (or view [all releases](https://github.com/TheLegend96/vibe/releases)).
-
-<br clear="left" />
+<div align="center">
+  <img src="docs/vibe-icon.png" width="84" height="84" alt="Vibe macOS App Icon" />
+  <h1>Vibe</h1>
+  <p>A clean-room <strong>macOS desktop music player</strong> built from scratch for personal and educational API exploration — featuring a <strong>Pure Graphite Liquid Glass</strong> interface, a subtle animated album-art atmosphere, <strong>3D Cover Flow</strong> queue browsing, <strong>Synced Lyrics</strong>, <strong>1080p Cinema Video</strong>, and one-tap <strong>Saved Moments</strong> section looping.</p>
+  <p><strong>Download for macOS (Apple Silicon <code>arm64</code>):</strong> <a href="https://github.com/TheLegend96/vibe/releases/latest"><strong><code>Vibe-2.7.0-arm64.dmg</code></strong></a> · <a href="https://github.com/TheLegend96/vibe/releases">All releases</a></p>
+</div>
 
 ---
 

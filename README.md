@@ -137,9 +137,7 @@ npm run desktop:dist   # macOS DMG & ZIP
 
 ---
 
-## License, Disclaimer & Credits
+## License & Disclaimer
 
 Released under the **MIT License** ([LICENSE](LICENSE)) strictly for **educational and personal API experimentation**.  
 This clean-room codebase does not copy proprietary binaries or assets and uses publicly accessible endpoints to explore audio playback, WebAudio DSP, and cross-platform desktop UI design. It is not affiliated with, endorsed by, or sponsored by YouTube or Google; all audio/video streams, album artwork, lyrics, and trademarks remain the property of their respective copyright holders.
-
-Conceptual architecture and visual inspiration credit: **[BitChord](https://github.com/kushagrasinghx/BitChord)** and clean-room **Cadence**.

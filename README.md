@@ -28,6 +28,15 @@
 
 > Looking for older builds or macOS `.zip` update packages? Browse [**All Releases**](https://github.com/TheLegend96/vibe/releases).
 
+### How to Install & Use (Read First!)
+
+> [!IMPORTANT]
+> **macOS Users — Must-Follow Step:** Because this open-source build does not use a paid Apple Developer certificate, macOS Gatekeeper will warn *"Apple could not verify Vibe.app is free of malware"*. **Do NOT click "Move to Trash".** Click **Done**, then open **System Settings → Privacy & Security → Open Anyway** (or run `xattr -cr /Applications/Vibe.app` once in Terminal).
+
+<p align="center">
+  <img src="docs/install-guide.jpg" alt="VYBE Music v2.9.0 macOS and Windows Installation Guide" width="900" />
+</p>
+
 ---
 
 ## Visual Tour
@@ -83,14 +92,15 @@ Most music players treat every song as a single linear track. If you love a 20-s
 
 ## Install & Quick Start
 
-### macOS (Apple Silicon `arm64`)
-1. Download [**`Vibe-2.9.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-2.9.0-arm64.dmg).
-2. Open the DMG and drag **Vibe** into **Applications**.
-3. Because this open-source build uses ad-hoc signing instead of a paid Apple Developer ID, run this one-time Terminal command before first launch:
-   ```bash
-   xattr -cr /Applications/Vibe.app
-   ```
-4. Launch **Vibe** from Spotlight (`⌘ Space`) or **Applications**.
+### macOS (Apple Silicon `arm64`) — Must-Follow Steps
+1. Download [**`Vibe-2.9.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-2.9.0-arm64.dmg), open it, and drag **Vibe** into **Applications**.
+2. **Must-do security step** (so macOS doesn't send the app to Trash):
+   - **No Terminal**: Double-click **Vibe** → click **Done** (*do NOT click Move to Trash*) → open **System Settings → Privacy & Security** → click **Open Anyway**.
+   - **Or 1-line Terminal**:
+     ```bash
+     xattr -cr /Applications/Vibe.app
+     ```
+3. Launch **Vibe** from Spotlight (`⌘ Space`) or **Applications**. Future updates install inside the app via **Settings → Updates**.
 
 ### Windows (Windows 10 / 11 `x64`)
 1. Download [**`Vibe-Setup-2.9.0.exe`**](https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-Setup-2.9.0.exe).

@@ -65,6 +65,8 @@ export function NowPlayingOverlay() {
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const desktop = isDesktopApp();
+  const isMacDesktop = desktop && (typeof window === 'undefined' || window.vibeDesktop?.platform !== 'win32');
+  const isWindowsDesktop = desktop && typeof window !== 'undefined' && window.vibeDesktop?.platform === 'win32';
   const isOpen = Boolean(fullScreen && track);
   const showVideo = Boolean(isOpen && videoEnabled && streamInfo?.videoUrl);
 
@@ -512,7 +514,7 @@ export function NowPlayingOverlay() {
         }`}
       >
         <div className="flex items-center gap-2 shrink-0 app-no-drag">
-          {desktop && <div className="w-16 h-9 app-drag shrink-0" aria-hidden="true" />}
+          {isMacDesktop && <div className="w-16 h-9 app-drag shrink-0" aria-hidden="true" />}
           <button
             type="button"
             onClick={() => setFullScreen(false)}
@@ -573,7 +575,7 @@ export function NowPlayingOverlay() {
         </div>
 
         <div className={desktop ? 'flex-1 h-10 app-drag min-w-2' : 'flex-1'} aria-hidden="true" />
-        <div className="w-24 shrink-0 hidden sm:block" aria-hidden="true" />
+        <div className={`${isWindowsDesktop ? 'w-36' : 'w-24'} shrink-0 hidden sm:block`} aria-hidden="true" />
       </div>
 
       {/* MUSIC VIDEO CENTER-STAGE THEATER (Immersive Edge-to-Edge Default + Fit Toggle) */}

@@ -34,6 +34,7 @@ export function FloatingHeader({ onOpenMobileDrawer }: FloatingHeaderProps) {
   const auth = useAuthStatus();
   const setAuthModalOpen = usePlayerStore((s) => s.setAuthModalOpen);
   const desktop = isDesktopApp();
+  const isWindowsDesktop = desktop && typeof window !== 'undefined' && window.vibeDesktop?.platform === 'win32';
 
   return (
     <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-col">
@@ -128,7 +129,7 @@ export function FloatingHeader({ onOpenMobileDrawer }: FloatingHeaderProps) {
         <div className={desktop ? 'pointer-events-auto flex-1 min-w-2 h-10 app-drag' : 'flex-1 min-w-2'} aria-hidden="true" />
 
         {/* Right: Account Status Pill Only (zero app-drag ancestor) */}
-        <div className="pointer-events-auto flex items-center gap-2 shrink-0 app-no-drag">
+        <div className={`pointer-events-auto flex items-center gap-2 shrink-0 app-no-drag ${isWindowsDesktop ? 'pr-36' : ''}`}>
 
           <button
             type="button"

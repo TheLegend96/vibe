@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,6 +13,7 @@ const svgPath = join(buildDir, 'icon-source.svg');
 const docsSvgPath = join(buildDir, 'docs-icon-source.svg');
 const pngPath = join(buildDir, 'icon.png');
 const icnsPath = join(buildDir, 'icon.icns');
+const icoPath = join(buildDir, 'icon.ico');
 const iconsetDir = join(buildDir, 'Vibe.iconset');
 
 const innerDefsAndBody = `
@@ -89,8 +90,37 @@ for (const size of sizes) {
 }
 
 execFileSync('iconutil', ['-c', 'icns', iconsetDir, '-o', icnsPath]);
+
+// Multi-size PNG-backed Windows .ico (16, 32, 48, 256)
+const icoSizes = [16, 32, 48, 256];
+const icoEntries = icoSizes.map((size) => {
+  const tmpPng = join(buildDir, `ico-${size}.png`);
+  execFileSync('sips', ['-z', String(size), String(size), pngPath, '--out', tmpPng], { stdio: 'ignore' });
+  const data = readFileSync(tmpPng);
+  rmSync(tmpPng, { force: true });
+  return { size, data };
+});
+const header = Buffer.alloc(6 + icoEntries.length * 16);
+header.writeUInt16LE(0, 0);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(icoEntries.length, 4);
+let offset = header.length;
+icoEntries.forEach((entry, idx) => {
+  const pos = 6 + idx * 16;
+  header.writeUInt8(entry.size >= 256 ? 0 : entry.size, pos);
+  header.writeUInt8(entry.size >= 256 ? 0 : entry.size, pos + 1);
+  header.writeUInt8(0, pos + 2);
+  header.writeUInt8(0, pos + 3);
+  header.writeUInt16LE(1, pos + 4);
+  header.writeUInt16LE(32, pos + 6);
+  header.writeUInt32LE(entry.data.length, pos + 8);
+  header.writeUInt32LE(offset, pos + 12);
+  offset += entry.data.length;
+});
+writeFileSync(icoPath, Buffer.concat([header, ...icoEntries.map((e) => e.data)]));
+
 rmSync(iconsetDir, { recursive: true, force: true });
 rmSync(svgPath, { force: true });
 rmSync(docsSvgPath, { force: true });
 
-console.log(`Generated ${pngPath}, ${icnsPath}, ${docsIcon}, and ${webPublicMark}`);
+console.log(`Generated ${pngPath}, ${icnsPath}, ${icoPath}, ${docsIcon}, and ${webPublicMark}`);

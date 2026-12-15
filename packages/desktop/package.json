@@ -1,6 +1,6 @@
 {
   "name": "@vibe/desktop",
-  "version": "2.8.1",
+  "version": "2.9.0",
   "private": true,
   "type": "module",
   "description": "Vibe macOS desktop music studio",
@@ -11,7 +11,8 @@
     "typecheck": "tsc -p . --noEmit",
     "build": "node scripts/build.mjs",
     "dev": "npm run build && electron .",
-    "dist:mac": "npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg zip"
+    "dist:mac": "npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dmg zip",
+    "dist:win": "npm run build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win nsis"
   },
   "build": {
     "appId": "app.vibe.music",
@@ -58,6 +59,23 @@
         "width": 540,
         "height": 380
       }
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "VYBE Music",
+      "artifactName": "Vibe-Setup-${version}.${ext}"
     }
   },
   "devDependencies": {

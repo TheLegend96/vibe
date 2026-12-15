@@ -180,15 +180,28 @@ function buildAppMenu(): void {
 
 function createMainWindow(appUrl: string): void {
   nativeTheme.themeSource = 'dark';
+  const isMac = process.platform === 'darwin';
   const win = new BrowserWindow({
     width: 1320,
     height: 860,
     minWidth: 780,
     minHeight: 540,
-    title: 'Vibe',
+    title: 'VYBE Music',
+    icon: resolve(here, '../build/icon.png'),
     backgroundColor: '#0a0a0c',
-    titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 20, y: 18 },
+    ...(isMac
+      ? {
+          titleBarStyle: 'hiddenInset' as const,
+          trafficLightPosition: { x: 20, y: 18 },
+        }
+      : {
+          titleBarStyle: 'hidden' as const,
+          titleBarOverlay: {
+            color: '#0a0a0c',
+            symbolColor: '#f5f5f7',
+            height: 44,
+          },
+        }),
     webPreferences: {
       preload: join(here, 'preload.cjs'),
       contextIsolation: true,

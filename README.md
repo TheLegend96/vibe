@@ -1,9 +1,32 @@
 <div align="center">
-  <img src="docs/vibe-icon.png" width="84" height="84" alt="Vibe macOS App Icon" />
+  <img src="docs/vibe-icon.png" width="84" height="84" alt="VYBE Music App Icon" />
   <h1>VYBE Music</h1>
-  <p>A clean-room <strong>macOS desktop music player</strong> built from scratch for personal and educational API exploration — featuring a <strong>Pure Graphite Liquid Glass</strong> interface, a subtle animated album-art atmosphere, <strong>3D Cover Flow</strong> queue browsing, <strong>Synced Lyrics</strong>, <strong>1080p Cinema Video</strong>, and one-tap <strong>Saved Moments</strong> section looping.</p>
-  <p><strong>Download for macOS (Apple Silicon <code>arm64</code>):</strong> <a href="https://github.com/TheLegend96/vibe/releases/latest"><strong><code>Vibe-2.8.1-arm64.dmg</code></strong></a> · <a href="https://github.com/TheLegend96/vibe/releases">All releases</a></p>
+  <p><strong>Desktop music player for macOS &amp; Windows</strong> — built for listeners who live for their favorite verses, chorus hooks, synced lyrics, and distraction-free listening.</p>
+
+  <p>
+    <a href="https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-2.9.0-arm64.dmg"><img src="https://img.shields.io/badge/Download%20for%20macOS-v2.9.0%20(.dmg)-a78bfa?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS v2.9.0" /></a>
+    &nbsp;
+    <a href="https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-Setup-2.9.0.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-v2.9.0%20(.exe)-f5f5f7?style=for-the-badge&logo=windows&logoColor=08080a" alt="Download for Windows v2.9.0" /></a>
+  </p>
+
+  <p>
+    <a href="#install--quick-start">How to Install &amp; Use</a> ·
+    <a href="#why-vybe-music">Why VYBE Music</a> ·
+    <a href="#visual-tour">Screenshots</a> ·
+    <a href="https://github.com/TheLegend96/vibe/releases">All Versions &amp; Releases</a>
+  </p>
 </div>
+
+---
+
+## Downloads by Platform
+
+| Platform | Version | Installer | Architecture |
+| --- | --- | --- | --- |
+| **macOS** | `v2.9.0` | [**`Vibe-2.9.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-2.9.0-arm64.dmg) | Apple Silicon (`arm64`) |
+| **Windows** | `v2.9.0` | [**`Vibe-Setup-2.9.0.exe`**](https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-Setup-2.9.0.exe) | Windows 10 / 11 (`x64`) |
+
+> Looking for older builds or macOS `.zip` update packages? Browse [**All Releases**](https://github.com/TheLegend96/vibe/releases).
 
 ---
 
@@ -12,7 +35,7 @@
 > *Note: GitHub README Markdown disables client-side JavaScript carousels, so the reel below auto-cycles through every screen at a glance, followed by full-resolution views below.*
 
 <p align="center">
-  <img src="docs/screenshots/vibe-tour.gif" alt="Vibe macOS v2.7.0 walkthrough reel across Now Playing, 3D Cover Flow, Lyrics, Video, Home, Explore, Library, and Settings" width="920" />
+  <img src="docs/screenshots/vibe-tour.gif" alt="VYBE Music walkthrough reel across Now Playing, 3D Cover Flow, Lyrics, Video, Home, Explore, Library, and Settings" width="920" />
 </p>
 
 ### Inside Now Playing
@@ -20,45 +43,67 @@
 | Living Album Atmosphere & Vinyl Sleeve | 3D Cover Flow Up Next |
 | --- | --- |
 | ![Now Playing living artwork backdrop and vinyl sleeve](docs/screenshots/now-playing-cover.png) | ![3D Cover Flow Up Next with searchable slide-out queue](docs/screenshots/now-playing-coverflow.png) |
-| *Three-layer GPU artwork backdrop drifts calmly while playing and settles on pause.* | *Scroll or drag horizontally through queued vinyls, with a slide-out search list (`Find in`).* |
+| *Three-layer GPU artwork backdrop drifts calmly while playing and settles on pause.* | *Scroll or drag horizontally through queued vinyls, with a prominent **Search queue** drawer.* |
 
-| Synced Full-Screen Lyrics | 1080p Center-Stage Cinema Video |
+| Synced Lyrics & Verse Loop Selection | 1080p Center-Stage Cinema Video |
 | --- | --- |
 | ![Synced BetterLyrics scrolling over animated album art](docs/screenshots/now-playing-lyrics.png) | ![Full-bleed widescreen music video theater with Fit and Fill controls](docs/screenshots/now-playing-video.png) |
-| *Large synced typography highlights the current line while past lines fade cleanly back.* | *Switch seamlessly between Audio and Video (`1080p`), toggle `Fit` or full-bleed `Fill`, and hover for auto-hiding controls.* |
+| *Hover any synced line and click `+` to select a verse range and save it as a looping Moment.* | *Switch seamlessly between Audio and Video (`1080p`), toggle `Fit` or `Fill`, and hover cleanly for controls.* |
 
 ### Browsing, Discovery & Settings
 
-| Personalized Home & Quick Picks | Moods & Genres Artwork Grid |
+| Personalized Home & Quick Picks | New Music (`Worldwide · India · USA`) & Moods |
 | --- | --- |
 | ![Home discovery with Top Picks 3D glass cards and Quick picks](docs/screenshots/home-discovery.png) | ![Explore Moods and genres cards with per-category artwork](docs/screenshots/explore-moods.png) |
-| *Continuous discovery rows, category filters (`Relax`, `Focus`, `Decades`), and matte 3D playlist cards.* | *Curated mood and genre rooms paired dynamically with real artwork from each shelf.* |
+| *Continuous discovery rows, category filters (`Relax`, `Focus`, `Decades`), and matte 3D playlist cards.* | *Filter new hits across Worldwide (English), India (Mixed), or USA Top 50, plus 20 curated mood rooms.* |
 
-| Library & YouTube Playlists | Minimal Settings & In-App Updates |
+| Library, Playlists & 3D Vinyl Crate | Minimal Settings & In-App Updates |
 | --- | --- |
 | ![Library playlists and Saved moments tabs](docs/screenshots/library-view.png) | ![Settings with borderless controls, crossfade, and OTA updates](docs/screenshots/settings-studio.png) |
-| *Inspect synced YouTube playlists, Liked songs, Recently played, and timestamped Saved moments.* | *Sound profiles, crossfade timing, JSON backup, hidden Advanced Equalizer/Typography controls, and 1-click updates.* |
+| *Browse synced YouTube playlists in Grid or 3D Vinyl Crate view alongside Liked songs and Saved moments.* | *Sound profiles, crossfade timing, JSON backup, 10-band EQ, Typography controls, and 1-click updates.* |
 
 ---
 
-## How to Use Vibe on Your Mac
+## Why VYBE Music
 
-### 1. Install (Apple Silicon `arm64`)
-1. Download [**`Vibe-2.8.1-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/latest).
-2. Open the DMG and drag **Vibe** into your **Applications** folder.
-3. Since this open-source build uses ad-hoc signing instead of a paid Apple Developer ID, run this one-time Terminal command so macOS opens it cleanly:
+### The Idea
+Most music players treat every song as a single linear track. If you love a 20-second bridge, a guitar solo, or a specific verse, you end up scrubbing back manually every time. **VYBE Music** was built around making **song snippets ("Saved Moments") and lyric-range looping** feel effortless inside a calm, album-art-driven desktop player.
+
+### Who It's For
+- **Listeners who replay their favorite moments**: Save exact timestamps or highlight multi-line lyric verses to loop hooks on demand.
+- **Deep-focus & commute listeners**: Pure Graphite chrome with zero bright ad banners or feed clutter.
+- **Mac & Windows friends/colleagues**: One shared experience across Apple Silicon Macs and Windows 10/11 PCs.
+
+### Engineering Challenges Solved
+1. **Instant Seeking & Custom WebAudio DSP**: Built a local HTTP byte-range proxy (`@vibe/core`) on `127.0.0.1` so scrubbing, crossfading, and the 10-band equalizer respond instantaneously without browser CORS or buffering stalls.
+2. **Reliable Desktop Account Sync**: Replaced brittle embedded-webview sign-ins with an RFC 7636 PKCE loopback OAuth flow (`youtube.readonly`) using your system browser and local credentials (`~/.vibe/auth.json`).
+3. **Calm, Adaptive Multi-View UI**: Engineered responsive CSS container queries (`780×540` up to widescreen), a GPU transform-only living album backdrop, 3D Cover Flow queue, and a standing 3D Vinyl Crate.
+
+---
+
+## Install & Quick Start
+
+### macOS (Apple Silicon `arm64`)
+1. Download [**`Vibe-2.9.0-arm64.dmg`**](https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-2.9.0-arm64.dmg).
+2. Open the DMG and drag **Vibe** into **Applications**.
+3. Because this open-source build uses ad-hoc signing instead of a paid Apple Developer ID, run this one-time Terminal command before first launch:
    ```bash
    xattr -cr /Applications/Vibe.app
    ```
 4. Launch **Vibe** from Spotlight (`⌘ Space`) or **Applications**.
 
-### 2. Listen Right Away or Sync Your Library
-- **Instant Playback**: Start playing immediately from **Home**, **New**, or **Search** (`⌘K`) — no account required.
-- **Sync Playlists & Liked Songs (Optional)**: Click **Sign in** in the top-right pill (or **Settings → Account**), select **Continue with Google**, sign in via your default browser with read-only YouTube access (`youtube.readonly`), and return to Vibe.
-- **Stay Up to Date**: Vibe checks GitHub Releases automatically (`Settings → Updates` or **Vibe → Check for Updates…**) to download and apply new releases directly in place.
+### Windows (Windows 10 / 11 `x64`)
+1. Download [**`Vibe-Setup-2.9.0.exe`**](https://github.com/TheLegend96/vibe/releases/download/v2.9.0/Vibe-Setup-2.9.0.exe).
+2. Double-click the installer. If Windows SmartScreen appears (because the open-source installer is unsigned), click **More info → Run anyway**.
+3. Choose your install location and launch **VYBE Music** from the Start Menu or Desktop shortcut.
+
+### Using the App
+- **Play right away**: Search (`⌘K` / `Ctrl+K`), explore **Home** or **New** (`Worldwide`, `India`, `USA`), and play immediately with no account required.
+- **Sync YouTube Playlists (Optional)**: Click **Sign in** in the top-right pill (or **Settings → Account**), select **Continue with Google**, approve read-only access in your browser, and your playlists & liked songs sync automatically.
+- **Save a Verse Loop**: Open **Now Playing → Lyrics**, hover any line and click **`+`**, click the ending line of the verse, and hit **Save loop**.
 
 <details>
-<summary><strong>Keyboard Shortcuts & Quick Controls</strong></summary>
+<summary><strong>Keyboard Shortcuts</strong></summary>
 
 | Key | Action |
 | --- | --- |
@@ -70,25 +115,15 @@
 | `E` | Open 10-Band Equalizer drawer |
 | `N` / `P` | Next / Previous track |
 | `←` / `→` | Seek `-5s` / `+5s` |
-| `⌘K` or `/` | Jump to Search |
-| `⌘\` | Collapse / Expand sidebar |
+| `⌘K` / `Ctrl+K` or `/` | Jump to Search |
+| `⌘\` / `Ctrl+\` | Collapse / Expand sidebar |
 | `?` | Show all shortcuts |
 
 </details>
 
 ---
 
-## Key Capabilities
-
-- **Pure Graphite Liquid Glass Chrome**: Borderless hover-fill controls, translucent floating navigation pills, macOS squircle containers (`corner-shape: squircle`), and zero unnecessary strokes or badge noise.
-- **Subtle Living Now Playing Backdrop**: A 3-layer GPU transform-composited backdrop (base color field, soft visible artwork silhouette, and counter-orbiting highlight wash behind subtle fluted glass) that moves while music plays, settles smoothly when paused, and honors Reduced Motion.
-- **3D Apple Cover Flow Queue**: Drag or wheel-flip through queued album art while a floating right-side finder drawer lets you search long queues without shifting the centered vinyl.
-- **One-Tap Saved Moments & Section Loops**: Bookmark favorite hooks from any song, jump straight to saved timestamps (`Play moments`), or loop a section continuously.
-- **Self-Contained Local Engine**: Bundles Electron, the React UI, a local HTTP range-proxy audio/video server, Chromium upstream transport, 10-band WebAudio equalizer, crossfade math, and GitHub OTA updater.
-
----
-
-## Development
+## Developer Setup
 
 ```bash
 npm install
@@ -97,7 +132,7 @@ cd packages/desktop && npm install && cd ../..
 npm run typecheck
 npm test
 npm run desktop:dev
-npm run desktop:dist
+npm run desktop:dist   # macOS DMG & ZIP
 ```
 
 ---
@@ -105,6 +140,6 @@ npm run desktop:dist
 ## License, Disclaimer & Credits
 
 Released under the **MIT License** ([LICENSE](LICENSE)) strictly for **educational and personal API experimentation**.  
-This clean-room codebase does not copy proprietary binaries or assets and uses publicly accessible endpoints to explore audio playback, WebAudio DSP, and responsive macOS desktop UI design. It is not affiliated with, endorsed by, or sponsored by YouTube or Google; all audio/video streams, album artwork, lyrics, and trademarks remain the property of their respective copyright holders.
+This clean-room codebase does not copy proprietary binaries or assets and uses publicly accessible endpoints to explore audio playback, WebAudio DSP, and cross-platform desktop UI design. It is not affiliated with, endorsed by, or sponsored by YouTube or Google; all audio/video streams, album artwork, lyrics, and trademarks remain the property of their respective copyright holders.
 
 Conceptual architecture and visual inspiration credit: **[BitChord](https://github.com/kushagrasinghx/BitChord)** and clean-room **Cadence**.
